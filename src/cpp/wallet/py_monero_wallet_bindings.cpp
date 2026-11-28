@@ -825,10 +825,12 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
       MONERO_CATCH_AND_RETHROW(self.get_txs());
     }, py::call_guard<py::gil_scoped_release>())
     .def("get_txs", [](PyMoneroWallet& self, const monero_tx_query& query) {
-      MONERO_CATCH_AND_RETHROW(PyMoneroUtils::get_and_sort_txs(self, query));
+      MONERO_CATCH_AND_RETHROW(self.get_txs(query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())
     .def("get_txs", [](PyMoneroWallet& self, const std::vector<std::string>& tx_hashes) {
-      MONERO_CATCH_AND_RETHROW(PyMoneroUtils::get_and_sort_txs(self, tx_hashes));
+      monero_tx_query query;
+      query.m_hashes = tx_hashes;
+      MONERO_CATCH_AND_RETHROW(self.get_txs(query));
     }, py::arg("tx_hashes"), py::call_guard<py::gil_scoped_release>())
     .def("get_transfers", [](PyMoneroWallet& self, const monero_transfer_query& query) {
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
