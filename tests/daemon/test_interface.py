@@ -1,7 +1,9 @@
 import pytest
 import logging
 
-from monero import MoneroDaemon, MoneroBan, MoneroDaemonListener
+from typing_extensions import override
+
+from monero import MoneroBan, MoneroBlockHeader, MoneroDaemon, MoneroDaemonListener
 from utils import BaseTestClass
 
 logger: logging.Logger = logging.getLogger("TestMoneroDaemonInterface")
@@ -19,6 +21,61 @@ class TestMoneroDaemonInterface(BaseTestClass):
         return MoneroDaemon()
 
     #region Tests
+
+    # The binding calls the python overrides of a daemon through the trampoline
+    def test_overrides(self) -> None:
+        listener: MoneroDaemonListener = MoneroDaemonListener()
+        added: list[MoneroDaemonListener] = []
+
+        class CustomDaemon(MoneroDaemon):
+            @override
+            def get_height(self) -> int:
+                return 42
+
+            @override
+            def add_listener(self, listener: MoneroDaemonListener) -> None:
+                added.append(listener)
+
+            @override
+            def get_listeners(self) -> set[MoneroDaemonListener]:
+                return set(added)
+
+            @override
+            def get_block_headers_by_range(self, start_height: int, end_height: int) -> list[MoneroBlockHeader]:
+                header: MoneroBlockHeader = MoneroBlockHeader()
+                header.height = start_height
+                return [header]
+
+        daemon: MoneroDaemon = CustomDaemon()
+
+        assert MoneroDaemon.get_height(daemon) == 42
+        MoneroDaemon.add_listener(daemon, listener)
+        # the override gets the listener of the caller, not a copy of it
+        assert len(added) == 1 and added[0] is listener
+        assert MoneroDaemon.get_listeners(daemon) == {listener}
+        headers: list[MoneroBlockHeader] = MoneroDaemon.get_block_headers_by_range(daemon, 7, 8)
+        assert [header.height for header in headers] == [7]
+
+    # remove_bootstrap_daemon disables the bootstrap daemon through the override of set_bootstrap_daemon, or calls its own
+    def test_remove_bootstrap_daemon_overrides(self) -> None:
+        addresses: list[str] = []
+        removed: list[bool] = []
+
+        class SettingDaemon(MoneroDaemon):
+            @override
+            def set_bootstrap_daemon(self, address: str, username: str = "", password: str = "", proxy: str = "") -> None:
+                addresses.append(address)
+
+        class RemovingDaemon(MoneroDaemon):
+            @override
+            def remove_bootstrap_daemon(self) -> None:
+                removed.append(True)
+
+        MoneroDaemon.remove_bootstrap_daemon(SettingDaemon())
+        MoneroDaemon.remove_bootstrap_daemon(RemovingDaemon())
+
+        assert addresses == [""]
+        assert removed == [True]
 
     # Test interface calls
 

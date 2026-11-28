@@ -381,6 +381,10 @@ public:
     PYBIND11_OVERRIDE(void, monero_daemon, set_bootstrap_daemon, address, username, password, proxy);
   }
 
+  void remove_bootstrap_daemon() override {
+    PYBIND11_OVERRIDE(void, monero_daemon, remove_bootstrap_daemon);
+  }
+
   void set_log_hash_rate(bool is_visible) override {
     PYBIND11_OVERRIDE(void, monero_daemon, set_log_hash_rate, is_visible);
   }
