@@ -103,12 +103,9 @@ std::shared_ptr<T> make_gil_free_holder(T* ptr) {
 #define MONERO_CATCH_AND_RETHROW(expr)         \
   try {                                        \
     return expr;                               \
-  } catch (const monero_rpc_error& e) {        \
+  } catch (const monero_error&) {              \
     throw;                                     \
-  } catch (const monero_error& e) {            \
-    throw;                                     \
-  }                                            \
-  catch (const std::exception& e) {            \
+  } catch (const std::exception& e) {          \
     throw monero_error(e.what());              \
   }
 
