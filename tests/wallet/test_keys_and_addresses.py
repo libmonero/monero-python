@@ -65,13 +65,13 @@ class BaseTestMoneroWalletKeysAndAddresses(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_public_view_key(self, wallet: MoneroWallet) -> None:
         public_view_key: str = wallet.get_public_view_key()
-        MoneroUtils.validate_private_spend_key(public_view_key)
+        MoneroUtils.validate_public_view_key(public_view_key)
 
     # Can get the public spend key
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_public_spend_key(self, wallet: MoneroWallet) -> None:
         public_spend_key: str = wallet.get_public_spend_key()
-        MoneroUtils.validate_private_spend_key(public_spend_key)
+        MoneroUtils.validate_public_spend_key(public_spend_key)
 
     # Can get the primary address
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
