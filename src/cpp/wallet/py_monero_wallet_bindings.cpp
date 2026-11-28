@@ -59,7 +59,7 @@ namespace monero {
 }
 
 // like monero-java's MoneroWalletDefault: the transfers of one direction, from a copy of the query with that direction
-static std::vector<std::shared_ptr<monero_incoming_transfer>> get_incoming_transfers(PyMoneroWallet& wallet, const monero_transfer_query& query) {
+static std::vector<std::shared_ptr<monero_incoming_transfer>> get_incoming_transfers(monero_wallet& wallet, const monero_transfer_query& query) {
   monero_transfer_query incoming_query = query;
   if (gen_utils::bool_equals(false, incoming_query.m_is_incoming)) throw monero_error("Transfer query contradicts getting incoming transfers");
   incoming_query.m_is_incoming = true;
@@ -70,7 +70,7 @@ static std::vector<std::shared_ptr<monero_incoming_transfer>> get_incoming_trans
   return transfers;
 }
 
-static std::vector<std::shared_ptr<monero_outgoing_transfer>> get_outgoing_transfers(PyMoneroWallet& wallet, const monero_transfer_query& query) {
+static std::vector<std::shared_ptr<monero_outgoing_transfer>> get_outgoing_transfers(monero_wallet& wallet, const monero_transfer_query& query) {
   monero_transfer_query outgoing_query = query;
   if (gen_utils::bool_equals(false, outgoing_query.is_outgoing())) throw monero_error("Transfer query contradicts getting outgoing transfers");
   outgoing_query.m_is_incoming = false;
@@ -637,181 +637,181 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
   t.py_monero_wallet
     .def(py::init<>())
     .def_property_readonly_static("DEFAULT_LANGUAGE", [](py::object /* self */) { return std::string("English"); })
-    .def("is_view_only", [](PyMoneroWallet& self) {
+    .def("is_view_only", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_view_only());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("set_daemon_connection", [](PyMoneroWallet& self, const std::shared_ptr<monero_rpc_connection>& connection, const boost::optional<bool>& is_trusted) {
+    .def("set_daemon_connection", [](monero_wallet& self, const std::shared_ptr<monero_rpc_connection>& connection, const boost::optional<bool>& is_trusted) {
       MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(connection, is_trusted));
     }, py::arg("connection"), py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>())
-     .def("set_daemon_connection", [](PyMoneroWallet& self, const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy, const boost::optional<bool>& is_trusted) {
+     .def("set_daemon_connection", [](monero_wallet& self, const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy, const boost::optional<bool>& is_trusted) {
       MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(uri, username, password, proxy, is_trusted));
     }, py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy") = "", py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>())
-    .def("get_daemon_connection", [](PyMoneroWallet& self) {
+    .def("get_daemon_connection", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_daemon_connection());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("is_connected_to_daemon", [](PyMoneroWallet& self) {
+    .def("is_connected_to_daemon", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_connected_to_daemon());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("is_daemon_synced", [](PyMoneroWallet& self) {
+    .def("is_daemon_synced", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_daemon_synced());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("is_daemon_trusted", [](PyMoneroWallet& self) {
+    .def("is_daemon_trusted", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_daemon_trusted());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("is_synced", [](PyMoneroWallet& self) {
+    .def("is_synced", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_synced());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_version", [](PyMoneroWallet& self) {
+    .def("get_version", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_version());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_path", [](PyMoneroWallet& self) {
+    .def("get_path", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_path());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_network_type", [](PyMoneroWallet& self) {
+    .def("get_network_type", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_network_type());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_seed", [](PyMoneroWallet& self) {
+    .def("get_seed", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_seed());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_seed_language", [](PyMoneroWallet& self) {
+    .def("get_seed_language", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_seed_language());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_public_view_key", [](PyMoneroWallet& self) {
+    .def("get_public_view_key", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_public_view_key());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_private_view_key", [](PyMoneroWallet& self) {
+    .def("get_private_view_key", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_private_view_key());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_public_spend_key", [](PyMoneroWallet& self) {
+    .def("get_public_spend_key", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_public_spend_key());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_private_spend_key", [](PyMoneroWallet& self) {
+    .def("get_private_spend_key", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_private_spend_key());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_primary_address", [](PyMoneroWallet& self) {
+    .def("get_primary_address", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_primary_address());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_address", [](PyMoneroWallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
+    .def("get_address", [](monero_wallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_address(account_idx, subaddress_idx));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_address_index", [](PyMoneroWallet& self, const std::string& address) {
+    .def("get_address_index", [](monero_wallet& self, const std::string& address) {
       MONERO_CATCH_AND_RETHROW(self.get_address_index(address));
     }, py::arg("address"), py::call_guard<py::gil_scoped_release>())
-    .def("get_integrated_address", [](PyMoneroWallet& self, const std::string& standard_address, const std::string& payment_id) {
+    .def("get_integrated_address", [](monero_wallet& self, const std::string& standard_address, const std::string& payment_id) {
       MONERO_CATCH_AND_RETHROW(self.get_integrated_address(standard_address, payment_id));
     }, py::arg("standard_address") = "", py::arg("payment_id") = "", py::call_guard<py::gil_scoped_release>())
-    .def("decode_integrated_address", [](PyMoneroWallet& self, const std::string& integrated_address) {
+    .def("decode_integrated_address", [](monero_wallet& self, const std::string& integrated_address) {
       MONERO_CATCH_AND_RETHROW(self.decode_integrated_address(integrated_address));
     }, py::arg("integrated_address"), py::call_guard<py::gil_scoped_release>())
-    .def("get_height", [](PyMoneroWallet& self) {
+    .def("get_height", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_height());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_restore_height", [](PyMoneroWallet& self) {
+    .def("get_restore_height", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_restore_height());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("set_restore_height", [](PyMoneroWallet& self, uint64_t restore_height) {
+    .def("set_restore_height", [](monero_wallet& self, uint64_t restore_height) {
       MONERO_CATCH_AND_RETHROW(self.set_restore_height(restore_height));
     }, py::arg("restore_height"), py::call_guard<py::gil_scoped_release>())
-    .def("get_daemon_height", [](PyMoneroWallet& self) {
+    .def("get_daemon_height", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_daemon_height());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_daemon_max_peer_height", [](PyMoneroWallet& self) {
+    .def("get_daemon_max_peer_height", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_daemon_max_peer_height());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_height_by_date", [](PyMoneroWallet& self, uint16_t year, uint8_t month, uint8_t day) {
+    .def("get_height_by_date", [](monero_wallet& self, uint16_t year, uint8_t month, uint8_t day) {
       MONERO_CATCH_AND_RETHROW(self.get_height_by_date(year, month, day));
     }, py::arg("year"), py::arg("month"), py::arg("day"), py::call_guard<py::gil_scoped_release>())
-    .def("add_listener", [](PyMoneroWallet& self, monero_wallet_listener& listener) {
+    .def("add_listener", [](monero_wallet& self, monero_wallet_listener& listener) {
       MONERO_CATCH_AND_RETHROW(self.add_listener(listener));
     }, py::arg("listener"), py::keep_alive<1, 2>(), py::call_guard<py::gil_scoped_release>())
-    .def("remove_listener", [](PyMoneroWallet& self, monero_wallet_listener& listener) {
+    .def("remove_listener", [](monero_wallet& self, monero_wallet_listener& listener) {
       MONERO_CATCH_AND_RETHROW(self.remove_listener(listener));
     }, py::arg("listener"), py::call_guard<py::gil_scoped_release>())
-    .def("get_listeners", [](PyMoneroWallet& self) {
+    .def("get_listeners", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_listeners());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("sync", [](PyMoneroWallet& self) {
+    .def("sync", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.sync());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("sync", [](PyMoneroWallet& self, monero_wallet_listener& listener) {
+    .def("sync", [](monero_wallet& self, monero_wallet_listener& listener) {
       MONERO_CATCH_AND_RETHROW(self.sync(listener));
     }, py::arg("listener"), py::call_guard<py::gil_scoped_release>())
-    .def("sync", [](PyMoneroWallet& self, uint64_t start_height) {
+    .def("sync", [](monero_wallet& self, uint64_t start_height) {
       MONERO_CATCH_AND_RETHROW(self.sync(start_height));
     }, py::arg("start_height"), py::call_guard<py::gil_scoped_release>())
-    .def("sync", [](PyMoneroWallet& self, uint64_t start_height, monero_wallet_listener& listener) {
+    .def("sync", [](monero_wallet& self, uint64_t start_height, monero_wallet_listener& listener) {
       MONERO_CATCH_AND_RETHROW(self.sync(start_height, listener));
     }, py::arg("start_height"), py::arg("listener"), py::call_guard<py::gil_scoped_release>())
-    .def("start_syncing", [](PyMoneroWallet& self, uint64_t sync_period_in_ms) {
+    .def("start_syncing", [](monero_wallet& self, uint64_t sync_period_in_ms) {
       MONERO_CATCH_AND_RETHROW(self.start_syncing(sync_period_in_ms));
     }, py::arg("sync_period_in_ms") = 10000, py::call_guard<py::gil_scoped_release>())
-    .def("stop_syncing", [](PyMoneroWallet& self) {
+    .def("stop_syncing", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.stop_syncing());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("scan_txs", [](PyMoneroWallet& self, const std::vector<std::string>& tx_hashes) {
+    .def("scan_txs", [](monero_wallet& self, const std::vector<std::string>& tx_hashes) {
       MONERO_CATCH_AND_RETHROW(self.scan_txs(tx_hashes));
     }, py::arg("tx_hashes"), py::call_guard<py::gil_scoped_release>())
-    .def("rescan_spent", [](PyMoneroWallet& self) {
+    .def("rescan_spent", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.rescan_spent());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("rescan_blockchain", [](PyMoneroWallet& self) {
+    .def("rescan_blockchain", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.rescan_blockchain());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_balance", [](PyMoneroWallet& self) {
+    .def("get_balance", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_balance());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_balance", [](PyMoneroWallet& self, uint32_t account_idx) {
+    .def("get_balance", [](monero_wallet& self, uint32_t account_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_balance(account_idx));
     }, py::arg("account_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_balance", [](PyMoneroWallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
+    .def("get_balance", [](monero_wallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_balance(account_idx, subaddress_idx));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_unlocked_balance", [](PyMoneroWallet& self) {
+    .def("get_unlocked_balance", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_unlocked_balance());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_unlocked_balance", [](PyMoneroWallet& self, uint32_t account_idx) {
+    .def("get_unlocked_balance", [](monero_wallet& self, uint32_t account_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_unlocked_balance(account_idx));
     }, py::arg("account_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_unlocked_balance", [](PyMoneroWallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
+    .def("get_unlocked_balance", [](monero_wallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_unlocked_balance(account_idx, subaddress_idx));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_accounts", [](PyMoneroWallet& self) {
+    .def("get_accounts", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_accounts());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_accounts", [](PyMoneroWallet& self, bool include_subaddresses) {
+    .def("get_accounts", [](monero_wallet& self, bool include_subaddresses) {
       MONERO_CATCH_AND_RETHROW(self.get_accounts(include_subaddresses));
     }, py::arg("include_subaddresses"), py::call_guard<py::gil_scoped_release>())
-    .def("get_accounts", [](PyMoneroWallet& self, const std::string& tag) {
+    .def("get_accounts", [](monero_wallet& self, const std::string& tag) {
       MONERO_CATCH_AND_RETHROW(self.get_accounts(tag));
     }, py::arg("tag"), py::call_guard<py::gil_scoped_release>())
-    .def("get_accounts", [](PyMoneroWallet& self, bool include_subaddresses, const std::string& tag) {
+    .def("get_accounts", [](monero_wallet& self, bool include_subaddresses, const std::string& tag) {
       MONERO_CATCH_AND_RETHROW(self.get_accounts(include_subaddresses, tag));
     }, py::arg("include_subaddresses"), py::arg("tag"), py::call_guard<py::gil_scoped_release>())
-    .def("get_account", [](PyMoneroWallet& self, uint32_t account_idx) {
+    .def("get_account", [](monero_wallet& self, uint32_t account_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_account(account_idx));
     }, py::arg("account_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_account", [](PyMoneroWallet& self, uint32_t account_idx, bool include_subaddresses) {
+    .def("get_account", [](monero_wallet& self, uint32_t account_idx, bool include_subaddresses) {
       MONERO_CATCH_AND_RETHROW(self.get_account(account_idx, include_subaddresses));
     }, py::arg("account_idx"), py::arg("include_subaddresses"), py::call_guard<py::gil_scoped_release>())
-    .def("create_account", [](PyMoneroWallet& self, const std::string& label) {
+    .def("create_account", [](monero_wallet& self, const std::string& label) {
       MONERO_CATCH_AND_RETHROW(self.create_account(label));
     }, py::arg("label") = "", py::call_guard<py::gil_scoped_release>())
-    .def("get_subaddress", [](PyMoneroWallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
+    .def("get_subaddress", [](monero_wallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_subaddress(account_idx, subaddress_idx));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_subaddresses", [](PyMoneroWallet& self, uint32_t account_idx) {
+    .def("get_subaddresses", [](monero_wallet& self, uint32_t account_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_subaddresses(account_idx));
     }, py::arg("account_idx"), py::call_guard<py::gil_scoped_release>())
-    .def("get_subaddresses", [](PyMoneroWallet& self, uint32_t account_idx, const std::vector<uint32_t>& subaddress_indices) {
+    .def("get_subaddresses", [](monero_wallet& self, uint32_t account_idx, const std::vector<uint32_t>& subaddress_indices) {
       MONERO_CATCH_AND_RETHROW(self.get_subaddresses(account_idx, subaddress_indices));
     }, py::arg("account_idx"), py::arg("subaddress_indices"), py::call_guard<py::gil_scoped_release>())
-    .def("create_subaddress", [](PyMoneroWallet& self, uint32_t account_idx, const std::string& label) {
+    .def("create_subaddress", [](monero_wallet& self, uint32_t account_idx, const std::string& label) {
       MONERO_CATCH_AND_RETHROW(self.create_subaddress(account_idx, label));
     }, py::arg("account_idx"), py::arg("label") = "", py::call_guard<py::gil_scoped_release>())
-    .def("set_subaddress_label", [](PyMoneroWallet& self, uint32_t account_idx, uint32_t subaddress_idx, const std::string& label) {
+    .def("set_subaddress_label", [](monero_wallet& self, uint32_t account_idx, uint32_t subaddress_idx, const std::string& label) {
       MONERO_CATCH_AND_RETHROW(self.set_subaddress_label(account_idx, subaddress_idx, label));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::arg("label") = "", py::call_guard<py::gil_scoped_release>())
-    .def("get_tx", [](PyMoneroWallet& self, const std::string& tx_hash) {
+    .def("get_tx", [](monero_wallet& self, const std::string& tx_hash) {
       std::shared_ptr<monero_tx_wallet> result = nullptr;
       monero_tx_query query;
       query.m_hashes.push_back(tx_hash);
@@ -821,131 +821,131 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
       }
       return result;
     }, py::arg("tx_hash"), py::call_guard<py::gil_scoped_release>())
-    .def("get_txs", [](PyMoneroWallet& self) {
+    .def("get_txs", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_txs());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_txs", [](PyMoneroWallet& self, const monero_tx_query& query) {
+    .def("get_txs", [](monero_wallet& self, const monero_tx_query& query) {
       MONERO_CATCH_AND_RETHROW(self.get_txs(query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())
-    .def("get_txs", [](PyMoneroWallet& self, const std::vector<std::string>& tx_hashes) {
+    .def("get_txs", [](monero_wallet& self, const std::vector<std::string>& tx_hashes) {
       monero_tx_query query;
       query.m_hashes = tx_hashes;
       MONERO_CATCH_AND_RETHROW(self.get_txs(query));
     }, py::arg("tx_hashes"), py::call_guard<py::gil_scoped_release>())
-    .def("get_transfers", [](PyMoneroWallet& self, const monero_transfer_query& query) {
+    .def("get_transfers", [](monero_wallet& self, const monero_transfer_query& query) {
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())
-    .def("get_transfers", [](PyMoneroWallet& self) {
+    .def("get_transfers", [](monero_wallet& self) {
       monero_transfer_query query;
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_transfers", [](PyMoneroWallet& self, uint32_t account_index) {
+    .def("get_transfers", [](monero_wallet& self, uint32_t account_index) {
       monero_transfer_query query;
       query.m_account_index = account_index;
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
     }, py::arg("account_index"), py::call_guard<py::gil_scoped_release>())
-    .def("get_transfers", [](PyMoneroWallet& self, uint32_t account_index, uint32_t subaddress_index) {
+    .def("get_transfers", [](monero_wallet& self, uint32_t account_index, uint32_t subaddress_index) {
       monero_transfer_query query;
       query.m_account_index = account_index;
       query.m_subaddress_index = subaddress_index;
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
     }, py::arg("account_index"), py::arg("subaddress_index"), py::call_guard<py::gil_scoped_release>())
-    .def("get_incoming_transfers", [](PyMoneroWallet& self, const monero_transfer_query& query) {
+    .def("get_incoming_transfers", [](monero_wallet& self, const monero_transfer_query& query) {
       MONERO_CATCH_AND_RETHROW(get_incoming_transfers(self, query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())
-    .def("get_incoming_transfers", [](PyMoneroWallet& self) {
+    .def("get_incoming_transfers", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(get_incoming_transfers(self, monero_transfer_query()));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_outgoing_transfers", [](PyMoneroWallet& self, const monero_transfer_query& query) {
+    .def("get_outgoing_transfers", [](monero_wallet& self, const monero_transfer_query& query) {
       MONERO_CATCH_AND_RETHROW(get_outgoing_transfers(self, query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())
-    .def("get_outgoing_transfers", [](PyMoneroWallet& self) {
+    .def("get_outgoing_transfers", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(get_outgoing_transfers(self, monero_transfer_query()));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_outputs", [](PyMoneroWallet& self, const monero_output_query& query) {
+    .def("get_outputs", [](monero_wallet& self, const monero_output_query& query) {
       MONERO_CATCH_AND_RETHROW(self.get_outputs(query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())
-    .def("get_outputs", [](PyMoneroWallet& self) {
+    .def("get_outputs", [](monero_wallet& self) {
       monero_output_query query;
       MONERO_CATCH_AND_RETHROW(self.get_outputs(query));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("export_outputs", [](PyMoneroWallet& self, bool all) {
+    .def("export_outputs", [](monero_wallet& self, bool all) {
       MONERO_CATCH_AND_RETHROW(self.export_outputs(all));
     }, py::arg("all") = false, py::call_guard<py::gil_scoped_release>())
-    .def("import_outputs", [](PyMoneroWallet& self, const std::string& outputs_hex) {
+    .def("import_outputs", [](monero_wallet& self, const std::string& outputs_hex) {
       MONERO_CATCH_AND_RETHROW(self.import_outputs(outputs_hex));
     }, py::arg("outputs_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("export_key_images", [](PyMoneroWallet& self, bool all) {
+    .def("export_key_images", [](monero_wallet& self, bool all) {
       MONERO_CATCH_AND_RETHROW(self.export_key_images(all));
     }, py::arg("all") = false, py::call_guard<py::gil_scoped_release>())
-    .def("import_key_images", [](PyMoneroWallet& self, const std::vector<std::shared_ptr<monero_key_image>>& key_images, uint64_t offset) {
+    .def("import_key_images", [](monero_wallet& self, const std::vector<std::shared_ptr<monero_key_image>>& key_images, uint64_t offset) {
       MONERO_CATCH_AND_RETHROW(self.import_key_images(key_images, offset));
     }, py::arg("key_images"), py::arg("offset") = 0, py::call_guard<py::gil_scoped_release>())
-    .def("get_new_key_images_from_last_import", [](PyMoneroWallet& self) {
+    .def("get_new_key_images_from_last_import", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.export_key_images(false));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("freeze_output", [](PyMoneroWallet& self, const std::string& key_image) {
+    .def("freeze_output", [](monero_wallet& self, const std::string& key_image) {
       MONERO_CATCH_AND_RETHROW(self.freeze_output(key_image));
     }, py::arg("key_image"), py::call_guard<py::gil_scoped_release>())
-    .def("thaw_output", [](PyMoneroWallet& self, const std::string& key_image) {
+    .def("thaw_output", [](monero_wallet& self, const std::string& key_image) {
       MONERO_CATCH_AND_RETHROW(self.thaw_output(key_image));
     }, py::arg("key_image"), py::call_guard<py::gil_scoped_release>())
-    .def("is_output_frozen", [](PyMoneroWallet& self, const std::string& key_image) {
+    .def("is_output_frozen", [](monero_wallet& self, const std::string& key_image) {
       MONERO_CATCH_AND_RETHROW(self.is_output_frozen(key_image));
     }, py::arg("key_image"), py::call_guard<py::gil_scoped_release>())
-    .def("get_default_fee_priority", [](PyMoneroWallet& self) {
+    .def("get_default_fee_priority", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_default_fee_priority());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("create_tx", [](PyMoneroWallet& self, const monero_tx_config& config) {
+    .def("create_tx", [](monero_wallet& self, const monero_tx_config& config) {
       MONERO_CATCH_AND_RETHROW(self.create_tx(config));
     }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
-    .def("create_txs", [](PyMoneroWallet& self, const monero_tx_config& config) {
+    .def("create_txs", [](monero_wallet& self, const monero_tx_config& config) {
       MONERO_CATCH_AND_RETHROW(self.create_txs(config));
     }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
-    .def("sweep_unlocked", [](PyMoneroWallet& self, const monero_tx_config& config) {
+    .def("sweep_unlocked", [](monero_wallet& self, const monero_tx_config& config) {
       MONERO_CATCH_AND_RETHROW(self.sweep_unlocked(config));
     }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
-    .def("sweep_output", [](PyMoneroWallet& self, const monero_tx_config& config) {
+    .def("sweep_output", [](monero_wallet& self, const monero_tx_config& config) {
       MONERO_CATCH_AND_RETHROW(self.sweep_output(config));
     }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
-    .def("sweep_dust", [](PyMoneroWallet& self, bool relay) {
+    .def("sweep_dust", [](monero_wallet& self, bool relay) {
       MONERO_CATCH_AND_RETHROW(self.sweep_dust(relay));
     }, py::arg("relay") = false, py::call_guard<py::gil_scoped_release>())
-    .def("relay_tx", [](PyMoneroWallet& self, const std::string& tx_metadata) {
+    .def("relay_tx", [](monero_wallet& self, const std::string& tx_metadata) {
       MONERO_CATCH_AND_RETHROW(self.relay_tx(tx_metadata));
     }, py::arg("tx_metadata"), py::call_guard<py::gil_scoped_release>())
-    .def("relay_tx", [](PyMoneroWallet& self, const monero_tx_wallet& tx) {
+    .def("relay_tx", [](monero_wallet& self, const monero_tx_wallet& tx) {
       MONERO_CATCH_AND_RETHROW(self.relay_tx(tx));
     }, py::arg("tx"), py::call_guard<py::gil_scoped_release>())
-    .def("relay_txs", [](PyMoneroWallet& self, const std::vector<std::shared_ptr<monero_tx_wallet>>& txs) {
+    .def("relay_txs", [](monero_wallet& self, const std::vector<std::shared_ptr<monero_tx_wallet>>& txs) {
       MONERO_CATCH_AND_RETHROW(self.relay_txs(txs));
     }, py::arg("txs"), py::call_guard<py::gil_scoped_release>())
-    .def("relay_txs", [](PyMoneroWallet& self, const std::vector<std::string>& tx_metadatas) {
+    .def("relay_txs", [](monero_wallet& self, const std::vector<std::string>& tx_metadatas) {
       MONERO_CATCH_AND_RETHROW(self.relay_txs(tx_metadatas));
     }, py::arg("tx_metadatas"), py::call_guard<py::gil_scoped_release>())
-    .def("describe_tx_set", [](PyMoneroWallet& self, const monero_tx_set& tx_set) {
+    .def("describe_tx_set", [](monero_wallet& self, const monero_tx_set& tx_set) {
       MONERO_CATCH_AND_RETHROW(self.describe_tx_set(tx_set));
     }, py::arg("tx_set"), py::call_guard<py::gil_scoped_release>())
-    .def("describe_unsigned_tx_set", [](PyMoneroWallet& self, const std::string& unsigned_tx_hex) {
+    .def("describe_unsigned_tx_set", [](monero_wallet& self, const std::string& unsigned_tx_hex) {
       monero_tx_set tx_set;
       tx_set.m_unsigned_tx_hex = unsigned_tx_hex;
       MONERO_CATCH_AND_RETHROW(self.describe_tx_set(tx_set));
     }, py::arg("unsigned_tx_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("describe_multisig_tx_set", [](PyMoneroWallet& self, const std::string& multisig_tx_hex) {
+    .def("describe_multisig_tx_set", [](monero_wallet& self, const std::string& multisig_tx_hex) {
       monero_tx_set tx_set;
       tx_set.m_multisig_tx_hex = multisig_tx_hex;
       MONERO_CATCH_AND_RETHROW(self.describe_tx_set(tx_set));
     }, py::arg("multisig_tx_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("sign_txs", [](PyMoneroWallet& self, const std::string& unsigned_tx_hex) {
+    .def("sign_txs", [](monero_wallet& self, const std::string& unsigned_tx_hex) {
       MONERO_CATCH_AND_RETHROW(self.sign_txs(unsigned_tx_hex));
     }, py::arg("unsigned_tx_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("submit_txs", [](PyMoneroWallet& self, const std::string& signed_tx_hex) {
+    .def("submit_txs", [](monero_wallet& self, const std::string& signed_tx_hex) {
       MONERO_CATCH_AND_RETHROW(self.submit_txs(signed_tx_hex));
     }, py::arg("signed_tx_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("sign_message", [](PyMoneroWallet& self, const std::string& msg, monero_message_signature_type signature_type, uint32_t account_idx, uint32_t subaddress_idx) {
+    .def("sign_message", [](monero_wallet& self, const std::string& msg, monero_message_signature_type signature_type, uint32_t account_idx, uint32_t subaddress_idx) {
       MONERO_CATCH_AND_RETHROW(self.sign_message(msg, signature_type, account_idx, subaddress_idx));
     }, py::arg("msg"), py::arg("signature_type"), py::arg("account_idx") = 0, py::arg("subaddress_idx") = 0, py::call_guard<py::gil_scoped_release>())
-    .def("verify_message", [](PyMoneroWallet& self, const std::string& msg, const std::string& address, const std::string& signature) {
+    .def("verify_message", [](monero_wallet& self, const std::string& msg, const std::string& address, const std::string& signature) {
       try {
         return self.verify_message(msg, address, signature);
       } catch (...) {
@@ -953,59 +953,59 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
         return monero_message_signature_result();
       }
     }, py::arg("msg"), py::arg("address"), py::arg("signature"), py::call_guard<py::gil_scoped_release>())
-    .def("get_tx_key", [](PyMoneroWallet& self, const std::string& tx_hash) {
+    .def("get_tx_key", [](monero_wallet& self, const std::string& tx_hash) {
       MONERO_CATCH_AND_RETHROW(self.get_tx_key(tx_hash));
     }, py::arg("tx_hash"), py::call_guard<py::gil_scoped_release>())
-    .def("check_tx_key", [](PyMoneroWallet& self, const std::string& tx_hash, const std::string& tx_key, const std::string& address) {
+    .def("check_tx_key", [](monero_wallet& self, const std::string& tx_hash, const std::string& tx_key, const std::string& address) {
       MONERO_CATCH_AND_RETHROW(self.check_tx_key(tx_hash, tx_key, address));
     }, py::arg("tx_hash"), py::arg("tx_key"), py::arg("address"), py::call_guard<py::gil_scoped_release>())
-    .def("get_tx_proof", [](PyMoneroWallet& self, const std::string& tx_hash, const std::string& address, const std::string& message) {
+    .def("get_tx_proof", [](monero_wallet& self, const std::string& tx_hash, const std::string& address, const std::string& message) {
       MONERO_CATCH_AND_RETHROW(self.get_tx_proof(tx_hash, address, message));
     }, py::arg("tx_hash"), py::arg("address"), py::arg("message") = "", py::call_guard<py::gil_scoped_release>())
-    .def("check_tx_proof", [](PyMoneroWallet& self, const std::string& tx_hash, const std::string& address, const std::string& message, const std::string& signature) {
+    .def("check_tx_proof", [](monero_wallet& self, const std::string& tx_hash, const std::string& address, const std::string& message, const std::string& signature) {
       MONERO_CATCH_AND_RETHROW(self.check_tx_proof(tx_hash, address, message, signature));
     }, py::arg("tx_hash"), py::arg("address"), py::arg("message"), py::arg("signature"), py::call_guard<py::gil_scoped_release>())
-    .def("get_spend_proof", [](PyMoneroWallet& self, const std::string& tx_hash, const std::string& message) {
+    .def("get_spend_proof", [](monero_wallet& self, const std::string& tx_hash, const std::string& message) {
       MONERO_CATCH_AND_RETHROW(self.get_spend_proof(tx_hash, message));
     }, py::arg("tx_hash"), py::arg("message") = "", py::call_guard<py::gil_scoped_release>())
-    .def("check_spend_proof", [](PyMoneroWallet& self, const std::string& tx_hash, const std::string& message, const std::string& signature) {
+    .def("check_spend_proof", [](monero_wallet& self, const std::string& tx_hash, const std::string& message, const std::string& signature) {
       MONERO_CATCH_AND_RETHROW(self.check_spend_proof(tx_hash, message, signature));
     }, py::arg("tx_hash"), py::arg("message"), py::arg("signature"), py::call_guard<py::gil_scoped_release>())
-    .def("get_reserve_proof_wallet", [](PyMoneroWallet& self, const std::string& message) {
+    .def("get_reserve_proof_wallet", [](monero_wallet& self, const std::string& message) {
       MONERO_CATCH_AND_RETHROW(self.get_reserve_proof_wallet(message));
     }, py::arg("message"), py::call_guard<py::gil_scoped_release>())
-    .def("get_reserve_proof_account", [](PyMoneroWallet& self, uint32_t account_idx, uint64_t amount, const std::string& message) {
+    .def("get_reserve_proof_account", [](monero_wallet& self, uint32_t account_idx, uint64_t amount, const std::string& message) {
       MONERO_CATCH_AND_RETHROW(self.get_reserve_proof_account(account_idx, amount, message));
     }, py::arg("account_idx"), py::arg("amount"), py::arg("message"), py::call_guard<py::gil_scoped_release>())
-    .def("check_reserve_proof", [](PyMoneroWallet& self, const std::string& address, const std::string& message, const std::string& signature) {
+    .def("check_reserve_proof", [](monero_wallet& self, const std::string& address, const std::string& message, const std::string& signature) {
       MONERO_CATCH_AND_RETHROW(self.check_reserve_proof(address, message, signature));
     }, py::arg("address"), py::arg("message"), py::arg("signature"), py::call_guard<py::gil_scoped_release>())
-    .def("get_tx_note", [](PyMoneroWallet& self, const std::string& tx_hash) {
+    .def("get_tx_note", [](monero_wallet& self, const std::string& tx_hash) {
       MONERO_CATCH_AND_RETHROW(self.get_tx_note(tx_hash));
     }, py::arg("tx_hash"), py::call_guard<py::gil_scoped_release>())
-    .def("get_tx_notes", [](PyMoneroWallet& self, const std::vector<std::string>& tx_hashes) {
+    .def("get_tx_notes", [](monero_wallet& self, const std::vector<std::string>& tx_hashes) {
       MONERO_CATCH_AND_RETHROW(self.get_tx_notes(tx_hashes));
     }, py::arg("tx_hashes"), py::call_guard<py::gil_scoped_release>())
-    .def("set_tx_note", [](PyMoneroWallet& self, const std::string& tx_hash, const std::string& note) {
+    .def("set_tx_note", [](monero_wallet& self, const std::string& tx_hash, const std::string& note) {
       MONERO_CATCH_AND_RETHROW(self.set_tx_note(tx_hash, note));
     }, py::arg("tx_hash"), py::arg("note"), py::call_guard<py::gil_scoped_release>())
-    .def("set_tx_notes", [](PyMoneroWallet& self, const std::vector<std::string>& tx_hashes, const std::vector<std::string>& notes) {
+    .def("set_tx_notes", [](monero_wallet& self, const std::vector<std::string>& tx_hashes, const std::vector<std::string>& notes) {
       MONERO_CATCH_AND_RETHROW(self.set_tx_notes(tx_hashes, notes));
     }, py::arg("tx_hashes"), py::arg("notes"), py::call_guard<py::gil_scoped_release>())
-    .def("get_address_book_entries", [](PyMoneroWallet& self, const std::vector<uint64_t>& indices) {
+    .def("get_address_book_entries", [](monero_wallet& self, const std::vector<uint64_t>& indices) {
       MONERO_CATCH_AND_RETHROW(self.get_address_book_entries(indices));
     }, py::arg("indices"), py::call_guard<py::gil_scoped_release>())
-    .def("get_address_book_entries", [](PyMoneroWallet& self) {
+    .def("get_address_book_entries", [](monero_wallet& self) {
       std::vector<uint64_t> indices;
       MONERO_CATCH_AND_RETHROW(self.get_address_book_entries(indices));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("add_address_book_entry", [](PyMoneroWallet& self, const std::string& address, const std::string& description) {
+    .def("add_address_book_entry", [](monero_wallet& self, const std::string& address, const std::string& description) {
       MONERO_CATCH_AND_RETHROW(self.add_address_book_entry(address, description));
     }, py::arg("address"), py::arg("description"), py::call_guard<py::gil_scoped_release>())
-    .def("edit_address_book_entry", [](PyMoneroWallet& self, uint64_t index, bool set_address, const std::string& address, bool set_description, const std::string& description) {
+    .def("edit_address_book_entry", [](monero_wallet& self, uint64_t index, bool set_address, const std::string& address, bool set_description, const std::string& description) {
       MONERO_CATCH_AND_RETHROW(self.edit_address_book_entry(index, set_address, address, set_description, description));
     }, py::arg("index"), py::arg("set_address"), py::arg("address"), py::arg("set_description"), py::arg("description"), py::call_guard<py::gil_scoped_release>())
-    .def("delete_address_book_entry", [](PyMoneroWallet& self, uint64_t index) {
+    .def("delete_address_book_entry", [](monero_wallet& self, uint64_t index) {
       MONERO_CATCH_AND_RETHROW(self.delete_address_book_entry(index));
     }, py::arg("index"), py::call_guard<py::gil_scoped_release>())
     .def("tag_accounts", [](monero_wallet& self, const std::string& tag, const std::vector<uint32_t>& account_indices) {
@@ -1020,68 +1020,68 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def("set_account_tag_label", [](monero_wallet& self, const std::string& tag, const std::string& label) {
       MONERO_CATCH_AND_RETHROW(self.set_account_tag_label(tag, label));
     }, py::arg("tag"), py::arg("label"), py::call_guard<py::gil_scoped_release>())
-    .def("set_account_label", [](PyMoneroWallet& self, uint32_t account_idx, const std::string& label) {
+    .def("set_account_label", [](monero_wallet& self, uint32_t account_idx, const std::string& label) {
       MONERO_CATCH_AND_RETHROW(self.set_subaddress_label(account_idx, 0, label));
     }, py::arg("account_idx"), py::arg("label"), py::call_guard<py::gil_scoped_release>())
-    .def("get_payment_uri", [](PyMoneroWallet& self, const monero_tx_config& config) {
+    .def("get_payment_uri", [](monero_wallet& self, const monero_tx_config& config) {
       MONERO_CATCH_AND_RETHROW(self.get_payment_uri(config));
     }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
-    .def("parse_payment_uri", [](PyMoneroWallet& self, const std::string& uri) {
+    .def("parse_payment_uri", [](monero_wallet& self, const std::string& uri) {
       MONERO_CATCH_AND_RETHROW(self.parse_payment_uri(uri));
     }, py::arg("uri"), py::call_guard<py::gil_scoped_release>())
-    .def("get_attribute", [](PyMoneroWallet& self, const std::string& key) -> std::string {
+    .def("get_attribute", [](monero_wallet& self, const std::string& key) -> std::string {
       std::string val;
       MONERO_CATCH_AND_RETHROW((self.get_attribute(key, val), val));
     }, py::arg("key"), py::call_guard<py::gil_scoped_release>())
-    .def("set_attribute", [](PyMoneroWallet& self, const std::string& key, const std::string& val) {
+    .def("set_attribute", [](monero_wallet& self, const std::string& key, const std::string& val) {
       MONERO_CATCH_AND_RETHROW(self.set_attribute(key, val));
     }, py::arg("key"), py::arg("val"), py::call_guard<py::gil_scoped_release>())
-    .def("start_mining", [](PyMoneroWallet& self, const boost::optional<uint64_t>& num_threads, const boost::optional<bool>& background_mining, const boost::optional<bool>& ignore_battery) {
+    .def("start_mining", [](monero_wallet& self, const boost::optional<uint64_t>& num_threads, const boost::optional<bool>& background_mining, const boost::optional<bool>& ignore_battery) {
       MONERO_CATCH_AND_RETHROW(self.start_mining(num_threads, background_mining, ignore_battery));
     }, py::arg("num_threads") = py::none(), py::arg("background_mining") = py::none(), py::arg("ignore_battery") = py::none(), py::call_guard<py::gil_scoped_release>())
-    .def("stop_mining", [](PyMoneroWallet& self) {
+    .def("stop_mining", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.stop_mining());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("wait_for_next_block", [](PyMoneroWallet& self) {
+    .def("wait_for_next_block", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.wait_for_next_block());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("is_multisig_import_needed", [](PyMoneroWallet& self) {
+    .def("is_multisig_import_needed", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_multisig_import_needed());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("is_multisig", [](PyMoneroWallet& self) {
+    .def("is_multisig", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.is_multisig());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_multisig_info", [](PyMoneroWallet& self) {
+    .def("get_multisig_info", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_multisig_info());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("prepare_multisig", [](PyMoneroWallet& self) {
+    .def("prepare_multisig", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.prepare_multisig());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("make_multisig", [](PyMoneroWallet& self, const std::vector<std::string>& multisig_hexes, int threshold, const std::string& password) {
+    .def("make_multisig", [](monero_wallet& self, const std::vector<std::string>& multisig_hexes, int threshold, const std::string& password) {
       MONERO_CATCH_AND_RETHROW(self.make_multisig(multisig_hexes, threshold, password));
     }, py::arg("multisig_hexes"), py::arg("threshold"), py::arg("password"), py::call_guard<py::gil_scoped_release>())
-    .def("exchange_multisig_keys", [](PyMoneroWallet& self, const std::vector<std::string>& multisig_hexes, const std::string& password) {
+    .def("exchange_multisig_keys", [](monero_wallet& self, const std::vector<std::string>& multisig_hexes, const std::string& password) {
       MONERO_CATCH_AND_RETHROW(self.exchange_multisig_keys(multisig_hexes, password));
     }, py::arg("multisig_hexes"), py::arg("password"), py::call_guard<py::gil_scoped_release>())
-    .def("export_multisig_hex", [](PyMoneroWallet& self) {
+    .def("export_multisig_hex", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.export_multisig_hex());
     }, py::call_guard<py::gil_scoped_release>())
-    .def("import_multisig_hex", [](PyMoneroWallet& self, const std::vector<std::string>& multisig_hexes, bool refresh_after_import) {
+    .def("import_multisig_hex", [](monero_wallet& self, const std::vector<std::string>& multisig_hexes, bool refresh_after_import) {
       MONERO_CATCH_AND_RETHROW(self.import_multisig_hex(multisig_hexes, refresh_after_import));
     }, py::arg("multisig_hexes"), py::arg("refresh_after_import") = true, py::call_guard<py::gil_scoped_release>())
-    .def("sign_multisig_tx_hex", [](PyMoneroWallet& self, const std::string& multisig_tx_hex) {
+    .def("sign_multisig_tx_hex", [](monero_wallet& self, const std::string& multisig_tx_hex) {
       MONERO_CATCH_AND_RETHROW(self.sign_multisig_tx_hex(multisig_tx_hex));
     }, py::arg("multisig_tx_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("submit_multisig_tx_hex", [](PyMoneroWallet& self, const std::string& signed_multisig_tx_hex) {
+    .def("submit_multisig_tx_hex", [](monero_wallet& self, const std::string& signed_multisig_tx_hex) {
       MONERO_CATCH_AND_RETHROW(self.submit_multisig_tx_hex(signed_multisig_tx_hex));
     }, py::arg("signed_multisig_tx_hex"), py::call_guard<py::gil_scoped_release>())
-    .def("change_password", [](PyMoneroWallet& self, const std::string& old_password, const std::string& new_password) {
+    .def("change_password", [](monero_wallet& self, const std::string& old_password, const std::string& new_password) {
       MONERO_CATCH_AND_RETHROW(self.change_password(old_password, new_password));
     }, py::arg("old_password"), py::arg("new_password"), py::call_guard<py::gil_scoped_release>())
-    .def("move_to", [](PyMoneroWallet& self, const std::string& path, const std::string& password) {
+    .def("move_to", [](monero_wallet& self, const std::string& path, const std::string& password) {
       MONERO_CATCH_AND_RETHROW(self.move_to(path, password));
     }, py::arg("path"), py::arg("password"), py::call_guard<py::gil_scoped_release>())
-    .def("save", [](PyMoneroWallet& self) {
+    .def("save", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.save());
     }, py::call_guard<py::gil_scoped_release>())
     .def("close", [](monero_wallet& self, bool save) {
@@ -1160,10 +1160,10 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
       MONERO_CATCH_AND_RETHROW(self.set_poll_period_in_ms(period_ms));
     }, py::arg("period_ms"), py::call_guard<py::gil_scoped_release>())
     // this because of function hiding
-    .def("set_daemon_connection", [](PyMoneroWallet& self, const std::shared_ptr<monero_rpc_connection>& connection, const boost::optional<bool>& is_trusted) {
+    .def("set_daemon_connection", [](monero_wallet& self, const std::shared_ptr<monero_rpc_connection>& connection, const boost::optional<bool>& is_trusted) {
       MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(connection, is_trusted));
     }, py::arg("connection"), py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>())
-     .def("set_daemon_connection", [](PyMoneroWallet& self, const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy, const boost::optional<bool>& is_trusted) {
+     .def("set_daemon_connection", [](monero_wallet& self, const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy, const boost::optional<bool>& is_trusted) {
       MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(uri, username, password, proxy, is_trusted));
     }, py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy") = "", py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>())
     .def("set_daemon_connection", [](monero_wallet_rpc& self, const std::shared_ptr<monero_rpc_connection>& connection, bool is_trusted, const boost::optional<ssl_options>& ssl_options) {
