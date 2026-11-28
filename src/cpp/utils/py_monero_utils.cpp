@@ -51,7 +51,6 @@
  *
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
-#include <regex>
 #include "cryptonote_basic/cryptonote_format_utils.h"
 #include "py_monero_utils.h"
 
