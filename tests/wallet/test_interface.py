@@ -5,11 +5,11 @@ from typing import Optional
 from typing_extensions import override
 
 from monero import (
-    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroSyncResult,
-    MoneroTxWallet, MoneroWallet
+    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroSyncResult, MoneroTxWallet,
+    MoneroWallet, MoneroWalletConfig, MoneroWalletKeys
 )
 
-from utils import WalletUtils, BaseTestClass, WalletCall, WALLET_CALLS
+from utils import TestUtils, WalletUtils, BaseTestClass, WalletCall, WALLET_CALLS
 
 logger: logging.Logger = logging.getLogger("TestMoneroWalletInterface")
 
@@ -61,9 +61,23 @@ class TestMoneroWalletInterface(BaseTestClass):
         with pytest.raises(MoneroError, match="not supported"):
             wallet.get_tx("")
 
-    def test_verify_message(self, wallet: MoneroWallet) -> None:
-        result: MoneroMessageSignatureResult = wallet.verify_message("", "", "")
-        WalletUtils.test_message_signature_result(result, False)
+    # verify_message answers an invalid address with a bad signature
+    def test_verify_message_invalid_address(self) -> None:
+        wallet: MoneroWalletKeys = self._create_wallet_keys()
+        try:
+            result: MoneroMessageSignatureResult = wallet.verify_message("message", "invalid address", "signature")
+            WalletUtils.test_message_signature_result(result, False)
+        finally:
+            wallet.close()
+
+    # verify_message raises the other errors, which do not say anything about the signature
+    def test_verify_message_raises_other_errors(self) -> None:
+        wallet: MoneroWalletKeys = self._create_wallet_keys()
+        address: str = wallet.get_primary_address()
+        wallet.close()
+
+        with pytest.raises(MoneroError, match="Wallet is closed"):
+            wallet.verify_message("message", address, "signature")
 
     # The number of fetched blocks of a sync result is not limited to 16 bits
     def test_sync_result_num_blocks_fetched(self) -> None:
@@ -159,3 +173,9 @@ class TestMoneroWalletInterface(BaseTestClass):
             wallet.get_subaddress(2, 1)
 
     #endregion
+
+    @staticmethod
+    def _create_wallet_keys() -> MoneroWalletKeys:
+        config: MoneroWalletConfig = MoneroWalletConfig()
+        config.network_type = TestUtils.NETWORK_TYPE
+        return MoneroWalletKeys.create_wallet_random(config)

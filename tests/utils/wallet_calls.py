@@ -196,7 +196,7 @@ WALLET_CALLS: list[WalletCall] = [
 
     # messages and payment uris
     WalletCall("sign_message", "msg,signature_type", lambda w: w.sign_message("", MoneroMessageSignatureType.SIGN_WITH_VIEW_KEY)),
-    WalletCall("verify_message", "msg,address,signature", lambda w: w.verify_message("", "", ""), in_base=True),
+    WalletCall("verify_message", "msg,address,signature", lambda w: w.verify_message("", "", "")),
     WalletCall("get_payment_uri", "config", lambda w: w.get_payment_uri(MoneroTxConfig())),
     WalletCall("parse_payment_uri", "uri", lambda w: w.parse_payment_uri("")),
 

@@ -81,6 +81,22 @@ static std::vector<std::shared_ptr<monero_outgoing_transfer>> get_outgoing_trans
   return transfers;
 }
 
+// the errors of the full and keys wallets for an address that they can not verify a message with (monero_wallet_full.cpp and
+// monero_wallet_keys.cpp verify_message()), which the rpc wallet answers with a bad signature
+static bool is_invalid_address_error(const std::string& message) {
+  return message == "Invalid address" || message.rfind("Invalid DNSSEC for ", 0) == 0 || message.rfind("No Monero address found at ", 0) == 0;
+}
+
+static monero_message_signature_result verify_message(const monero_wallet& wallet, const std::string& msg, const std::string& address, const std::string& signature) {
+  try {
+    return wallet.verify_message(msg, address, signature);
+  } catch (const std::runtime_error& e) {
+    if (!is_invalid_address_error(e.what())) throw;
+    // value initialized: not good
+    return monero_message_signature_result();
+  }
+}
+
 static std::shared_ptr<monero_tx_wallet> get_tx(const monero_wallet& wallet, const std::string& tx_hash) {
   monero_tx_query query;
   query.m_hashes.push_back(tx_hash);
@@ -961,12 +977,7 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
       MONERO_CATCH_AND_RETHROW(self.sign_message(msg, signature_type, account_idx, subaddress_idx));
     }, py::arg("msg"), py::arg("signature_type"), py::arg("account_idx") = 0, py::arg("subaddress_idx") = 0, py::call_guard<py::gil_scoped_release>())
     .def("verify_message", [](monero_wallet& self, const std::string& msg, const std::string& address, const std::string& signature) {
-      try {
-        return self.verify_message(msg, address, signature);
-      } catch (...) {
-        // TODO wallet full can differentiate incorrect from invalid address, but rpc returns -2 for both, so returning bad result for consistency
-        return monero_message_signature_result();
-      }
+      MONERO_CATCH_AND_RETHROW(verify_message(self, msg, address, signature));
     }, py::arg("msg"), py::arg("address"), py::arg("signature"), py::call_guard<py::gil_scoped_release>())
     .def("get_tx_key", [](monero_wallet& self, const std::string& tx_hash) {
       MONERO_CATCH_AND_RETHROW(self.get_tx_key(tx_hash));
