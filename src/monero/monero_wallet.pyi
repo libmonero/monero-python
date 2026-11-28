@@ -221,7 +221,7 @@ class MoneroWallet:
         Export signed key images.
 
         :param bool all: export all key images if `True`, else export key images since the last export.
-        :returns MoneroKeyImageResult: the wallet's signed key images.
+        :returns MoneroKeyImageExportResult: the wallet's signed key images.
         """
         ...
     def export_multisig_hex(self) -> str:
