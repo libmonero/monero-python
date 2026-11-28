@@ -450,8 +450,8 @@ class MoneroWallet:
         """
         Get an integrated address from a standard address and a payment id.
 
-        :param str standard_address: is the integrated addresse's standard address (defaults to wallet's primary address).
-        :param str payment_id: is the integrated addresse's payment id (defaults to randomly generating new payment id).
+        :param str standard_address: is the integrated address's standard address (defaults to wallet's primary address).
+        :param str payment_id: is the integrated address's payment id (defaults to randomly generating new payment id).
         :returns MoneroIntegratedAddress: the integrated address.
         """
         ...

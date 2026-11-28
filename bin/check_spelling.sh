@@ -25,3 +25,5 @@ fi
 # the files of git, without the submodules, whose entries are folders, and without what the build and the tests leave around
 cd "$root"
 git ls-files -z | grep -zv '^external/' | xargs -0 "$venv/bin/codespell" "$@"
+# codespell says nothing when it finds none
+echo "codespell $version: no typos"

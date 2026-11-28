@@ -2,5 +2,7 @@
 [codespell]
 # the words that are not typos: "statics" are the static variables of C++
 ignore-words-list = statics
+# the possessive 's is not a part of the word: a typo before it is found, and "doesn't" stays one word
+regex = [\w\-]+(?:['’](?!s\b)[\w\-]+)*
 # what is not text
 skip = *.png,*.ico,*.svg,*.pdf,*.drawio
