@@ -100,7 +100,28 @@ class MoneroWalletRpc(MoneroWallet):
         ...
 
     @typing.overload
-    def set_daemon_connection(self, connection: MoneroRpcConnection | None, is_trusted: bool, ssl_options: SslOptions | None) -> None: # type: ignore
+    def set_daemon_connection(self, connection: MoneroRpcConnection | None, is_trusted: bool | None = None) -> None:
+        """
+        Set the wallet's daemon connection.
+
+        :param MoneroRpcConnection|None connection: is the connection to set.
+        :param bool|None is_trusted: indicates if daemon connection is trusted.
+        """
+        ...
+    @typing.overload
+    def set_daemon_connection(self, uri: str, username: str = '', password: str = '', proxy_uri: str = '', is_trusted: bool | None = None) -> None:
+        """
+        Set the wallet's daemon connection.
+
+        :param str uri: is the connection to set.
+        :param str username: is the username to authenticate with the daemon (optional).
+        :param str password: is the password to authenticate with the daemon (optional).
+        :param str proxy_uri: proxy for the connection (optional).
+        :param bool|None is_trusted: indicates if daemon connection is trusted.
+        """
+        ...
+    @typing.overload
+    def set_daemon_connection(self, connection: MoneroRpcConnection | None, is_trusted: bool, ssl_options: SslOptions | None) -> None:
         """
         Set daemon connection.
 
