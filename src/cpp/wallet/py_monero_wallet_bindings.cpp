@@ -796,20 +796,8 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def("create_account", [](PyMoneroWallet& self, const std::string& label) {
       MONERO_CATCH_AND_RETHROW(self.create_account(label));
     }, py::arg("label") = "", py::call_guard<py::gil_scoped_release>())
-    .def("get_subaddress", [](PyMoneroWallet& wallet, uint32_t account_idx, uint32_t subaddress_idx) {
-      // TODO move this to monero-cpp?
-      try {
-        std::vector<uint32_t> subaddress_indices;
-        subaddress_indices.push_back(subaddress_idx);
-        auto subaddresses = wallet.get_subaddresses(account_idx, subaddress_indices);
-        if (subaddresses.empty()) throw std::runtime_error("Subaddress is not initialized");
-        if (subaddresses.size() != 1) throw std::runtime_error("Only 1 subaddress should be returned");
-        return subaddresses[0];
-      } catch (const monero_rpc_error& e) {
-        throw;
-      } catch (const std::exception& e) {
-        throw monero_error(e.what());
-      }
+    .def("get_subaddress", [](PyMoneroWallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
+      MONERO_CATCH_AND_RETHROW(self.get_subaddress(account_idx, subaddress_idx));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
     .def("get_subaddresses", [](PyMoneroWallet& self, uint32_t account_idx) {
       MONERO_CATCH_AND_RETHROW(self.get_subaddresses(account_idx));
@@ -1169,9 +1157,6 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def("set_poll_period_in_ms", [](monero_wallet_rpc& self, uint64_t period_ms) {
       MONERO_CATCH_AND_RETHROW(self.set_poll_period_in_ms(period_ms));
     }, py::arg("period_ms"), py::call_guard<py::gil_scoped_release>())
-    .def("get_subaddress", [](monero_wallet_rpc& self, uint32_t account_idx, uint32_t subaddress_idx) {
-      MONERO_CATCH_AND_RETHROW(self.get_subaddress(account_idx, subaddress_idx));
-    }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
     // this because of function hiding
     .def("set_daemon_connection", [](PyMoneroWallet& self, const std::shared_ptr<monero_rpc_connection>& connection, const boost::optional<bool>& is_trusted) {
       MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(connection, is_trusted));
