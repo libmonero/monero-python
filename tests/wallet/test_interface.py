@@ -5,7 +5,8 @@ from typing import Optional
 from typing_extensions import override
 
 from monero import (
-    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroTxWallet, MoneroWallet
+    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroSyncResult,
+    MoneroTxWallet, MoneroWallet
 )
 
 from utils import WalletUtils, BaseTestClass, WalletCall, WALLET_CALLS
@@ -63,6 +64,12 @@ class TestMoneroWalletInterface(BaseTestClass):
     def test_verify_message(self, wallet: MoneroWallet) -> None:
         result: MoneroMessageSignatureResult = wallet.verify_message("", "", "")
         WalletUtils.test_message_signature_result(result, False)
+
+    # The number of fetched blocks of a sync result is not limited to 16 bits
+    def test_sync_result_num_blocks_fetched(self) -> None:
+        result: MoneroSyncResult = MoneroSyncResult(100000, True)
+        assert result.num_blocks_fetched == 100000
+        assert result.received_money is True
 
     # A python override of import_multisig_hex gets the refresh flag of the caller
     def test_import_multisig_hex_forwards_refresh_after_import(self) -> None:

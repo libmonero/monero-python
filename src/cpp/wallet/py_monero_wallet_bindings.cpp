@@ -139,7 +139,7 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
   // monero_sync_result
   t.py_monero_sync_result
     .def(py::init<>())
-    .def(py::init<const uint16_t, const bool>(), py::arg("num_blocks_fetched"), py::arg("received_money"))
+    .def(py::init<const uint64_t, const bool>(), py::arg("num_blocks_fetched"), py::arg("received_money"))
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_sync_result::deserialize(json));
     }, py::arg("json"))
