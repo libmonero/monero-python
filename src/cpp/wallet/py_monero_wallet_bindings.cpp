@@ -101,6 +101,13 @@ static void def_set_daemon_connection(PyClass& cls) {
     }, py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy") = "", py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>());
 }
 
+// runs a call without the GIL, which is taken again before the caller makes a python object of the result
+template <typename Call>
+static auto call_without_gil(const Call& call) -> decltype(call()) {
+  py::gil_scoped_release release;
+  return call();
+}
+
 void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
   // monero_wallet_config
   t.py_monero_wallet_config
@@ -1134,11 +1141,12 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_static("get_default_ringdb_path", [](monero_network_type nettype) {
       MONERO_CATCH_AND_RETHROW(get_default_ringdb_path(static_cast<cryptonote::network_type>(nettype)));
     }, py::arg("nettype"))
-    .def("get_keys_file_buffer", [](monero_wallet_full& self, std::string& password, bool view_only) -> py::bytes {
-      MONERO_CATCH_AND_RETHROW(py::bytes(self.get_keys_file_buffer(password, view_only)));
+    // the buffers wait for the sync, whose thread takes the GIL to notify the python listeners
+    .def("get_keys_file_buffer", [](monero_wallet_full& self, const std::string& password, bool view_only) -> py::bytes {
+      MONERO_CATCH_AND_RETHROW(py::bytes(call_without_gil([&] { return self.get_keys_file_buffer(password, view_only); })));
     }, py::arg("password"), py::arg("view_only"))
     .def("get_cache_file_buffer", [](monero_wallet_full& self) -> py::bytes {
-      MONERO_CATCH_AND_RETHROW(py::bytes(self.get_cache_file_buffer()));
+      MONERO_CATCH_AND_RETHROW(py::bytes(call_without_gil([&] { return self.get_cache_file_buffer(); })));
     });
 
   // monero_wallet_rpc
