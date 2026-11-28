@@ -81,6 +81,13 @@ static std::vector<std::shared_ptr<monero_outgoing_transfer>> get_outgoing_trans
   return transfers;
 }
 
+static std::shared_ptr<monero_tx_wallet> get_tx(const monero_wallet& wallet, const std::string& tx_hash) {
+  monero_tx_query query;
+  query.m_hashes.push_back(tx_hash);
+  std::vector<std::shared_ptr<monero_tx_wallet>> txs = wallet.get_txs(query);
+  return txs.empty() ? nullptr : txs[0];
+}
+
 void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
   // monero_wallet_config
   t.py_monero_wallet_config
@@ -812,14 +819,7 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
       MONERO_CATCH_AND_RETHROW(self.set_subaddress_label(account_idx, subaddress_idx, label));
     }, py::arg("account_idx"), py::arg("subaddress_idx"), py::arg("label") = "", py::call_guard<py::gil_scoped_release>())
     .def("get_tx", [](monero_wallet& self, const std::string& tx_hash) {
-      std::shared_ptr<monero_tx_wallet> result = nullptr;
-      monero_tx_query query;
-      query.m_hashes.push_back(tx_hash);
-      auto txs = self.get_txs(query);
-      if (txs.size() > 0) {
-        result = txs[0];
-      }
-      return result;
+      MONERO_CATCH_AND_RETHROW(get_tx(self, tx_hash));
     }, py::arg("tx_hash"), py::call_guard<py::gil_scoped_release>())
     .def("get_txs", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_txs());

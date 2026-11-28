@@ -55,6 +55,11 @@ class TestMoneroWalletInterface(BaseTestClass):
             wallet.relay_txs([tx])
         assert str(exc_info.value) == "Tx metadata is not initialized"
 
+    # get_tx raises the errors of the wallet as monero errors, as the other methods do
+    def test_get_tx_raises_monero_error(self, wallet: MoneroWallet) -> None:
+        with pytest.raises(MoneroError, match="not supported"):
+            wallet.get_tx("")
+
     def test_verify_message(self, wallet: MoneroWallet) -> None:
         result: MoneroMessageSignatureResult = wallet.verify_message("", "", "")
         WalletUtils.test_message_signature_result(result, False)
