@@ -480,7 +480,7 @@ class MoneroWallet:
         """
         Get new key images from the last imported outputs.
 
-        :returns list[MoneroKeyImage]: the key images from the last imported outputs.
+        :returns MoneroKeyImageExportResult: the key images from the last imported outputs.
         """
         ...
     @typing.overload
