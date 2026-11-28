@@ -117,6 +117,12 @@ static void def_set_daemon_connection(PyClass& cls) {
     }, py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy") = "", py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>());
 }
 
+static boost::optional<std::string> get_attribute(const monero_wallet& wallet, const std::string& key) {
+  std::string value;
+  if (!wallet.get_attribute(key, value)) return boost::none;
+  return value;
+}
+
 // runs a call without the GIL, which is taken again before the caller makes a python object of the result
 template <typename Call>
 static auto call_without_gil(const Call& call) -> decltype(call()) {
@@ -1055,9 +1061,8 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def("parse_payment_uri", [](monero_wallet& self, const std::string& uri) {
       MONERO_CATCH_AND_RETHROW(self.parse_payment_uri(uri));
     }, py::arg("uri"), py::call_guard<py::gil_scoped_release>())
-    .def("get_attribute", [](monero_wallet& self, const std::string& key) -> std::string {
-      std::string val;
-      MONERO_CATCH_AND_RETHROW((self.get_attribute(key, val), val));
+    .def("get_attribute", [](monero_wallet& self, const std::string& key) {
+      MONERO_CATCH_AND_RETHROW(get_attribute(self, key));
     }, py::arg("key"), py::call_guard<py::gil_scoped_release>())
     .def("set_attribute", [](monero_wallet& self, const std::string& key, const std::string& val) {
       MONERO_CATCH_AND_RETHROW(self.set_attribute(key, val));

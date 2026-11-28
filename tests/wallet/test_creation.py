@@ -329,7 +329,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         config.path = path
         config.password = password
         wallet = self._open_wallet(config)
-        assert wallet.get_attribute("id") == ""
+        assert wallet.get_attribute("id") is None
 
         # set the attribute and close with saving
         wallet.set_attribute("id", uuid)
@@ -386,7 +386,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
             assert val == wallet.get_attribute(key)
 
         # get an undefined attribute
-        assert wallet.get_attribute("unset_key") == ""
+        assert wallet.get_attribute("unset_key") is None
 
 
 @pytest.mark.integration

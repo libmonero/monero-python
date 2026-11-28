@@ -85,6 +85,19 @@ class TestMoneroWalletInterface(BaseTestClass):
         assert result.num_blocks_fetched == 100000
         assert result.received_money is True
 
+    # The binding gets the value of an attribute, or None for a missing key, from the python override of get_attribute
+    def test_get_attribute_override(self) -> None:
+        class AttributeWallet(MoneroWallet):
+            @override
+            def get_attribute(self, key: str) -> str | None:
+                return {"key": "value", "empty": ""}.get(key)
+
+        wallet: MoneroWallet = AttributeWallet()
+
+        assert MoneroWallet.get_attribute(wallet, "key") == "value"
+        assert MoneroWallet.get_attribute(wallet, "empty") == ""
+        assert MoneroWallet.get_attribute(wallet, "missing") is None
+
     # A python override of import_multisig_hex gets the refresh flag of the caller
     def test_import_multisig_hex_forwards_refresh_after_import(self) -> None:
         forwarded: list[bool] = []

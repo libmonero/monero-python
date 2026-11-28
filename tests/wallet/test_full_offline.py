@@ -35,6 +35,12 @@ class TestMoneroWalletFullOffline(BaseTestClass):
         path: str = MoneroWalletFull.get_default_ringdb_path(MoneroNetworkType.STAGENET)
         assert path.endswith(os.path.join(".shared-ringdb", "stagenet"))
 
+    # An attribute that is not set is None, and one that is set to an empty value is empty
+    def test_get_attribute_missing_or_empty(self, wallet: MoneroWalletFull) -> None:
+        assert wallet.get_attribute("unset_key") is None
+        wallet.set_attribute("empty_key", "")
+        assert wallet.get_attribute("empty_key") == ""
+
     # import_key_images guards unset key image fields
     def test_import_key_images_hex_not_defined(self, wallet: MoneroWalletFull) -> None:
         with pytest.raises(RuntimeError) as exc_info:

@@ -345,12 +345,12 @@ class MoneroWallet:
         :raises MoneroError: exception if address is not a wallet address.
         """
         ...
-    def get_attribute(self, key: str) -> str:
+    def get_attribute(self, key: str) -> str | None:
         """
         Get an attribute.
 
         :param str key: is the attribute to get the value of.
-        :returns str: attribute's value.
+        :returns str | None: attribute's value, or `None` if the wallet has no attribute with that key.
         """
         ...
     @typing.overload

@@ -594,8 +594,15 @@ public:
     PYBIND11_OVERRIDE(std::shared_ptr<monero_tx_config>, monero_wallet, parse_payment_uri, uri);
   }
 
+  // python has no output parameters: an override of get_attribute(key) returns the value, or None for a missing key
   bool get_attribute(const std::string& key, std::string& value) const override {
-    PYBIND11_OVERRIDE(bool, monero_wallet, get_attribute, key, value);
+    py::gil_scoped_acquire gil;
+    py::function override = py::get_override(static_cast<const monero_wallet*>(this), "get_attribute");
+    if (!override) return monero_wallet::get_attribute(key, value);
+    boost::optional<std::string> result = override(key).cast<boost::optional<std::string>>();
+    if (result == boost::none) return false;
+    value = result.get();
+    return true;
   }
 
   void set_attribute(const std::string& key, const std::string& val) override {

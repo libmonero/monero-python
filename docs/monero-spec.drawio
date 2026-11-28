@@ -1199,7 +1199,7 @@
         <mxCell id="QYUe6zCbC_x82nWfNGpH-291" parent="sync-2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="parse_payment_uri(uri: str) -&gt; MoneroTxConfig" vertex="1">
           <mxGeometry height="26" width="811" y="344" as="geometry" />
         </mxCell>
-        <mxCell id="QYUe6zCbC_x82nWfNGpH-292" parent="sync-2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="get_attribute(key: str) -&gt; str" vertex="1">
+        <mxCell id="QYUe6zCbC_x82nWfNGpH-292" parent="sync-2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="get_attribute(key: str) -&gt; Optional[str]" vertex="1">
           <mxGeometry height="26" width="811" y="370" as="geometry" />
         </mxCell>
         <mxCell id="QYUe6zCbC_x82nWfNGpH-293" parent="sync-2" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="set_attribute(key: str, val: str) -&gt; None" vertex="1">
