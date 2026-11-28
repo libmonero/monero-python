@@ -96,7 +96,7 @@ class MoneroRpcConnection(SerializableStruct):
         :param str password: password used for authentication.
         :param str proxy_uri: proxy uri.
         :param str zmq_uri: ZMQ uri.
-        :param int priority: priorioty of the connection.
+        :param int priority: priority of the connection.
         :param int|None timeout_ms: connection timeout in milliseconds.
         """
         ...

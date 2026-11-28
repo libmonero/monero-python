@@ -40,7 +40,7 @@ class MoneroTxConfig(SerializableStruct):
     subtract_fee_from: list[int]
     """Subtract fee from outputs."""
     sweep_each_subaddress: bool | None
-    """Sweep each wallet subbaddress."""
+    """Sweep each wallet subaddress."""
     @staticmethod
     def deserialize(config_json: str) -> MoneroTxConfig:
         """

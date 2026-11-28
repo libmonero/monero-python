@@ -54,7 +54,7 @@ class SyncSeedTester:
         :param Callable[[MoneroWalletConfig, bool], MoneroWalletFull] create_wallet: wallet creation function.
         :param int | None start_height: blockchain start height.
         :param int | None restore_height: wallet restore height.
-        :param bool skip_gt_comparison: Skip wallet ground thruth verification (default `False`).
+        :param bool skip_gt_comparison: Skip wallet ground truth verification (default `False`).
         :param bool test_post_sync_notifications: Test wallet post-sync notifications (default `False`).
         """
         self.daemon = daemon

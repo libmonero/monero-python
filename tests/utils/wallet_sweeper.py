@@ -17,7 +17,7 @@ class WalletSweeper:
     _wallet: MoneroWallet
     """Test wallet instance to sweep funds from."""
     _sweep_each_subaddress: bool | None
-    """Indicates if each subaddress must be sweeped out."""
+    """Indicates if each subaddress must be swept out."""
 
     def __init__(self, wallet: MoneroWallet, sweep_each_subaddress: bool | None) -> None:
         """Initialize a new wallet sweeper.

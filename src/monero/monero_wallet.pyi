@@ -727,7 +727,7 @@ class MoneroWallet:
 
         :param int account_idx: is the index of the account to get transfers from.
         :param int subaddress_idx: is the index of the subaddress to get transfers from.
-        :returns list[MoneroTransfer]: transfers to/from the accsubaddressount.
+        :returns list[MoneroTransfer]: transfers to/from the account.
         """
         ...
     def get_tx_key(self, tx_hash: str) -> str:

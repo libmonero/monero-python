@@ -232,7 +232,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             assert transfer.tx.is_outgoing is True
             assert transfer.tx.outgoing_transfer is None
 
-        # get incoming transfers to a spefici address
+        # get incoming transfers to a specific address
         subaddress: str = wallet.get_address(1, 0)
         query = MoneroTransferQuery()
         query.incoming = True

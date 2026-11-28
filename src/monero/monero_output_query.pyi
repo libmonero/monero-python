@@ -17,7 +17,7 @@ class MoneroOutputQuery(MoneroOutputWallet):
     min_amount: int | None
     """Filter outputs below this amount."""
     subaddress_indices: list[int]
-    """Subadress indices to select (empty for all)."""
+    """Subaddress indices to select (empty for all)."""
 
     @property
     def tx_query(self) -> MoneroTxQuery | None:

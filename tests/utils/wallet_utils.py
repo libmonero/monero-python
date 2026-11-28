@@ -114,14 +114,14 @@ class WalletUtils(ABC):
         if full:
             GenUtils.test_unsigned_big_integer(account.balance)
             GenUtils.test_unsigned_big_integer(account.unlocked_balance)
-            num_subadresses: int = len(account.subaddresses)
+            num_subaddresses: int = len(account.subaddresses)
 
             # if given, test subaddresses and that their balances add up to account balances
-            if num_subadresses > 0:
+            if num_subaddresses > 0:
                 balance: int = 0
                 unlocked_balance: int = 0
 
-                for i in range(num_subadresses):
+                for i in range(num_subaddresses):
                     cls.test_subaddress(account.subaddresses[i])
                     assert account.index == account.subaddresses[i].account_index
                     assert i == account.subaddresses[i].index

@@ -35,7 +35,7 @@ class MoneroTxSet(SerializableStruct):
         Deserialize a Monero transaction set from a JSON string.
 
         :param str tx_set_json: tx set as JSON string.
-        :returns MoneroTxSet: The deseriliazed transaction set.
+        :returns MoneroTxSet: The deserialized transaction set.
         """
         ...
     def __init__(self) -> None:

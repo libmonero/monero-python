@@ -105,7 +105,7 @@ class TxWalletTester:
 
             # these should be initialized unless a response from sending
             # TODO re-enable when received timestamp returned in wallet rpc
-            #if cself.self.tx.is_send_response:
+            #if self.tx.is_send_response:
             #    assert self.tx.received_timestamp > 0
         else:
             assert self.tx.last_relayed_timestamp is None

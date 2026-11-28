@@ -361,7 +361,7 @@ class MoneroDaemon:
 
         :param int height: is the height to start computing the miner sum.
         :param int num_blocks: are the number of blocks to include in the sum.
-        :returns MoneroMinerTxSum: the sum emission and fees since the geneis block.
+        :returns MoneroMinerTxSum: the sum emission and fees since the genesis block.
         """
         ...
 

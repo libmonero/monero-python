@@ -53,7 +53,7 @@ class MoneroDaemonInfo(MoneroRpcPaymentInfo):
     num_offline_peers: int | None
     """Number of peers that are marked as not reachable on the network."""
     num_online_peers: int | None
-    """Number of peers that are marked as reacheble on the network."""
+    """Number of peers that are marked as reachable on the network."""
     num_outgoing_connections: int | None
     """Number of peers that you are connected to and getting information from."""
     num_rpc_connections: int | None

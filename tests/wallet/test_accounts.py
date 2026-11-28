@@ -156,7 +156,7 @@ class BaseTestMoneroWalletAccounts(BaseTestMoneroWallet):
         wallet.set_account_label(1, label)
         assert label == wallet.get_subaddress(1, 0).label
 
-    # Can get subaddresses at a aspecified account index
+    # Can get subaddresses at a specified account index
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_subaddresses(self, wallet: MoneroWallet) -> None:
         accounts: list[MoneroAccount] = wallet.get_accounts()

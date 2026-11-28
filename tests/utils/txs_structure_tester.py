@@ -90,7 +90,7 @@ class TxsStructureTester:
                 # verify tx order is self-consistent with blocks unless txs manually re-ordered by querying by hash
                 assert other is tx
             else:
-                # TODO regtest wallet2 has inconsinstent txs order between calls
+                # TODO regtest wallet2 has inconsistent txs order between calls
                 assert other in block.txs, "Tx not found in block"
 
     def _test_txs_order(self) -> None:

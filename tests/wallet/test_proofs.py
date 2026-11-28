@@ -185,7 +185,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
             assert str(e) == "Must provide signature to check tx proof"
 
     # Can prove a spend using a generated signature and no destination public address
-    @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disablde")
+    @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_check_spend_proof(self, wallet: MoneroWallet) -> None:
         # get random confirmed outgoing txs
         query: MoneroTxQuery = MoneroTxQuery()
@@ -235,7 +235,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
         assert result is False
 
     # Can prove reserves in the wallet
-    @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disablde")
+    @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_reserve_proof_wallet(self, wallet: MoneroWallet) -> None:
         # get proof of entire wallet
         signature: str = wallet.get_reserve_proof_wallet("Test message")
@@ -275,7 +275,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
         WalletErrorUtils.test_signature_header_error(exc_info.value)
 
     # Can prove reserves in an account
-    @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disablde")
+    @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_reserve_proof_account(self, wallet: MoneroWallet) -> None:
         # test proofs of accounts
         num_non_zero_tests: int = 0

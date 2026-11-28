@@ -91,7 +91,7 @@ class WalletTxsUtils(ABC):
 
         :param MoneroWallet wallet: wallet to get unrelayed tx from.
         :param int account_idx: wallet account index to get unrelayed tx from.
-        :returns MoneroTxWallet: unrealyed wallet tx.
+        :returns MoneroTxWallet: unrelayed wallet tx.
         """
         # TODO monero-project
         assert account_idx > 0, "Txs sent from/to same account are not properly synced from the pool"

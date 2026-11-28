@@ -71,7 +71,7 @@ class MoneroTx(SerializableStruct):
     rct_signatures: str | None
     """Signatures used in ring signature to hide the true origin of the transaction."""
     received_timestamp: int | None
-    """Unix time at chich the transaction has been received."""
+    """Unix time at which the transaction has been received."""
     relay: bool | None
     """States if this transaction should be relayed (`True`) or not (`False`)."""
     ring_size: int | None
