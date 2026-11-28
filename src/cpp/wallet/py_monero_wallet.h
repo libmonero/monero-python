@@ -202,6 +202,10 @@ public:
     PYBIND11_OVERRIDE(monero_version, monero_wallet, get_version);
   }
 
+  std::string get_path() const override {
+    PYBIND11_OVERRIDE(std::string, monero_wallet, get_path);
+  }
+
   monero_network_type get_network_type() const override {
     PYBIND11_OVERRIDE(monero_network_type, monero_wallet, get_network_type);
   }
@@ -306,6 +310,10 @@ public:
     PYBIND11_OVERRIDE(void, monero_wallet, start_syncing, sync_period_in_ms);
   }
 
+  void stop_syncing() override {
+    PYBIND11_OVERRIDE(void, monero_wallet, stop_syncing);
+  }
+
   void scan_txs(const std::vector<std::string>& tx_hashes) override {
     PYBIND11_OVERRIDE(void, monero_wallet, scan_txs, tx_hashes);
   }
@@ -368,6 +376,22 @@ public:
 
   monero_account create_account(const std::string& label = "") override {
     PYBIND11_OVERRIDE(monero_account, monero_wallet, create_account, label);
+  }
+
+  void tag_accounts(const std::string& tag, const std::vector<uint32_t>& account_indices) override {
+    PYBIND11_OVERRIDE(void, monero_wallet, tag_accounts, tag, account_indices);
+  }
+
+  void untag_accounts(const std::vector<uint32_t>& account_indices) override {
+    PYBIND11_OVERRIDE(void, monero_wallet, untag_accounts, account_indices);
+  }
+
+  std::vector<std::shared_ptr<monero_account_tag>> get_account_tags() const override {
+    PYBIND11_OVERRIDE(std::vector<std::shared_ptr<monero_account_tag>>, monero_wallet, get_account_tags);
+  }
+
+  void set_account_tag_label(const std::string& tag, const std::string& label) override {
+    PYBIND11_OVERRIDE(void, monero_wallet, set_account_tag_label, tag, label);
   }
 
   std::vector<monero_subaddress> get_subaddresses(uint32_t account_idx) const override {

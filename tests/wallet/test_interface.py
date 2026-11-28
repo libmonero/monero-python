@@ -1,9 +1,12 @@
 import pytest
 import logging
 
+from typing import Optional
 from typing_extensions import override
 
-from monero import MoneroWallet, MoneroTxWallet, MoneroMessageSignatureResult
+from monero import (
+    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroTxWallet, MoneroWallet
+)
 
 from utils import WalletUtils, BaseTestClass, WalletCall, WALLET_CALLS
 
@@ -74,5 +77,73 @@ class TestMoneroWalletInterface(BaseTestClass):
         assert MoneroWallet.import_multisig_hex(wallet, ["ef"]) == 42
         assert MoneroWallet.import_multisig_hex(wallet, multisig_hexes=["gh"], refresh_after_import=False) == 42
         assert forwarded == [False, True, True, False]
+
+    # The binding calls the python overrides of the path, the syncing and the account tags
+    def test_path_syncing_and_account_tags_overrides(self) -> None:
+        calls: list[tuple[object, ...]] = []
+
+        class TaggedWallet(MoneroWallet):
+            @override
+            def get_path(self) -> str:
+                return "path"
+
+            @override
+            def stop_syncing(self) -> None:
+                calls.append(("stop_syncing",))
+
+            @override
+            def tag_accounts(self, tag: str, account_indices: list[int]) -> None:
+                calls.append(("tag_accounts", tag, list(account_indices)))
+
+            @override
+            def untag_accounts(self, account_indices: list[int]) -> None:
+                calls.append(("untag_accounts", list(account_indices)))
+
+            @override
+            def get_account_tags(self) -> list[MoneroAccountTag]:
+                return [MoneroAccountTag("tag", "label", [1])]
+
+            @override
+            def set_account_tag_label(self, tag: str, label: str) -> None:
+                calls.append(("set_account_tag_label", tag, label))
+
+        wallet: MoneroWallet = TaggedWallet()
+
+        assert MoneroWallet.get_path(wallet) == "path"
+        MoneroWallet.stop_syncing(wallet)
+        MoneroWallet.tag_accounts(wallet, "tag", [0, 1])
+        MoneroWallet.untag_accounts(wallet, [1])
+        MoneroWallet.set_account_tag_label(wallet, "tag", "label")
+        tags: list[MoneroAccountTag] = MoneroWallet.get_account_tags(wallet)
+
+        assert [tag.label for tag in tags] == ["label"]
+        assert calls == [
+            ("stop_syncing",),
+            ("tag_accounts", "tag", [0, 1]),
+            ("untag_accounts", [1]),
+            ("set_account_tag_label", "tag", "label")
+        ]
+
+    # get_subaddress gets the subaddress from the override of get_subaddresses
+    def test_get_subaddress_uses_get_subaddresses(self) -> None:
+        class SubaddressWallet(MoneroWallet):
+            @override
+            def get_subaddresses(self, account_idx: int, subaddress_indices: Optional[list[int]] = None) -> list[MoneroSubaddress]:
+                assert subaddress_indices is not None
+                result: list[MoneroSubaddress] = []
+                # the wallet has no subaddress of an index above 0
+                if list(subaddress_indices) == [0]:
+                    subaddress: MoneroSubaddress = MoneroSubaddress()
+                    subaddress.account_index = account_idx
+                    subaddress.index = 0
+                    result.append(subaddress)
+                return result
+
+        wallet: MoneroWallet = SubaddressWallet()
+
+        assert wallet.get_subaddress(2, 0).account_index == 2
+
+        with pytest.raises(MoneroError, match="Subaddress is not initialized"):
+            wallet.get_subaddress(2, 1)
 
     #endregion
