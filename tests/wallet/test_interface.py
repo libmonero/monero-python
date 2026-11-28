@@ -6,7 +6,7 @@ from typing_extensions import override
 
 from monero import (
     MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroSyncResult, MoneroTransfer,
-    MoneroTransferQuery, MoneroTxWallet, MoneroWallet, MoneroWalletConfig, MoneroWalletKeys
+    MoneroTransferQuery, MoneroTxWallet, MoneroWallet, MoneroWalletConfig, MoneroWalletKeys, MoneroWalletRpc
 )
 
 from utils import TestUtils, WalletUtils, BaseTestClass, WalletCall, WALLET_CALLS
@@ -115,6 +115,20 @@ class TestMoneroWalletInterface(BaseTestClass):
         MoneroWallet.get_transfers(wallet, account_idx=2, subaddress_idx=3)
 
         assert queries == [(1, None), (2, 3)]
+
+    # set_daemon_connection takes the proxy as proxy_uri, also on the rpc wallet, which adds an overload of its own
+    def test_set_daemon_connection_proxy_uri(self) -> None:
+        proxies: list[str] = []
+
+        class ConnectingWallet(MoneroWallet):
+            @override
+            def set_daemon_connection(self, uri: str, username: str = "", password: str = "", proxy_uri: str = "", is_trusted: Optional[bool] = None) -> None: # type: ignore
+                proxies.append(proxy_uri)
+
+        MoneroWallet.set_daemon_connection(ConnectingWallet(), uri="uri", proxy_uri="proxy")
+
+        assert proxies == ["proxy"]
+        assert "proxy_uri: str" in str(MoneroWalletRpc.set_daemon_connection.__doc__)
 
     # A python override of import_multisig_hex gets the refresh flag of the caller
     def test_import_multisig_hex_forwards_refresh_after_import(self) -> None:

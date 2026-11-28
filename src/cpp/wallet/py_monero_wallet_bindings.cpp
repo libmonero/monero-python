@@ -112,9 +112,9 @@ static void def_set_daemon_connection(PyClass& cls) {
     .def("set_daemon_connection", [](monero_wallet& self, const std::shared_ptr<monero_rpc_connection>& connection, const boost::optional<bool>& is_trusted) {
       MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(connection, is_trusted));
     }, py::arg("connection"), py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>())
-    .def("set_daemon_connection", [](monero_wallet& self, const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy, const boost::optional<bool>& is_trusted) {
-      MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(uri, username, password, proxy, is_trusted));
-    }, py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy") = "", py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>());
+    .def("set_daemon_connection", [](monero_wallet& self, const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy_uri, const boost::optional<bool>& is_trusted) {
+      MONERO_CATCH_AND_RETHROW(self.set_daemon_connection(uri, username, password, proxy_uri, is_trusted));
+    }, py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy_uri") = "", py::arg("is_trusted") = py::none(), py::call_guard<py::gil_scoped_release>());
 }
 
 static boost::optional<std::string> get_attribute(const monero_wallet& wallet, const std::string& key) {
