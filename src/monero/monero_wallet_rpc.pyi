@@ -41,11 +41,12 @@ class MoneroWalletRpc(MoneroWallet):
         """
         ...
 
-    def create_wallet(self, config: MoneroWalletConfig) -> None:
+    def create_wallet(self, config: MoneroWalletConfig) -> MoneroWalletRpc:
         """
         Create and open a wallet on the monero-wallet-rpc server.
 
         :param MoneroWalletConfig config: configures the wallet to create.
+        :returns MoneroWalletRpc: this wallet.
         """
         ...
 
@@ -58,21 +59,23 @@ class MoneroWalletRpc(MoneroWallet):
         ...
 
     @typing.overload
-    def open_wallet(self, config: MoneroWalletConfig) -> None:
+    def open_wallet(self, config: MoneroWalletConfig) -> MoneroWalletRpc:
         """
         Open an existing wallet on the monero-wallet-rpc server.
 
         :param MoneroWalletConfig config: configures the wallet to open.
+        :returns MoneroWalletRpc: this wallet.
         """
         ...
 
     @typing.overload
-    def open_wallet(self, name: str, password: str) -> None:
+    def open_wallet(self, name: str, password: str) -> MoneroWalletRpc:
         """
         Open an existing wallet on the monero-wallet-rpc server.
 
         :param str name: is the name of the wallet file to open.
         :param str password: is the wallet's password.
+        :returns MoneroWalletRpc: this wallet.
         """
         ...
 
