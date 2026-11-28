@@ -876,17 +876,17 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
       monero_transfer_query query;
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
     }, py::call_guard<py::gil_scoped_release>())
-    .def("get_transfers", [](monero_wallet& self, uint32_t account_index) {
+    .def("get_transfers", [](monero_wallet& self, uint32_t account_idx) {
       monero_transfer_query query;
-      query.m_account_index = account_index;
+      query.m_account_index = account_idx;
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
-    }, py::arg("account_index"), py::call_guard<py::gil_scoped_release>())
-    .def("get_transfers", [](monero_wallet& self, uint32_t account_index, uint32_t subaddress_index) {
+    }, py::arg("account_idx"), py::call_guard<py::gil_scoped_release>())
+    .def("get_transfers", [](monero_wallet& self, uint32_t account_idx, uint32_t subaddress_idx) {
       monero_transfer_query query;
-      query.m_account_index = account_index;
-      query.m_subaddress_index = subaddress_index;
+      query.m_account_index = account_idx;
+      query.m_subaddress_index = subaddress_idx;
       MONERO_CATCH_AND_RETHROW(self.get_transfers(query));
-    }, py::arg("account_index"), py::arg("subaddress_index"), py::call_guard<py::gil_scoped_release>())
+    }, py::arg("account_idx"), py::arg("subaddress_idx"), py::call_guard<py::gil_scoped_release>())
     .def("get_incoming_transfers", [](monero_wallet& self, const monero_transfer_query& query) {
       MONERO_CATCH_AND_RETHROW(get_incoming_transfers(self, query));
     }, py::arg("query"), py::call_guard<py::gil_scoped_release>())

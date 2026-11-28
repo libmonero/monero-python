@@ -5,8 +5,8 @@ from typing import Optional
 from typing_extensions import override
 
 from monero import (
-    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroSyncResult, MoneroTxWallet,
-    MoneroWallet, MoneroWalletConfig, MoneroWalletKeys
+    MoneroAccountTag, MoneroError, MoneroMessageSignatureResult, MoneroSubaddress, MoneroSyncResult, MoneroTransfer,
+    MoneroTransferQuery, MoneroTxWallet, MoneroWallet, MoneroWalletConfig, MoneroWalletKeys
 )
 
 from utils import TestUtils, WalletUtils, BaseTestClass, WalletCall, WALLET_CALLS
@@ -97,6 +97,24 @@ class TestMoneroWalletInterface(BaseTestClass):
         assert MoneroWallet.get_attribute(wallet, "key") == "value"
         assert MoneroWallet.get_attribute(wallet, "empty") == ""
         assert MoneroWallet.get_attribute(wallet, "missing") is None
+
+    # get_transfers takes the account and the subaddress by the names that the other methods use
+    def test_get_transfers_by_account_and_subaddress(self) -> None:
+        queries: list[tuple[Optional[int], Optional[int]]] = []
+
+        class TransfersWallet(MoneroWallet):
+            @override
+            def get_transfers(self, query: Optional[MoneroTransferQuery] = None) -> list[MoneroTransfer]:
+                assert query is not None
+                queries.append((query.account_index, query.subaddress_index))
+                return []
+
+        wallet: MoneroWallet = TransfersWallet()
+
+        MoneroWallet.get_transfers(wallet, account_idx=1)
+        MoneroWallet.get_transfers(wallet, account_idx=2, subaddress_idx=3)
+
+        assert queries == [(1, None), (2, 3)]
 
     # A python override of import_multisig_hex gets the refresh flag of the caller
     def test_import_multisig_hex_forwards_refresh_after_import(self) -> None:
