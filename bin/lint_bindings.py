@@ -11,6 +11,11 @@ arg1, ...): a py::arg is missing in the binding, so the function can not be call
 nothing about the parameter. The special methods are left out, pybind11 names those of the containers it binds
 itself, and so are the setters of the properties.
 
+The stubs of the package, in src/<module>, are written by hand: they give the docs and the types that the module can not.
+This also fails where they differ from the signatures of the module: a class or a member that only one of them has, other
+names of parameters, or another return type. A type of the stubs can be None when the one of the module can not say it,
+as the one of a shared pointer.
+
     pip install pybind11-stubgen
     bin/lint_bindings.py [module]      # monero, which has to be installed or on the path
 """
@@ -45,6 +50,131 @@ def unnamed_parameters(tree: ast.AST) -> list[str]:
     return sorted(set(found))
 
 
+# the names that python gives to the containers bound by the module, which the stubs write as the types of python
+ELEMENT_TYPES = {'String': 'str', 'Int': 'int', 'Uint8': 'int', 'Uint32': 'int', 'Uint64': 'int'}
+
+# the members that a stub has and the module does not declare: the attributes that a class of python sets in its __init__
+INSTANCE_ATTRIBUTES = {('MoneroRpcError', 'code')}
+
+Signature = tuple[tuple[str, ...], int]
+"""The names of the parameters of a function, and how many of them are required"""
+
+
+class Member:
+    """A function, a property or a constant of a class, with all of its overloads"""
+
+    def __init__(self) -> None:
+        self.signatures: list[Signature] = []
+        self.types: set[str] = set()
+
+    def calls(self) -> set[tuple[str, ...]]:
+        """The parameters that a call can give: the required ones and any number of the optional ones that follow them"""
+        return {names[:count] for names, required in self.signatures for count in range(required, len(names) + 1)}
+
+
+def type_members(node: ast.expr) -> set[str]:
+    """The types of an annotation, written the same way for the stubs and the module: Optional[VectorX] -> {'list[X]', 'None'}"""
+    if isinstance(node, ast.Constant):
+        return {'None'} if node.value is None else type_members(ast.parse(str(node.value), mode='eval').body)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return type_members(node.left) | type_members(node.right)
+    if isinstance(node, ast.Subscript):
+        outer = ast.unparse(node.value).split('.')[-1]
+        if outer == 'Optional':
+            return type_members(node.slice) | {'None'}
+        if outer == 'ClassVar':
+            return type_members(node.slice)
+        args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+        inner = [' | '.join(sorted(type_members(a))) for a in args]
+        if outer == 'dict' and inner == ['object', 'object']:
+            return {'dict'}
+        return {'%s[%s]' % (outer.lower() if outer in ('List', 'Set', 'Dict') else outer, ', '.join(inner))}
+    name = ast.unparse(node).split('.')[-1]
+    if name == 'Any':
+        return {'object'}
+    if name.startswith('Vector'):
+        element = name[len('Vector'):]
+        if element.endswith('Ptr'):
+            element = element[:-len('Ptr')]
+        return {'list[%s]' % ELEMENT_TYPES.get(element, element)}
+    # the name that pybind11 gives to the element of a vector of shared pointers
+    if name.endswith('Ptr'):
+        name = name[:-len('Ptr')]
+    return {ELEMENT_TYPES.get(name, name)}
+
+
+def read_classes(files: list[Path]) -> dict[str, dict[str, Member]]:
+    """The public members of the classes of the stubs, by class and name"""
+    classes: dict[str, dict[str, Member]] = {}
+    for file in files:
+        for node in ast.parse(file.read_text()).body:
+            if not isinstance(node, ast.ClassDef):
+                continue
+            members = classes.setdefault(node.name, {})
+            is_enum = any('Enum' in ast.unparse(base) for base in node.bases)
+            for child in node.body:
+                if isinstance(child, ast.AnnAssign) and isinstance(child.target, ast.Name):
+                    name = child.target.id
+                    member = members.setdefault(name, Member())
+                    if not is_enum:
+                        member.types |= type_members(child.annotation)
+                elif isinstance(child, ast.Assign) and isinstance(child.targets[0], ast.Name):
+                    name = child.targets[0].id
+                    members.setdefault(name, Member())
+                elif isinstance(child, ast.FunctionDef):
+                    name = child.name
+                    decorators = [ast.unparse(d).split('.')[-1] for d in child.decorator_list]
+                    if name.startswith('_') or 'setter' in decorators:
+                        continue
+                    member = members.setdefault(name, Member())
+                    if child.returns is not None:
+                        member.types |= type_members(child.returns)
+                    if 'property' not in decorators:
+                        args = child.args.posonlyargs + child.args.args
+                        if 'staticmethod' not in decorators:
+                            args = args[1:]
+                        names = tuple(a.arg for a in args)
+                        member.signatures.append((names, len(names) - len(child.args.defaults)))
+            for name in [n for n in members if n.startswith('_')]:
+                del members[name]
+    return classes
+
+
+def stub_differences(module_files: list[Path], stub_files: list[Path]) -> list[str]:
+    """Where the stubs written by hand differ from the ones that stubgen writes from the module"""
+    module = read_classes(module_files)
+    stubs = read_classes(stub_files)
+    # the vectors and the maps that the module binds are the lists and the dicts of the stubs
+    module = {name: members for name, members in module.items() if not name.startswith('Vector') and not name.endswith('Map')}
+
+    found = ['%s is not in the stubs' % name for name in sorted(set(module) - set(stubs))]
+    found += ['%s is not in the module' % name for name in sorted(set(stubs) - set(module))]
+    for owner in sorted(set(module) & set(stubs)):
+        bound, written = module[owner], stubs[owner]
+        # the members of an enum of the stubs come from its base
+        is_enum = 'value' in bound and 'value' not in written and '__int__' not in written and owner.endswith(('Type', 'Status', 'Priority'))
+        for name in sorted(set(bound) | set(written)):
+            member = '%s.%s' % (owner, name)
+            if (owner, name) in INSTANCE_ATTRIBUTES or (is_enum and name in ('name', 'value')):
+                continue
+            if name not in written:
+                found.append('%s is not in the stubs' % member)
+            elif name not in bound:
+                found.append('%s is not in the module' % member)
+            else:
+                module_calls, stub_calls = bound[name].calls(), written[name].calls()
+                if module_calls != stub_calls:
+                    found.append('%s takes %s in the module and %s in the stubs' % (member, sorted(module_calls - stub_calls),
+                                                                                  sorted(stub_calls - module_calls)))
+                module_types, stub_types = bound[name].types, set(written[name].types)
+                # "X | None" can be the "X" of the module, "None" alone is another type
+                if 'None' not in module_types and len(stub_types) > 1:
+                    stub_types.discard('None')
+                if module_types and stub_types and module_types != stub_types:
+                    found.append('%s returns %s in the module and %s in the stubs' % (member, sorted(module_types), sorted(stub_types)))
+    return found
+
+
 def main() -> int:
     module = sys.argv[1] if len(sys.argv) > 1 else 'monero'
     ok = True
@@ -73,6 +203,18 @@ def main() -> int:
             ok = False
         elif stubs:
             print('%d stub files generated, no unnamed parameters' % len(stubs))
+
+        written = sorted((Path(__file__).resolve().parent.parent / 'src' / module).glob('*.pyi'))
+        if stubs and written:
+            differences = stub_differences(stubs, written)
+            if differences:
+                print('Stubs that differ from the module:')
+                for d in differences:
+                    print('  ' + d)
+                print('::error::%d differences between the stubs and the bindings of %s' % (len(differences), module))
+                ok = False
+            else:
+                print('%d stubs of the package match the module' % len(written))
     return 0 if ok else 1
 
 
