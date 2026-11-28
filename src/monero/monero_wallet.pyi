@@ -455,11 +455,11 @@ class MoneroWallet:
         :returns MoneroIntegratedAddress: the integrated address.
         """
         ...
-    def get_listeners(self) -> list[MoneroWalletListener]:
+    def get_listeners(self) -> set[MoneroWalletListener]:
         """
         Get the listeners registered with the wallet.
 
-        :returns list[MoneroWalletListener]: List of listener registered with the wallet.
+        :returns set[MoneroWalletListener]: the listeners registered with the wallet.
         """
         ...
     def get_multisig_info(self) -> MoneroMultisigInfo:

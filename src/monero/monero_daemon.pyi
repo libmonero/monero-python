@@ -338,11 +338,11 @@ class MoneroDaemon:
         """
         ...
 
-    def get_listeners(self) -> list[MoneroDaemonListener]:
+    def get_listeners(self) -> set[MoneroDaemonListener]:
         """
         Get the listeners registered with the daemon.
 
-        :returns list[MoneroDaemonListener]: the registered listeners.
+        :returns set[MoneroDaemonListener]: the registered listeners.
         """
         ...
 

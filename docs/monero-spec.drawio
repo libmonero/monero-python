@@ -845,7 +845,7 @@
         <mxCell id="q11gqvAsyF0Tu2FjbUK3-3" parent="QYUe6zCbC_x82nWfNGpH-169" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="remove_listener(listener: MoneroWalletListener) -&gt; None" vertex="1">
           <mxGeometry height="26" width="814" y="84" as="geometry" />
         </mxCell>
-        <mxCell id="q11gqvAsyF0Tu2FjbUK3-1" parent="QYUe6zCbC_x82nWfNGpH-169" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="get_listeners() -&gt; list[MoneroWalletListener]" vertex="1">
+        <mxCell id="q11gqvAsyF0Tu2FjbUK3-1" parent="QYUe6zCbC_x82nWfNGpH-169" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="get_listeners() -&gt; set[MoneroWalletListener]" vertex="1">
           <mxGeometry height="26" width="814" y="110" as="geometry" />
         </mxCell>
         <mxCell id="q11gqvAsyF0Tu2FjbUK3-2" parent="QYUe6zCbC_x82nWfNGpH-169" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="is_view_only() -&gt; bool" vertex="1">
@@ -2219,7 +2219,7 @@
         <mxCell id="QYUe6zCbC_x82nWfNGpH-152" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="add_listener(listener: MoneroDaemonListener) -&gt; None" vertex="1">
           <mxGeometry height="26" width="814" y="406" as="geometry" />
         </mxCell>
-        <mxCell id="sync-13" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;fontStyle=0" value="get_listeners() -&gt; list[MoneroDaemonListener]" vertex="1">
+        <mxCell id="sync-13" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;fontStyle=0" value="get_listeners() -&gt; set[MoneroDaemonListener]" vertex="1">
           <mxGeometry height="26" width="814" y="432" as="geometry" />
         </mxCell>
         <mxCell id="QYUe6zCbC_x82nWfNGpH-153" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="remove_listener(listener: MoneroDaemonListener) -&gt; None" vertex="1">
