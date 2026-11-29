@@ -178,7 +178,7 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         copy: MoneroTx = tx.copy()
         assert len(copy.inputs) == 1
         assert copy.inputs[0] is not tx_input
-        assert copy.inputs[0].key_image.hex == "1" * 64 # type: ignore
+        assert copy.inputs[0].key_image.hex == "1" * 64 # pyright: ignore[reportOptionalMemberAccess]
         assert copy.inputs[0].amount == 1234
         assert copy.inputs[0].tx is copy
 
@@ -284,9 +284,9 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
 
         a.merge(b)
         assert len(a.inputs) == 2
-        assert a.inputs[0].key_image.hex == "1" * 64 # type: ignore
+        assert a.inputs[0].key_image.hex == "1" * 64 # pyright: ignore[reportOptionalMemberAccess]
         assert a.inputs[0].amount == 5000  # filled from b's matching input
-        assert a.inputs[1].key_image.hex == "2" * 64 # type: ignore
+        assert a.inputs[1].key_image.hex == "2" * 64 # pyright: ignore[reportOptionalMemberAccess]
         assert a.inputs[1].tx is a  # appended input is repointed at a
 
     def test_tx_lt_height_comparator(self) -> None:

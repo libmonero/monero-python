@@ -34,12 +34,12 @@ class TestBlockGeneration(BaseTestClass):
     # Blocks are generated at a low difficulty, where the miner makes too many
     @pytest.mark.parametrize("difficulty", [1, 5, MAX_GENERATE_DIFFICULTY])
     def test_generates_at_low_difficulty(self, difficulty: int) -> None:
-        assert is_generation_fast(_Daemon(difficulty)) is True  # type: ignore[arg-type]
+        assert is_generation_fast(_Daemon(difficulty)) is True  # pyright: ignore[reportArgumentType]
 
     # Blocks are mined at a high difficulty, where the miner is faster than generating
     @pytest.mark.parametrize("difficulty", [MAX_GENERATE_DIFFICULTY + 1, 500, 1 << 70])
     def test_mines_at_high_difficulty(self, difficulty: int) -> None:
-        assert is_generation_fast(_Daemon(difficulty)) is False  # type: ignore[arg-type]
+        assert is_generation_fast(_Daemon(difficulty)) is False  # pyright: ignore[reportArgumentType]
 
     # Blocks are not generated outside regtest, or when the daemon does not answer
     @pytest.mark.parametrize("daemon", [_Daemon(5, is_regtest=False), _Daemon(5, fails=True), _Daemon(0)])

@@ -11,7 +11,7 @@ from typing_extensions import override
 class FakeRawRpcHandler(BaseHTTPRequestHandler):
     """Answers a request with the body that the test set for its path, after the delay of the server."""
 
-    server: "FakeRawRpcServer"  # type: ignore[assignment]
+    server: "FakeRawRpcServer"  # pyright: ignore[reportIncompatibleVariableOverride]
 
     def do_POST(self) -> None:
         """Answer a request with the response of its path, 404 if it has none."""

@@ -36,7 +36,7 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
 
         # it is read from the tx, so it cannot be set
         with pytest.raises(AttributeError):
-            output.is_locked = True  # type: ignore[misc]
+            output.is_locked = True  # pyright: ignore[reportAttributeAccessIssue]
 
         # it comes from the tx, which the output does not serialize
         assert "isLocked" not in output.serialize()

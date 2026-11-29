@@ -21,7 +21,7 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
 
         # test tx query property assign
         try:
-            output_query.tx_query = tx_query # type: ignore
+            output_query.tx_query = tx_query # pyright: ignore[reportAttributeAccessIssue]
         except AttributeError as e:
             err_msg: str = str(e)
             assert "object has no setter" in err_msg
@@ -196,7 +196,7 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
 
     def test_output_query_meets_criteria_none_output_raises(self) -> None:
         with pytest.raises(RuntimeError) as exc_info:
-            MoneroOutputQuery().meets_criteria(None, False) # type: ignore
+            MoneroOutputQuery().meets_criteria(None, False) # pyright: ignore[reportArgumentType]
         assert str(exc_info.value) == "nullptr given to monero_output_query::meets_criteria()"
 
     def test_output_query_deserialize(self) -> None:

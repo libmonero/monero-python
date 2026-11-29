@@ -459,7 +459,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
             assert output.key_image.hex is not None
             assert output.amount is not None
             if output.key_image.hex not in swept_key_images:
-                if max_skipped_output is None or max_skipped_output.amount < output.amount: # type: ignore
+                if max_skipped_output is None or max_skipped_output.amount < output.amount: # pyright: ignore[reportOptionalOperand]
                     max_skipped_output = output
 
         if max_skipped_output is not None:

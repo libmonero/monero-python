@@ -435,7 +435,7 @@ class TestMoneroWalletFullAccounts(FullWalletSupport, BaseTestMoneroWalletAccoun
     # Can create a subaddress with and without a label
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     @override
-    def test_create_subaddress(self, wallet: MoneroWalletFull) -> None: # type: ignore
+    def test_create_subaddress(self, wallet: MoneroWalletFull) -> None: # pyright: ignore[reportIncompatibleMethodOverride]
         # create subaddresses across accounts
         accounts: list[MoneroAccount] = wallet.get_accounts()
         if len(accounts) < 2:

@@ -213,10 +213,10 @@ class TestMoneroRpcConnection(BaseTestClass):
 
         # username / password are read-only properties (set via set_credentials())
         with pytest.raises(AttributeError, match="object has no setter"):
-            connection.username = "user" # type: ignore
+            connection.username = "user" # pyright: ignore[reportAttributeAccessIssue]
 
         with pytest.raises(AttributeError, match="object has no setter"):
-            connection.password = "abc123" # type: ignore
+            connection.password = "abc123" # pyright: ignore[reportAttributeAccessIssue]
 
         # set invalid username
         with pytest.raises(RuntimeError, match="username cannot be empty because password is not empty"):

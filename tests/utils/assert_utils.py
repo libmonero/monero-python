@@ -63,7 +63,7 @@ class AssertUtils(ABC):
         cls = type(obj)
         json_str: str = obj.serialize()
         logger.debug(f"Serialized {cls.__name__}: {json_str}")
-        restored: Any = cls.deserialize(json_str) # type: ignore
+        restored: Any = cls.deserialize(json_str) # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType, reportAttributeAccessIssue]
         AssertUtils.assert_equals(obj, restored)
-        return restored # type: ignore
+        return restored # pyright: ignore[reportUnknownVariableType]
 

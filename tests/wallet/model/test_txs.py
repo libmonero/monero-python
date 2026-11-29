@@ -153,7 +153,7 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert copy.inputs[0].subaddress_index == 3
         assert copy.inputs[0].is_spent is True
         assert copy.inputs[0].is_frozen is False
-        assert copy.inputs[0].key_image.hex == "1" * 64 # type: ignore
+        assert copy.inputs[0].key_image.hex == "1" * 64 # pyright: ignore[reportOptionalMemberAccess]
         assert copy.inputs[0].tx is copy
 
     def test_tx_wallet_merge(self) -> None:

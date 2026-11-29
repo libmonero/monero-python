@@ -224,7 +224,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
         for tx in txs:
             found: bool = False
-            if tx.is_outgoing and tx.outgoing_transfer.account_index == account_idx: # type: ignore
+            if tx.is_outgoing and tx.outgoing_transfer.account_index == account_idx: # pyright: ignore[reportOptionalMemberAccess]
                     found = True
             elif len(tx.incoming_transfers) > 0:
                 for transfer in tx.incoming_transfers:

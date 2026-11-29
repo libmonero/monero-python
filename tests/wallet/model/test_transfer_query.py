@@ -238,7 +238,7 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
 
     def test_transfer_query_meets_criteria_none_transfer_raises(self) -> None:
         with pytest.raises(RuntimeError) as exc_info:
-            MoneroTransferQuery().meets_criteria(None, False) # type: ignore
+            MoneroTransferQuery().meets_criteria(None, False) # pyright: ignore[reportArgumentType]
         assert str(exc_info.value) == "nullptr given to monero_transfer_query::meets_criteria()"
 
     def test_transfer_query_deserialize(self) -> None:

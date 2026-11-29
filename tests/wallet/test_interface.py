@@ -40,7 +40,7 @@ class TestMoneroWalletInterface(BaseTestClass):
 
     def test_relay_txs_none_tx_raises(self, wallet: MoneroWallet) -> None:
         with pytest.raises(RuntimeError) as exc_info:
-            wallet.relay_txs([None]) # type: ignore
+            wallet.relay_txs([None]) # pyright: ignore[reportCallIssue, reportArgumentType]
         assert str(exc_info.value) == "Tx metadata is not initialized"
 
     def test_relay_txs_uninitialized_metadata_raises(self, wallet: MoneroWallet) -> None:
@@ -103,9 +103,9 @@ class TestMoneroWalletInterface(BaseTestClass):
         queries: list[tuple[Optional[int], Optional[int]]] = []
 
         class TransfersWallet(MoneroWallet):
+            # the binding calls the override only with a query
             @override
-            def get_transfers(self, query: Optional[MoneroTransferQuery] = None) -> list[MoneroTransfer]:
-                assert query is not None
+            def get_transfers(self, query: MoneroTransferQuery) -> list[MoneroTransfer]: # pyright: ignore[reportIncompatibleMethodOverride]
                 queries.append((query.account_index, query.subaddress_index))
                 return []
 
@@ -122,7 +122,7 @@ class TestMoneroWalletInterface(BaseTestClass):
 
         class ConnectingWallet(MoneroWallet):
             @override
-            def set_daemon_connection(self, uri: str, username: str = "", password: str = "", proxy_uri: str = "", is_trusted: Optional[bool] = None) -> None: # type: ignore
+            def set_daemon_connection(self, uri: str, username: str = "", password: str = "", proxy_uri: str = "", is_trusted: Optional[bool] = None) -> None: # pyright: ignore[reportIncompatibleMethodOverride]
                 proxies.append(proxy_uri)
 
         MoneroWallet.set_daemon_connection(ConnectingWallet(), uri="uri", proxy_uri="proxy")

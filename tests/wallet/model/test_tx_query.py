@@ -265,7 +265,7 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
 
     def test_tx_query_meets_criteria_none_tx_raises(self) -> None:
         with pytest.raises(RuntimeError) as exc_info:
-            MoneroTxQuery().meets_criteria(None) # type: ignore
+            MoneroTxQuery().meets_criteria(None) # pyright: ignore[reportArgumentType]
         assert str(exc_info.value) == "nullptr given to monero_tx_query::meets_criteria()"
 
     def test_tx_query_deserialize(self) -> None:

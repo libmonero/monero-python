@@ -103,7 +103,7 @@ class FullWalletSupport(BaseTestMoneroWallet):
     @override
     @classmethod
     def get_test_wallet(cls) -> MoneroWalletFull:
-        return super().get_test_wallet() # type: ignore
+        return super().get_test_wallet() # pyright: ignore[reportReturnType]
 
 
 class RpcWalletSupport(BaseTestMoneroWallet):
@@ -124,7 +124,7 @@ class RpcWalletSupport(BaseTestMoneroWallet):
     @classmethod
     @override
     def get_test_wallet(cls) -> MoneroWalletRpc:
-        return super().get_test_wallet() # type: ignore
+        return super().get_test_wallet() # pyright: ignore[reportReturnType]
 
     @override
     def _open_wallet(self, config: MoneroWalletConfig | None) -> MoneroWalletRpc:
@@ -190,7 +190,7 @@ class KeysWalletSupport(BaseTestMoneroWallet):
     @classmethod
     @override
     def daemon(cls) -> MoneroDaemonRpc:
-        return MoneroDaemon() # type: ignore
+        return MoneroDaemon() # pyright: ignore[reportReturnType]
 
     @classmethod
     @override
@@ -255,7 +255,7 @@ class KeysWalletSupport(BaseTestMoneroWallet):
     @classmethod
     @override
     def get_test_wallet(cls) -> MoneroWalletKeys:
-        return super().get_test_wallet() # type: ignore
+        return super().get_test_wallet() # pyright: ignore[reportReturnType]
 
     def _get_test_accounts(self, wallet: MoneroWallet, include_subaddresses: bool = False) -> list[MoneroAccount]:
         account_indices: list[int] = self._account_indices

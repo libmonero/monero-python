@@ -74,7 +74,7 @@ class RpcConnectionUtils(ABC):
 
         # response_time is a read-only property
         with pytest.raises(Exception):
-            connection.response_time = 0 # type: ignore
+            connection.response_time = 0 # pyright: ignore[reportAttributeAccessIssue]
 
         # test connection type
         if connection_type == MoneroConnectionType.I2P:

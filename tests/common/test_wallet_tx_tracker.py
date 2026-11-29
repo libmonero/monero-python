@@ -52,7 +52,7 @@ class TestWalletTxTracker(BaseTestClass):
     def test_rpc_wallet_rescans_spent_outputs_after_the_pool_is_clear(self) -> None:
         # the server of a wallet rpc sets back as unspent the inputs of a tx that it saw in the pool and that left it, 500 s after, and
         # the next tx used them: the daemon rejected it as a double spend (test_subtract_fee_from, in CI)
-        tracker: WalletTxTracker = WalletTxTracker(_Daemon(), 10, "")  # type: ignore[arg-type]
+        tracker: WalletTxTracker = WalletTxTracker(_Daemon(), 10, "")  # pyright: ignore[reportArgumentType]
         with FakeWalletRpcServer() as server:
             wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
             tracker.wait_for_txs_to_clear_pool([wallet])
@@ -63,7 +63,7 @@ class TestWalletTxTracker(BaseTestClass):
 
     # Every wallet rpc of a list is asked, not only the first one
     def test_each_rpc_wallet_rescans_spent_outputs(self) -> None:
-        tracker: WalletTxTracker = WalletTxTracker(_Daemon(), 10, "")  # type: ignore[arg-type]
+        tracker: WalletTxTracker = WalletTxTracker(_Daemon(), 10, "")  # pyright: ignore[reportArgumentType]
         with FakeWalletRpcServer() as server1, FakeWalletRpcServer() as server2:
             wallets: list[Any] = [MoneroWalletRpc(server1.uri), MoneroWalletRpc(server2.uri)]
             tracker.wait_for_txs_to_clear_pool(wallets)
@@ -72,9 +72,9 @@ class TestWalletTxTracker(BaseTestClass):
 
     # The other wallets are not asked: the full wallet follows its own outputs, and a wallet that is not a wallet rpc may not have it
     def test_other_wallets_do_not_rescan_spent_outputs(self) -> None:
-        tracker: WalletTxTracker = WalletTxTracker(_Daemon(), 10, "")  # type: ignore[arg-type]
+        tracker: WalletTxTracker = WalletTxTracker(_Daemon(), 10, "")  # pyright: ignore[reportArgumentType]
         wallet: _Wallet = _Wallet()
-        tracker.wait_for_txs_to_clear_pool([wallet])  # type: ignore[list-item]
+        tracker.wait_for_txs_to_clear_pool([wallet])  # pyright: ignore[reportArgumentType]
         assert wallet.num_rescans == 0
 
     #endregion

@@ -14,7 +14,7 @@ logger: logging.Logger = logging.getLogger("FakeRpcServer")
 class FakeRpcHandler(BaseHTTPRequestHandler):
     """Answers the json rpc requests of a poller. A subclass gives the result of the response."""
 
-    server: "FakeRpcServer"  # type: ignore[assignment]
+    server: "FakeRpcServer"  # pyright: ignore[reportIncompatibleVariableOverride]
 
     def build_result(self, height: int, method: str) -> dict[str, Any]:
         """Build the result of a response.

@@ -59,7 +59,7 @@ def pytest_runtest_logstart(nodeid: str) -> None:
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
-    if report.outcome == "rerun":  # type: ignore  # set by pytest-rerunfailures
+    if report.outcome == "rerun":  # pyright: ignore[reportUnnecessaryComparison]  # set by pytest-rerunfailures
         logger.error(f"EXPECTED FAILURE: {_crash_message(report)}")
         logger.warning(f"RERUN {report.nodeid}")
         return
