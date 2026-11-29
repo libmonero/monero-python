@@ -13,8 +13,9 @@ itself, and so are the setters of the properties.
 
 The stubs of the package, in src/<module>, are written by hand: they give the docs and the types that the module can not.
 This also fails where they differ from the signatures of the module: a class or a member that only one of them has, other
-names of parameters, or another return type. A type of the stubs can be None when the one of the module can not say it,
-as the one of a shared pointer.
+names or types of parameters, or another return type. A type of the stubs can be None when the one of the module can not
+say it, as the one of a shared pointer, and a parameter can be the type that the binding converts: a sequence for a vector
+and bytes for a string.
 
     pip install pybind11-stubgen
     bin/lint_bindings.py [module]      # monero, which has to be installed or on the path
@@ -66,6 +67,8 @@ class Member:
     def __init__(self) -> None:
         self.signatures: list[Signature] = []
         self.types: set[str] = set()
+        # the types of each parameter, of all the overloads that have it
+        self.params: dict[str, set[str]] = {}
 
     def calls(self) -> set[tuple[str, ...]]:
         """The parameters that a call can give: the required ones and any number of the optional ones that follow them"""
@@ -133,11 +136,29 @@ def read_classes(files: list[Path]) -> dict[str, dict[str, Member]]:
                         args = child.args.posonlyargs + child.args.args
                         if 'staticmethod' not in decorators:
                             args = args[1:]
+                        for a in args:
+                            if a.annotation is not None:
+                                member.params.setdefault(a.arg, set()).update(type_members(a.annotation))
                         names = tuple(a.arg for a in args)
                         member.signatures.append((names, len(names) - len(child.args.defaults)))
             for name in [n for n in members if n.startswith('_')]:
                 del members[name]
     return classes
+
+
+def same_types(module_types: set[str], stub_types: set[str]) -> bool:
+    """Whether the types of the stubs are the ones of the module: "X | None" can be the "X" of the module, "None" alone is
+    another type"""
+    if 'None' not in module_types and len(stub_types) > 1:
+        stub_types = stub_types - {'None'}
+    return module_types == stub_types
+
+
+def converted_type(stub_type: str, module_types: set[str]) -> str:
+    """The type of the module that takes an argument of a type of the stubs"""
+    if stub_type == 'bytes' and 'str' in module_types:
+        return 'str'
+    return re.sub(r'^Sequence\[', 'list[', stub_type)
 
 
 def stub_differences(module_files: list[Path], stub_files: list[Path]) -> list[str]:
@@ -166,12 +187,15 @@ def stub_differences(module_files: list[Path], stub_files: list[Path]) -> list[s
                 if module_calls != stub_calls:
                     found.append('%s takes %s in the module and %s in the stubs' % (member, sorted(module_calls - stub_calls),
                                                                                   sorted(stub_calls - module_calls)))
-                module_types, stub_types = bound[name].types, set(written[name].types)
-                # "X | None" can be the "X" of the module, "None" alone is another type
-                if 'None' not in module_types and len(stub_types) > 1:
-                    stub_types.discard('None')
-                if module_types and stub_types and module_types != stub_types:
+                module_types, stub_types = bound[name].types, written[name].types
+                if module_types and stub_types and not same_types(module_types, stub_types):
                     found.append('%s returns %s in the module and %s in the stubs' % (member, sorted(module_types), sorted(stub_types)))
+                for param in sorted(set(bound[name].params) & set(written[name].params)):
+                    module_types = bound[name].params[param]
+                    stub_types = {converted_type(t, module_types) for t in written[name].params[param]}
+                    if not same_types(module_types, stub_types):
+                        found.append('%s(%s) is %s in the module and %s in the stubs' % (member, param, sorted(module_types),
+                                                                                         sorted(stub_types)))
     return found
 
 
