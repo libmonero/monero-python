@@ -11,11 +11,6 @@ class MoneroDaemonRpc(MoneroDaemon):
     """
 
     @typing.overload
-    def __init__(self) -> None:
-        """Initialize a Monero daemon RPC."""
-        ...
-
-    @typing.overload
     def __init__(self, rpc: MoneroRpcConnection) -> None:
         """
         Initialize a Monero daemon RPC.

@@ -9,6 +9,10 @@ class MoneroGenerateBlocksResult(SerializableStruct):
     height: int | None
     """New chain height."""
 
+    def __init__(self) -> None:
+        """Initialize a Monero generate blocks result."""
+        ...
+
     @staticmethod
     def deserialize(json: str) -> MoneroGenerateBlocksResult:
         """

@@ -10,6 +10,10 @@ class MoneroRpcPaymentInfo(SerializableStruct):
     top_block_hash: str | None
     """If payment for RPC is enabled, the hash of the highest block in the chain. Otherwise, `None`."""
 
+    def __init__(self) -> None:
+        """Initialize a Monero RPC payment information."""
+        ...
+
     @staticmethod
     def deserialize(json: str) -> MoneroRpcPaymentInfo:
         """

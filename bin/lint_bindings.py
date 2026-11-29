@@ -13,7 +13,7 @@ itself, and so are the setters of the properties.
 
 The stubs of the package, in src/<module>, are written by hand: they give the docs and the types that the module can not.
 This also fails where they differ from the signatures of the module: a class or a member that only one of them has, other
-names or types of parameters, or another return type. A type of the stubs can be None when the one of the module can not
+names or types of parameters, also of the constructors, or another return type. A type of the stubs can be None when the one of the module can not
 say it, as the one of a shared pointer, and a parameter can be the type that the binding converts: a sequence for a vector
 and bytes for a string.
 
@@ -69,6 +69,8 @@ class Member:
         self.types: set[str] = set()
         # the types of each parameter, of all the overloads that have it
         self.params: dict[str, set[str]] = {}
+        # the parameters that a call can give only by name, of each overload that has some
+        self.keywords: set[tuple[str, ...]] = set()
 
     def calls(self) -> set[tuple[str, ...]]:
         """The parameters that a call can give: the required ones and any number of the optional ones that follow them"""
@@ -127,21 +129,23 @@ def read_classes(files: list[Path]) -> dict[str, dict[str, Member]]:
                 elif isinstance(child, ast.FunctionDef):
                     name = child.name
                     decorators = [ast.unparse(d).split('.')[-1] for d in child.decorator_list]
-                    if name.startswith('_') or 'setter' in decorators:
+                    if (name.startswith('_') and name != '__init__') or 'setter' in decorators:
                         continue
                     member = members.setdefault(name, Member())
-                    if child.returns is not None:
+                    if child.returns is not None and name != '__init__':
                         member.types |= type_members(child.returns)
                     if 'property' not in decorators:
                         args = child.args.posonlyargs + child.args.args
                         if 'staticmethod' not in decorators:
                             args = args[1:]
-                        for a in args:
+                        if child.args.kwonlyargs:
+                            member.keywords.add(tuple(sorted(a.arg for a in child.args.kwonlyargs)))
+                        for a in args + child.args.kwonlyargs:
                             if a.annotation is not None:
                                 member.params.setdefault(a.arg, set()).update(type_members(a.annotation))
                         names = tuple(a.arg for a in args)
                         member.signatures.append((names, len(names) - len(child.args.defaults)))
-            for name in [n for n in members if n.startswith('_')]:
+            for name in [n for n in members if n.startswith('_') and n != '__init__']:
                 del members[name]
     return classes
 
@@ -176,7 +180,7 @@ def stub_differences(module_files: list[Path], stub_files: list[Path]) -> list[s
         is_enum = 'value' in bound and 'value' not in written and '__int__' not in written and owner.endswith(('Type', 'Status', 'Priority'))
         for name in sorted(set(bound) | set(written)):
             member = '%s.%s' % (owner, name)
-            if (owner, name) in INSTANCE_ATTRIBUTES or (is_enum and name in ('name', 'value')):
+            if (owner, name) in INSTANCE_ATTRIBUTES or (is_enum and name in ('name', 'value', '__init__')):
                 continue
             if name not in written:
                 found.append('%s is not in the stubs' % member)
@@ -187,6 +191,9 @@ def stub_differences(module_files: list[Path], stub_files: list[Path]) -> list[s
                 if module_calls != stub_calls:
                     found.append('%s takes %s in the module and %s in the stubs' % (member, sorted(module_calls - stub_calls),
                                                                                   sorted(stub_calls - module_calls)))
+                if bound[name].keywords != written[name].keywords:
+                    found.append('%s takes by name only %s in the module and %s in the stubs' % (
+                        member, sorted(bound[name].keywords - written[name].keywords), sorted(written[name].keywords - bound[name].keywords)))
                 module_types, stub_types = bound[name].types, written[name].types
                 if module_types and stub_types and not same_types(module_types, stub_types):
                     found.append('%s returns %s in the module and %s in the stubs' % (member, sorted(module_types), sorted(stub_types)))
