@@ -52,7 +52,8 @@ jobs:
           echo "c5dd1bdef5d5685b2cedb749158dd152c52d44f65529a34ac15cd88d4b1b3d43  unbound-1.22.0.tar.gz" | sha256sum -c
           tar xzf unbound-1.22.0.tar.gz
           cd unbound-1.22.0
-          ./configure --with-libexpat=/usr/local --with-ssl=/usr --enable-static --disable-shared --with-pic
+          # no LTO, which configure turns on when CFLAGS is empty: it makes the links of what takes the library in slow
+          ./configure --with-libexpat=/usr/local --with-ssl=/usr --enable-static --disable-shared --disable-flto --with-pic
           # monero only needs libunbound, skip the daemon and the tools
           make -j"$(nproc)" lib
           sudo make install-lib

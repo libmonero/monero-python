@@ -47,6 +47,8 @@ if(ENABLE_COVERAGE)
   message(STATUS "Coverage enabled")
   add_compile_options(--coverage -O0 -g -fprofile-update=atomic)
   add_link_options(--coverage)
+  # pybind11 leaves LTO off when this is defined: with -O0 it only makes the link slow
+  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
 
 # The flags of the hardening for the sources of the module. The libraries it links get theirs from

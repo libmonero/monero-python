@@ -23,6 +23,7 @@ curl --retry 5 --retry-delay 5 -fsSLO "https://www.nlnetlabs.nl/downloads/unboun
 echo "${sha256}  unbound-${version}.tar.gz" | shasum -a 256 -c -
 tar xzf "unbound-${version}.tar.gz"
 cd "unbound-${version}"
-./configure --with-libexpat="$(brew --prefix expat)" --with-ssl="$(brew --prefix openssl@3)" --with-libunbound-only --with-libevent=no --enable-static --disable-shared --with-pic
+# no LTO, which configure turns on when CFLAGS is empty: it makes the link of the module slow
+./configure --with-libexpat="$(brew --prefix expat)" --with-ssl="$(brew --prefix openssl@3)" --with-libunbound-only --with-libevent=no --enable-static --disable-shared --disable-flto --with-pic
 make -j3
 sudo make install
