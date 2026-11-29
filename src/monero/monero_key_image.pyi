@@ -33,8 +33,8 @@ class MoneroKeyImage(SerializableStruct):
         """
         Initialize a Monero key image. The attributes that are not given keep the values of an empty one.
 
-        :param str | None hex: the key image in hexadecimal format.
-        :param str | None signature: the key image signature. `None` if not known.
+        :param str|None hex: the key image in hexadecimal format.
+        :param str|None signature: the key image signature. `None` if not known.
         """
         ...
 

@@ -29,10 +29,10 @@ class SslOptions(SerializableStruct):
         """
         Initialize a SSL options. The attributes that are not given keep the values of an empty one.
 
-        :param str | None ssl_private_key_path: path to private ssl key.
-        :param str | None ssl_certificate_path: path to private ssl certificate.
-        :param str | None ssl_ca_file: path to ssl CA file.
-        :param list[str] | None ssl_allowed_fingerprints: allowed ssl fingerprints.
-        :param bool | None ssl_allow_any_cert: allow any certificate.
+        :param str|None ssl_private_key_path: path to private ssl key.
+        :param str|None ssl_certificate_path: path to private ssl certificate.
+        :param str|None ssl_ca_file: path to ssl CA file.
+        :param list[str]|None ssl_allowed_fingerprints: allowed ssl fingerprints.
+        :param bool|None ssl_allow_any_cert: allow any certificate.
         """
         ...

@@ -27,9 +27,9 @@ class MoneroBan(SerializableStruct):
         """
         Initialize a Monero ban. The attributes that are not given keep the values of an empty one.
 
-        :param str | None host: host ban.
-        :param int | None ip: IP ban.
-        :param bool | None is_banned: indicates if ban on the `host` is active (`True`) or not (`False`).
-        :param int | None seconds: indicates the duration of the ban in seconds.
+        :param str|None host: host ban.
+        :param int|None ip: IP ban.
+        :param bool|None is_banned: indicates if ban on the `host` is active (`True`) or not (`False`).
+        :param int|None seconds: indicates the duration of the ban in seconds.
         """
         ...

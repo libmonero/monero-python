@@ -57,24 +57,24 @@ class MoneroWalletConfig(SerializableStruct):
         """
         Initialize a wallet configuration, empty or as a copy of another one. The attributes that are given replace those values.
 
-        :param MoneroWalletConfig | None config: the configuration to copy.
-        :param str | None path: the wallet path on file system.
-        :param str | None password: the wallet password.
-        :param MoneroNetworkType | None network_type: the wallet network type.
-        :param MoneroRpcConnection | None server: the wallet RPC connection.
-        :param bool | None is_trusted_daemon: indicates whether the configured daemon connection should be treated as trusted.
-        :param str | None seed: the wallet mnemonic.
-        :param str | None seed_offset: the wallet custom seed offset.
-        :param str | None primary_address: the wallet standard address.
-        :param str | None private_view_key: the wallet private view key.
-        :param str | None private_spend_key: the wallet private spend key.
-        :param int | None restore_height: the wallet restore height.
-        :param str | None language: the wallet language.
-        :param bool | None save_current: save the wallet.
-        :param int | None account_lookahead: account index look ahead.
-        :param int | None subaddress_lookahead: subaddress index look ahead.
-        :param bool | None is_multisig: indicates if the wallet is a multisignature wallet.
-        :param bool | None regtest: indicates if wallet is regtest.
+        :param MoneroWalletConfig|None config: the configuration to copy.
+        :param str|None path: the wallet path on file system.
+        :param str|None password: the wallet password.
+        :param MoneroNetworkType|None network_type: the wallet network type.
+        :param MoneroRpcConnection|None server: the wallet RPC connection.
+        :param bool|None is_trusted_daemon: indicates whether the configured daemon connection should be treated as trusted.
+        :param str|None seed: the wallet mnemonic.
+        :param str|None seed_offset: the wallet custom seed offset.
+        :param str|None primary_address: the wallet standard address.
+        :param str|None private_view_key: the wallet private view key.
+        :param str|None private_spend_key: the wallet private spend key.
+        :param int|None restore_height: the wallet restore height.
+        :param str|None language: the wallet language.
+        :param bool|None save_current: save the wallet.
+        :param int|None account_lookahead: account index look ahead.
+        :param int|None subaddress_lookahead: subaddress index look ahead.
+        :param bool|None is_multisig: indicates if the wallet is a multisignature wallet.
+        :param bool|None regtest: indicates if wallet is regtest.
         """
         ...
 

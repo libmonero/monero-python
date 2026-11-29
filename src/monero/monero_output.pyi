@@ -40,12 +40,12 @@ class MoneroOutput(SerializableStruct):
         """
         Initialize a Monero output. The attributes that are not given keep the values of an empty one.
 
-        :param MoneroKeyImage | None key_image: the key image of the output.
-        :param int | None amount: output amount in atomic-units.
-        :param int | None index: output index.
-        :param str | None stealth_public_key: the public key of the output.
-        :param str | None mask: the output commitment mask (pseudo-out blinding factor) as a hex string.
-        :param list[int] | None ring_output_indices: indices of ring outputs.
+        :param MoneroKeyImage|None key_image: the key image of the output.
+        :param int|None amount: output amount in atomic-units.
+        :param int|None index: output index.
+        :param str|None stealth_public_key: the public key of the output.
+        :param str|None mask: the output commitment mask (pseudo-out blinding factor) as a hex string.
+        :param list[int]|None ring_output_indices: indices of ring outputs.
         """
         ...
 
