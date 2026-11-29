@@ -23,6 +23,11 @@ class MoneroMultisigInitResult(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero multisignature initializing result."""
+    def __init__(self, *, address: str | None = None, multisig_hex: str | None = None) -> None:
+        """
+        Initialize a Monero multisig init result. The attributes that are not given keep the values of an empty one.
+
+        :param str|None address: the multisignature wallet address.
+        :param str|None multisig_hex: the multisignature hex to share with other participants.
+        """
         ...

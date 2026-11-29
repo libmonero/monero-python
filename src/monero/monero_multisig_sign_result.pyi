@@ -19,6 +19,11 @@ class MoneroMultisigSignResult(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero multisignature signature result."""
+    def __init__(self, *, signed_multisig_tx_hex: str | None = None, tx_hashes: list[str] | None = None) -> None:
+        """
+        Initialize a Monero multisig sign result. The attributes that are not given keep the values of an empty one.
+
+        :param str|None signed_multisig_tx_hex: multisig transaction in hex format.
+        :param list[str]|None tx_hashes: list of transaction hash.
+        """
         ...

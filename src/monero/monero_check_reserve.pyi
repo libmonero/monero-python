@@ -22,6 +22,12 @@ class MoneroCheckReserve(MoneroCheck):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero reserve check."""
+    def __init__(self, *, is_good: bool | None = None, total_amount: int | None = None, unconfirmed_spent_amount: int | None = None) -> None:
+        """
+        Initialize a Monero check reserve. The attributes that are not given keep the values of an empty one.
+
+        :param bool|None is_good: indicates if check was successful.
+        :param int|None total_amount: the reserve total amount.
+        :param int|None unconfirmed_spent_amount: the reserve unconfirmed spent amount.
+        """
         ...

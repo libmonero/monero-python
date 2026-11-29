@@ -24,6 +24,19 @@ class MoneroMessageSignatureResult(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero message signature result."""
+    def __init__(
+        self, *,
+        is_good: bool | None = None,
+        version: int | None = None,
+        is_old: bool | None = None,
+        signature_type: MoneroMessageSignatureType | None = None
+    ) -> None:
+        """
+        Initialize a Monero message signature result. The attributes that are not given keep the values of an empty one.
+
+        :param bool|None is_good: indicates if the message verification was successful.
+        :param int|None version: message signature version.
+        :param bool|None is_old: indicates if the message verification used old monero software.
+        :param MoneroMessageSignatureType|None signature_type: signature type used in the message verification.
+        """
         ...

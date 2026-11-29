@@ -23,6 +23,19 @@ class MoneroMultisigInfo(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero multisignature info."""
+    def __init__(
+        self, *,
+        is_multisig: bool | None = None,
+        is_ready: bool | None = None,
+        threshold: int | None = None,
+        num_participants: int | None = None
+    ) -> None:
+        """
+        Initialize a Monero multisig info. The attributes that are not given keep the values of an empty one.
+
+        :param bool|None is_multisig: indicates if the wallet is multisignature (`True`), or not (`False`).
+        :param bool|None is_ready: indicates if the wallet is ready to support multisignature operations (`True`) or not (`False`).
+        :param int|None threshold: number of participants need in order to sign a transaction.
+        :param int|None num_participants: number of participants of the multisignature wallet.
+        """
         ...

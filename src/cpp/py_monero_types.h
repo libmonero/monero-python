@@ -287,6 +287,11 @@ inline auto monero_block_header_keywords() {
     keyword("pow_hash", &monero_block_header::m_pow_hash));
 }
 
+inline auto monero_check_keywords() {
+  return std::make_tuple(
+    keyword("is_good", &monero_check::m_is_good));
+}
+
 /**
  * Holds every pybind11 type handle that must be registered before any
  * method is bound, so classes can reference each other (as base classes

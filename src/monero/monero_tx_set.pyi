@@ -41,6 +41,19 @@ class MoneroTxSet(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero transaction set."""
+    def __init__(
+        self, *,
+        txs: list[MoneroTxWallet] | None = None,
+        signed_tx_hex: str | None = None,
+        unsigned_tx_hex: str | None = None,
+        multisig_tx_hex: str | None = None
+    ) -> None:
+        """
+        Initialize a Monero transaction set. The attributes that are not given keep the values of an empty one.
+
+        :param list[MoneroTxWallet]|None txs: the structured transactions in this set (populated when the set is created locally or by `describe_tx_set()`).
+        :param str|None signed_tx_hex: serialized fully-signed transaction data returned by `MoneroWallet.sign_txs()` on the offline spend wallet; pass it to `submit_txs()` on an online wallet to broadcast.
+        :param str|None unsigned_tx_hex: serialized unsigned transaction data produced by a view-only wallet's `create_tx()` / `create_txs()`; transfer it to the offline spend wallet and call `MoneroWallet.sign_txs()`.
+        :param str|None multisig_tx_hex: serialized multisig transaction data produced when a multisig wallet creates transactions; passed to the other cosigners' `MoneroWallet.sign_multisig_tx_hex()` and finally to `submit_multisig_tx_hex()` once enough signatures are collected.
+        """
         ...

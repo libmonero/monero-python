@@ -214,8 +214,14 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("received_money", &monero_sync_result::m_received_money);
 
   // monero_account
+  def_keyword_init(t.py_monero_account,
+    keyword("index", &monero_account::m_index),
+    keyword("primary_address", &monero_account::m_primary_address),
+    keyword("balance", &monero_account::m_balance),
+    keyword("unlocked_balance", &monero_account::m_unlocked_balance),
+    keyword("tag", &monero_account::m_tag),
+    keyword("subaddresses", &monero_account::m_subaddresses));
   t.py_monero_account
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_account::deserialize(json));
     }, py::arg("json"))
@@ -518,8 +524,12 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("query"));
 
   // monero_tx_set
+  def_keyword_init(t.py_monero_tx_set,
+    keyword("txs", &monero_tx_set::m_txs),
+    keyword("signed_tx_hex", &monero_tx_set::m_signed_tx_hex),
+    keyword("unsigned_tx_hex", &monero_tx_set::m_unsigned_tx_hex),
+    keyword("multisig_tx_hex", &monero_tx_set::m_multisig_tx_hex));
   t.py_monero_tx_set
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& tx_set_json) {
       MONERO_CATCH_AND_RETHROW(monero_tx_set::deserialize(tx_set_json));
     }, py::arg("tx_set_json"))
@@ -609,8 +619,10 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_key_image_export_result
+  def_keyword_init(t.py_monero_key_image_export_result,
+    keyword("offset", &monero_key_image_export_result::m_offset),
+    keyword("key_images", &monero_key_image_export_result::m_key_images));
   t.py_monero_key_image_export_result
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_key_image_export_result::deserialize(json));
     }, py::arg("json"))
@@ -618,8 +630,11 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("key_images", &monero_key_image_export_result::m_key_images);
 
   // monero_key_image_import_result
+  def_keyword_init(t.py_monero_key_image_import_result,
+    keyword("height", &monero_key_image_import_result::m_height),
+    keyword("spent_amount", &monero_key_image_import_result::m_spent_amount),
+    keyword("unspent_amount", &monero_key_image_import_result::m_unspent_amount));
   t.py_monero_key_image_import_result
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_key_image_import_result::deserialize(json));
     }, py::arg("json"))
@@ -628,8 +643,12 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("unspent_amount", &monero_key_image_import_result::m_unspent_amount);
 
   // monero_message_signature_result
+  def_keyword_init(t.py_monero_message_signature_result,
+    keyword("is_good", &monero_message_signature_result::m_is_good),
+    keyword("version", &monero_message_signature_result::m_version),
+    keyword("is_old", &monero_message_signature_result::m_is_old),
+    keyword("signature_type", &monero_message_signature_result::m_signature_type));
   t.py_monero_message_signature_result
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_message_signature_result::deserialize(json));
     }, py::arg("json"))
@@ -639,16 +658,19 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("signature_type", &monero_message_signature_result::m_signature_type);
 
   // monero_check
+  def_keyword_init(t.py_monero_check, monero_check_keywords());
   t.py_monero_check
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_check::deserialize(json));
     }, py::arg("json"))
     .def_readwrite("is_good", &monero_check::m_is_good);
 
   // monero_check_tx
+  def_keyword_init(t.py_monero_check_tx, std::tuple_cat(monero_check_keywords(), std::make_tuple(
+    keyword("in_tx_pool", &monero_check_tx::m_in_tx_pool),
+    keyword("num_confirmations", &monero_check_tx::m_num_confirmations),
+    keyword("received_amount", &monero_check_tx::m_received_amount))));
   t.py_monero_check_tx
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_check_tx::deserialize(json));
     }, py::arg("json"))
@@ -657,8 +679,10 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("received_amount", &monero_check_tx::m_received_amount);
 
   // monero_check_reserve
+  def_keyword_init(t.py_monero_check_reserve, std::tuple_cat(monero_check_keywords(), std::make_tuple(
+    keyword("total_amount", &monero_check_reserve::m_total_amount),
+    keyword("unconfirmed_spent_amount", &monero_check_reserve::m_unconfirmed_spent_amount))));
   t.py_monero_check_reserve
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_check_reserve::deserialize(json));
     }, py::arg("json"))
@@ -666,8 +690,12 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("unconfirmed_spent_amount", &monero_check_reserve::m_unconfirmed_spent_amount);
 
   // monero_multisig_info
+  def_keyword_init(t.py_monero_multisig_info,
+    keyword("is_multisig", &monero_multisig_info::m_is_multisig),
+    keyword("is_ready", &monero_multisig_info::m_is_ready),
+    keyword("threshold", &monero_multisig_info::m_threshold),
+    keyword("num_participants", &monero_multisig_info::m_num_participants));
   t.py_monero_multisig_info
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_multisig_info::deserialize(json));
     }, py::arg("json"))
@@ -677,8 +705,10 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("num_participants", &monero_multisig_info::m_num_participants);
 
   // monero_multisig_init_result
+  def_keyword_init(t.py_monero_multisig_init_result,
+    keyword("address", &monero_multisig_init_result::m_address),
+    keyword("multisig_hex", &monero_multisig_init_result::m_multisig_hex));
   t.py_monero_multisig_init_result
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_multisig_init_result::deserialize(json));
     }, py::arg("json"))
@@ -686,8 +716,10 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("multisig_hex", &monero_multisig_init_result::m_multisig_hex);
 
   // monero_multisig_sign_result
+  def_keyword_init(t.py_monero_multisig_sign_result,
+    keyword("signed_multisig_tx_hex", &monero_multisig_sign_result::m_signed_multisig_tx_hex),
+    keyword("tx_hashes", &monero_multisig_sign_result::m_tx_hashes));
   t.py_monero_multisig_sign_result
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_multisig_sign_result::deserialize(json));
     }, py::arg("json"))

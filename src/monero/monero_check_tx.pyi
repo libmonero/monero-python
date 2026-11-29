@@ -24,6 +24,19 @@ class MoneroCheckTx(MoneroCheck):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero transaction check."""
+    def __init__(
+        self, *,
+        is_good: bool | None = None,
+        in_tx_pool: bool | None = None,
+        num_confirmations: int | None = None,
+        received_amount: int | None = None
+    ) -> None:
+        """
+        Initialize a Monero check transaction. The attributes that are not given keep the values of an empty one.
+
+        :param bool|None is_good: indicates if check was successful.
+        :param bool|None in_tx_pool: states if the transaction is in pool (`True`) or included in a block (`False`)
+        :param int|None num_confirmations: transaction network confirmations.
+        :param int|None received_amount: amount received in the transaction.
+        """
         ...

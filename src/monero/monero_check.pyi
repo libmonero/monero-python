@@ -17,6 +17,10 @@ class MoneroCheck(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero check."""
+    def __init__(self, *, is_good: bool | None = None) -> None:
+        """
+        Initialize a Monero check. The attributes that are not given keep the values of an empty one.
+
+        :param bool|None is_good: indicates if check was successful.
+        """
         ...
