@@ -31,7 +31,7 @@ override_dh_auto_build:
 
 # the module is built here by scikit-build-core, which finds what the step above built
 override_dh_auto_install:
-	$(LINUX32) pip3 install -vvv . --no-build-isolation --target $(SITE_PACKAGES)
+	$(LINUX32) env CMAKE_BUILD_PARALLEL_LEVEL=$(JOBS) pip3 install -vvv . --no-build-isolation --target $(SITE_PACKAGES)
 	rm -rf $(SITE_PACKAGES)/pybind11* $(SITE_PACKAGES)/bin
 	-ccache --show-stats
 

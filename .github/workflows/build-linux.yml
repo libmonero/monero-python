@@ -42,7 +42,7 @@ jobs:
           tar -xf expat-2.7.1.tar.bz2
           cd expat-2.7.1
           ./configure --enable-static --disable-shared --with-pic
-          make
+          make -j"$(nproc)"
           sudo make install
           cd ../
 
@@ -84,15 +84,16 @@ jobs:
           mkdir -p build
           cd build
           cmake .. -DENABLE_COVERAGE=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build .
-          make -j3
+          # the static library only, which is the one that the module links
+          cmake --build . --target monero-cpp-static --parallel 3
           cd ../../../
 
       - name: Build the monero-python module (with coverage)
         run: |
           mkdir -p build
           cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
-          cmake --build build
+          # a compiler of the module takes more than 2 GB of memory: the runner has enough for 3 at once
+          cmake --build build --parallel 3
 
       # stubgen, pinned because a new version can report more, reads the signatures that pybind11 writes in
       # the docstrings and fails on what is wrong with the bindings: a C++ type that leaked into one, a default

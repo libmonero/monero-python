@@ -3,7 +3,7 @@
 # CI and the deb package use it on Linux and macOS. Windows has its own toolchain,
 # see .github/workflows/build-windows.yml.
 #
-#   JOBS      parallel jobs for monero-project, 3 by default
+#   JOBS      parallel jobs for monero-project and monero-cpp, 3 by default
 #   COVERAGE  ON builds monero-cpp with coverage
 #   OPENSSL_ROOT_DIR  the openssl both projects are built with, they look for brew's otherwise on macOS
 set -euo pipefail
@@ -52,4 +52,5 @@ if [ "${COVERAGE:-OFF}" = ON ]; then
     cmake_args+=(-DENABLE_COVERAGE=ON)
 fi
 cmake .. ${cmake_args[@]+"${cmake_args[@]}"}
-cmake --build .
+# the static library only, which is the one that the module links
+cmake --build . --target monero-cpp-static --parallel "$jobs"

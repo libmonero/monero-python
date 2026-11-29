@@ -130,7 +130,8 @@ jobs:
           mkdir -p build
           cd build
           cmake .. -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build . --parallel $(nproc)
+          # the static library only, which is the one that the module links
+          cmake --build . --target monero-cpp-static --parallel $(nproc)
 
       - name: Build the monero-python wheel
         run: |

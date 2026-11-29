@@ -101,13 +101,15 @@ jobs:
         mkdir -p build
         cd build
         cmake .. -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-        cmake --build .
-        make -j3
+        # the static library only, which is the one that the module links
+        cmake --build . --target monero-cpp-static --parallel 3
         cd ../../../
 
     - name: Build the monero-python wheel
       run: |
         mkdir -p build
+        # the compilers of the module at once: each one takes much memory, which the arm runner has little of
+        export CMAKE_BUILD_PARALLEL_LEVEL=3
         python3 -m pip wheel . -w dist --no-build-isolation
 
     - name: Show ccache statistics

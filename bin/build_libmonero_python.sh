@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds monero-project, monero-cpp and the module. JOBS is the number of compilers at once for the module, and for monero-project
-# on Linux and macOS, 3 by default
+# Builds monero-project, monero-cpp and the module. JOBS is the number of compilers at once for the module, and for
+# monero-project and monero-cpp on Linux and macOS, 3 by default
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
