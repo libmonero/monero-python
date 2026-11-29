@@ -15,15 +15,11 @@ class TestMoneroDaemonModelRpc(BaseTestClass):
     """Daemon rpc model unit tests."""
 
     def test_version_deserialize(self) -> None:
-        version: MoneroVersion = MoneroVersion()
-        version.number = 65552
-        version.is_release = True
+        version: MoneroVersion = MoneroVersion(number=65552, is_release=True)
         AssertUtils.assert_serialization_integrity(version)
 
     def test_rpc_payment_info_deserialize(self) -> None:
-        info: MoneroRpcPaymentInfo = MoneroRpcPaymentInfo()
-        info.credits = 42
-        info.top_block_hash = "a" * 64
+        info: MoneroRpcPaymentInfo = MoneroRpcPaymentInfo(credits=42, top_block_hash="a" * 64)
         AssertUtils.assert_serialization_integrity(info)
 
     def test_rpc_connection_deserialize(self) -> None:

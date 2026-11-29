@@ -95,8 +95,7 @@ class WalletTxTracker:
                 assert result.num_blocks_fetched is not None
                 if result.num_blocks_fetched > 0:
                     logger.debug(f"Synced wallet {i + 1}, blocks fetched {result.num_blocks_fetched}")
-                query: MoneroTxQuery = MoneroTxQuery()
-                query.in_tx_pool = True
+                query: MoneroTxQuery = MoneroTxQuery(in_tx_pool=True)
                 pool_txs: list[MoneroTxWallet] = wallet.get_txs(query)
                 for tx in pool_txs:
                     assert tx.hash is not None

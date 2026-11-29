@@ -75,8 +75,7 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         assert tx_query.transfer_query is transfer_query
 
     def test_transfer_query_meets_criteria_matches_unconstrained_transfer(self) -> None:
-        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        transfer.amount = 100
+        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=100)
         assert MoneroTransferQuery().meets_criteria(transfer, False) is True
 
     @pytest.mark.parametrize("field,value,other_value", [
@@ -84,8 +83,7 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         ("account_index", 2, 5),
     ])
     def test_transfer_query_meets_criteria_common_field_filters(self, field: str, value: object, other_value: object) -> None:
-        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        transfer.amount = 1
+        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=1)
         setattr(transfer, field, value)
 
         query: MoneroTransferQuery = MoneroTransferQuery()
@@ -96,13 +94,10 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         assert query.meets_criteria(transfer, False) is False
 
     def test_transfer_query_meets_criteria_incoming_outgoing_flags(self) -> None:
-        incoming: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        incoming.amount = 1
-        outgoing: MoneroOutgoingTransfer = MoneroOutgoingTransfer()
-        outgoing.amount = 1
+        incoming: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=1)
+        outgoing: MoneroOutgoingTransfer = MoneroOutgoingTransfer(amount=1)
 
-        incoming_query: MoneroTransferQuery = MoneroTransferQuery()
-        incoming_query.incoming = True
+        incoming_query: MoneroTransferQuery = MoneroTransferQuery(incoming=True)
         assert incoming_query.meets_criteria(incoming, False) is True
         assert incoming_query.meets_criteria(outgoing, False) is False
 
@@ -114,15 +109,12 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
     def test_transfer_query_meets_criteria_incoming_has_destinations_always_false(self) -> None:
         # has_destinations is an outgoing-only concept; setting it on the query
         # rejects an incoming transfer regardless of True/False
-        incoming: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        incoming.amount = 1
+        incoming: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=1)
 
-        query_true: MoneroTransferQuery = MoneroTransferQuery()
-        query_true.has_destinations = True
+        query_true: MoneroTransferQuery = MoneroTransferQuery(has_destinations=True)
         assert query_true.meets_criteria(incoming, False) is False
 
-        query_false: MoneroTransferQuery = MoneroTransferQuery()
-        query_false.has_destinations = False
+        query_false: MoneroTransferQuery = MoneroTransferQuery(has_destinations=False)
         assert query_false.meets_criteria(incoming, False) is False
 
     def test_transfer_query_meets_criteria_incoming_address_fields(self) -> None:
@@ -131,8 +123,7 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         incoming.address = TestUtils.ADDRESS
         incoming.subaddress_index = 3
 
-        address_query: MoneroTransferQuery = MoneroTransferQuery()
-        address_query.address = TestUtils.ADDRESS
+        address_query: MoneroTransferQuery = MoneroTransferQuery(address=TestUtils.ADDRESS)
         assert address_query.meets_criteria(incoming, False) is True
         address_query.address = TestUtils.MINING_ADDRESS
         assert address_query.meets_criteria(incoming, False) is False
@@ -143,14 +134,12 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         addresses_query.addresses = [TestUtils.MINING_ADDRESS]
         assert addresses_query.meets_criteria(incoming, False) is False
 
-        subaddress_index_query: MoneroTransferQuery = MoneroTransferQuery()
-        subaddress_index_query.subaddress_index = 3
+        subaddress_index_query: MoneroTransferQuery = MoneroTransferQuery(subaddress_index=3)
         assert subaddress_index_query.meets_criteria(incoming, False) is True
         subaddress_index_query.subaddress_index = 9
         assert subaddress_index_query.meets_criteria(incoming, False) is False
 
-        subaddress_indices_query: MoneroTransferQuery = MoneroTransferQuery()
-        subaddress_indices_query.subaddress_indices = [3, 4]
+        subaddress_indices_query: MoneroTransferQuery = MoneroTransferQuery(subaddress_indices=[3, 4])
         assert subaddress_indices_query.meets_criteria(incoming, False) is True
         subaddress_indices_query.subaddress_indices = [9]
         assert subaddress_indices_query.meets_criteria(incoming, False) is False
@@ -161,34 +150,28 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         outgoing.addresses = [TestUtils.ADDRESS, TestUtils.MINING_ADDRESS]
 
         # a single address must be a member of the transfer's address list
-        address_query: MoneroTransferQuery = MoneroTransferQuery()
-        address_query.address = TestUtils.ADDRESS
+        address_query: MoneroTransferQuery = MoneroTransferQuery(address=TestUtils.ADDRESS)
         assert address_query.meets_criteria(outgoing, False) is True
         address_query.address = "9" + "z" * 94
         assert address_query.meets_criteria(outgoing, False) is False
         assert address_query.meets_criteria(MoneroOutgoingTransfer(), False) is False  # no addresses at all
 
         # a list of addresses only needs to intersect
-        addresses_query: MoneroTransferQuery = MoneroTransferQuery()
-        addresses_query.addresses = [TestUtils.MINING_ADDRESS, "9" + "z" * 94]
+        addresses_query: MoneroTransferQuery = MoneroTransferQuery(addresses=[TestUtils.MINING_ADDRESS, "9" + "z" * 94])
         assert addresses_query.meets_criteria(outgoing, False) is True
         addresses_query.addresses = ["9" + "z" * 94]
         assert addresses_query.meets_criteria(outgoing, False) is False
 
     def test_transfer_query_meets_criteria_outgoing_subaddress_fields(self) -> None:
-        outgoing: MoneroOutgoingTransfer = MoneroOutgoingTransfer()
-        outgoing.amount = 1
-        outgoing.subaddress_indices = [3, 4]
+        outgoing: MoneroOutgoingTransfer = MoneroOutgoingTransfer(amount=1, subaddress_indices=[3, 4])
 
-        subaddress_index_query: MoneroTransferQuery = MoneroTransferQuery()
-        subaddress_index_query.subaddress_index = 3
+        subaddress_index_query: MoneroTransferQuery = MoneroTransferQuery(subaddress_index=3)
         assert subaddress_index_query.meets_criteria(outgoing, False) is True
         subaddress_index_query.subaddress_index = 9
         assert subaddress_index_query.meets_criteria(outgoing, False) is False
         assert subaddress_index_query.meets_criteria(MoneroOutgoingTransfer(), False) is False  # no indices at all
 
-        subaddress_indices_query: MoneroTransferQuery = MoneroTransferQuery()
-        subaddress_indices_query.subaddress_indices = [4, 100]
+        subaddress_indices_query: MoneroTransferQuery = MoneroTransferQuery(subaddress_indices=[4, 100])
         assert subaddress_indices_query.meets_criteria(outgoing, False) is True
         subaddress_indices_query.subaddress_indices = [100, 200]
         assert subaddress_indices_query.meets_criteria(outgoing, False) is False
@@ -197,31 +180,25 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         with_destinations: MoneroOutgoingTransfer = MoneroOutgoingTransfer()
         with_destinations.amount = 1
         with_destinations.destinations = [MoneroDestination(TestUtils.ADDRESS, 1)]
-        without_destinations: MoneroOutgoingTransfer = MoneroOutgoingTransfer()
-        without_destinations.amount = 1
+        without_destinations: MoneroOutgoingTransfer = MoneroOutgoingTransfer(amount=1)
 
-        query_true: MoneroTransferQuery = MoneroTransferQuery()
-        query_true.has_destinations = True
+        query_true: MoneroTransferQuery = MoneroTransferQuery(has_destinations=True)
         assert query_true.meets_criteria(with_destinations, False) is True
         assert query_true.meets_criteria(without_destinations, False) is False
 
-        query_false: MoneroTransferQuery = MoneroTransferQuery()
-        query_false.has_destinations = False
+        query_false: MoneroTransferQuery = MoneroTransferQuery(has_destinations=False)
         assert query_false.meets_criteria(without_destinations, False) is True
         assert query_false.meets_criteria(with_destinations, False) is False
 
     def test_transfer_query_meets_criteria_invalid_transfer_type_raises(self) -> None:
-        transfer: MoneroTransfer = MoneroTransfer()
-        transfer.amount = 1
+        transfer: MoneroTransfer = MoneroTransfer(amount=1)
         with pytest.raises(RuntimeError) as exc_info:
             MoneroTransferQuery().meets_criteria(transfer, False)
         assert str(exc_info.value) == "Transfer must be monero_incoming_transfer or monero_outgoing_transfer"
 
     def test_transfer_query_meets_criteria_query_parent_links_tx_query(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
-        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        transfer.amount = 100
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=100)
         transfer.tx = tx
 
         query: MoneroTransferQuery = MoneroTransferQuery()
@@ -263,11 +240,8 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
             MoneroTransferQuery.deserialize(json_fragment)
 
     def test_transfer_query_deserialize_from_block(self) -> None:
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hash = "a" * 64
-        transfer_query: MoneroTransferQuery = MoneroTransferQuery()
-        transfer_query.amount = 500000
-        transfer_query.account_index = 0
+        tx_query: MoneroTxQuery = MoneroTxQuery(hash="a" * 64)
+        transfer_query: MoneroTransferQuery = MoneroTransferQuery(amount=500000, account_index=0)
         tx_query.transfer_query = transfer_query
 
         # deserialize_from_block expects a block node wrapping the tx query under "txs"
@@ -280,8 +254,7 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
 
     def test_transfer_query_deserialize_from_block_no_nested_query(self) -> None:
         # a tx with no nested transferQuery gets an empty one, linked to the tx query
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hash = "a" * 64
+        tx_query: MoneroTxQuery = MoneroTxQuery(hash="a" * 64)
         block_json: str = '{"txs":[' + tx_query.serialize() + ']}'
         restored: MoneroTransferQuery = MoneroTransferQuery.deserialize_from_block(block_json)
         assert restored.amount is None
@@ -294,10 +267,7 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         assert restored.tx_query is None
 
     def test_transfer_query_copy(self) -> None:
-        query: MoneroTransferQuery = MoneroTransferQuery()
-        query.amount = 500000
-        query.incoming = True
-        query.address = TestUtils.ADDRESS
+        query: MoneroTransferQuery = MoneroTransferQuery(amount=500000, incoming=True, address=TestUtils.ADDRESS)
 
         copy: MoneroTransferQuery = query.copy()
         assert copy is not query

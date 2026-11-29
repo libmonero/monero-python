@@ -28,10 +28,8 @@ class TestMoneroUtilsMemory(BaseTestClass):
     """Monero utilities memory unit tests."""
 
     def test_free_block_breaks_tx_backlink(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx.block = block
         block.txs = [tx]
 
@@ -39,17 +37,13 @@ class TestMoneroUtilsMemory(BaseTestClass):
         assert tx.block is None
 
     def test_free_blocks_list(self) -> None:
-        block1: MoneroBlock = MoneroBlock()
-        block1.height = 1
-        tx1: MoneroTxWallet = MoneroTxWallet()
-        tx1.hash = "a" * 64
+        block1: MoneroBlock = MoneroBlock(height=1)
+        tx1: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx1.block = block1
         block1.txs = [tx1]
 
-        block2: MoneroBlock = MoneroBlock()
-        block2.height = 2
-        tx2: MoneroTxWallet = MoneroTxWallet()
-        tx2.hash = "b" * 64
+        block2: MoneroBlock = MoneroBlock(height=2)
+        tx2: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
         tx2.block = block2
         block2.txs = [tx2]
 
@@ -61,17 +55,14 @@ class TestMoneroUtilsMemory(BaseTestClass):
         # free(tx) creates a throwaway placeholder block for an unconfirmed
         # tx, then immediately frees it. Net no-op on tx.block, but exercises
         # that code path safely
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         assert tx.block is None
         MoneroUtils.free(tx)
         assert tx.block is None
 
     def test_free_tx_with_block(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx.block = block
         block.txs = [tx]
 
@@ -79,25 +70,20 @@ class TestMoneroUtilsMemory(BaseTestClass):
         assert tx.block is None
 
     def test_free_txs_list_confirmed_and_unconfirmed(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        confirmed: MoneroTxWallet = MoneroTxWallet()
-        confirmed.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        confirmed: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         confirmed.block = block
         block.txs = [confirmed]
 
-        unconfirmed: MoneroTxWallet = MoneroTxWallet()
-        unconfirmed.hash = "b" * 64
+        unconfirmed: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
 
         MoneroUtils.free([confirmed, unconfirmed])
         assert confirmed.block is None
         assert unconfirmed.block is None
 
     def test_free_transfers_list(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx.block = block
         block.txs = [tx]
 
@@ -108,10 +94,8 @@ class TestMoneroUtilsMemory(BaseTestClass):
         assert transfer.tx.block is None
 
     def test_free_outputs_list(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx.block = block
         block.txs = [tx]
 
@@ -136,12 +120,10 @@ class TestMoneroUtilsMemory(BaseTestClass):
         def run_batch(rounds: int) -> None:
             for _ in range(rounds):
                 for _ in range(50):
-                    block: MoneroBlock = MoneroBlock()
-                    block.height = 100
+                    block: MoneroBlock = MoneroBlock(height=100)
                     txs: list[MoneroTx] = []
                     for i in range(20):
-                        tx: MoneroTxWallet = MoneroTxWallet()
-                        tx.hash = "a" * 63 + str(i % 10)
+                        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 63 + str(i % 10))
                         tx.block = block
                         txs.append(tx)
                     block.txs = txs
@@ -175,16 +157,14 @@ class TestMoneroUtilsMemory(BaseTestClass):
     def test_free_transfers_missing_tx_raises(self) -> None:
         # free([transfers]) delegates to get_blocks_from_transfers(): a transfer
         # with no tx must surface a catchable exception, not segfault
-        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        transfer.amount = 500000
+        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=500000)
         with pytest.raises(RuntimeError) as exc_info:
             MoneroUtils.free([transfer])
         assert str(exc_info.value) == "Transfer has no tx"
 
     def test_free_outputs_missing_tx_raises(self) -> None:
         # free([outputs]) delegates to get_blocks_from_outputs(): same guarantee
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1000000
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1000000)
         with pytest.raises(RuntimeError) as exc_info:
             MoneroUtils.free([output])
         assert str(exc_info.value) == "Output has no tx"

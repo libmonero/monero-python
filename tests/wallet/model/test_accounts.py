@@ -48,8 +48,7 @@ class TestMoneroWalletModelAccounts(BaseTestClass):
         AssertUtils.assert_serialization_integrity(account)
 
     def test_account_subaddresses_deserialize(self) -> None:
-        account: MoneroAccount = MoneroAccount()
-        account.subaddresses = [MoneroSubaddress()]
+        account: MoneroAccount = MoneroAccount(subaddresses=[MoneroSubaddress()])
         json_str: str = account.serialize()
         logger.debug(f"Serialized account: {json_str}")
         assert "subaddresses" in json_str

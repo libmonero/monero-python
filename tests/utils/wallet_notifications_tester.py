@@ -173,8 +173,7 @@ class WalletNotificationsTester:
             destination_accounts = [1] if self.sweep_output else [1, 2, 3]
         expected_outputs: list[MoneroOutputWallet] = []
         sender_tx: MoneroTxWallet
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.relay = not self.create_then_relay
+        config: MoneroTxConfig = MoneroTxConfig(relay=not self.create_then_relay)
         if self.sweep_output:
             ctx.is_sweep_response = True
             ctx.is_sweep_output_response = True
@@ -182,8 +181,7 @@ class WalletNotificationsTester:
             output_query.is_spent = False
             output_query.account_index = 0
             output_query.min_amount = TxWalletUtils.MAX_FEE * 5
-            unlocked_query: MoneroTxQuery = MoneroTxQuery()
-            unlocked_query.is_locked = False
+            unlocked_query: MoneroTxQuery = MoneroTxQuery(is_locked=False)
             output_query.set_tx_query(unlocked_query, True)
             outputs: list[MoneroOutputWallet] = sender.get_outputs(output_query)
             if len(outputs) == 0:
@@ -230,9 +228,7 @@ class WalletNotificationsTester:
                     issues.append("WARNING: sender tx incoming amount != outgoing amount - fee when sent to same wallet")
         elif sender_tx.get_incoming_amount() != 0:
             issues.append("ERROR: tx incoming amount should be 0")
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hash = tx_hash
-        tx_query.include_outputs = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(hash=tx_hash, include_outputs=True)
         sender_tx = sender.get_txs(tx_query)[0]
         assert sender_tx.fee is not None
         sender_balance: int = sender.get_balance()
@@ -547,10 +543,7 @@ class WalletNotificationsTester:
     @staticmethod
     def _outputs_query(tx_hash: str, is_confirmed: Optional[bool] = None, is_locked: Optional[bool] = None) -> MoneroOutputQuery:
         """Query for the outputs of the tx with `tx_hash`."""
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hash = tx_hash
-        tx_query.is_confirmed = is_confirmed
-        tx_query.is_locked = is_locked
+        tx_query: MoneroTxQuery = MoneroTxQuery(hash=tx_hash, is_confirmed=is_confirmed, is_locked=is_locked)
         query: MoneroOutputQuery = MoneroOutputQuery()
         query.set_tx_query(tx_query, True)
         return query

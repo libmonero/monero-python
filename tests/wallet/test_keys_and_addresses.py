@@ -197,15 +197,9 @@ class BaseTestMoneroWalletKeysAndAddresses(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_sign_and_verify_messages(self, wallet: MoneroWallet) -> None:
         msg: str =  "This is a super important message which needs to be signed and verified."
-        subaddress1: MoneroSubaddress = MoneroSubaddress()
-        subaddress1.account_index = 0
-        subaddress1.index = 0
-        subaddress2: MoneroSubaddress = MoneroSubaddress()
-        subaddress2.account_index = 0
-        subaddress2.index = 1
-        subaddress3: MoneroSubaddress = MoneroSubaddress()
-        subaddress3.account_index = 1
-        subaddress3.index = 0
+        subaddress1: MoneroSubaddress = MoneroSubaddress(account_index=0, index=0)
+        subaddress2: MoneroSubaddress = MoneroSubaddress(account_index=0, index=1)
+        subaddress3: MoneroSubaddress = MoneroSubaddress(account_index=1, index=0)
         subaddresses: list[MoneroSubaddress] = [subaddress1, subaddress2, subaddress3]
 
         # test signing message with subaddresses
@@ -369,8 +363,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_integrated_address_with_empty_standard_address(self) -> None:
         """An empty standard_address uses the wallet's own primary address (account 0, subaddress 0)."""
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             integrated: MoneroIntegratedAddress = w.get_integrated_address("", "a" * 16)
@@ -381,8 +374,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_integrated_address_with_standard_address(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             address: str = w.get_primary_address()
@@ -394,8 +386,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_integrated_address_invalid_address_raises(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             with pytest.raises(RuntimeError, match="Invalid address"):
@@ -405,8 +396,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_integrated_address_subaddress_raises(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             subaddress: str = w.get_address(1, 1)
@@ -417,8 +407,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_integrated_address_already_integrated_raises(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             integrated: str = w.get_integrated_address("", "a" * 16).integrated_address
@@ -429,8 +418,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_integrated_address_missing_payment_id_raises(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             with pytest.raises(RuntimeError, match="Payment ID shouldn't be left unspecified"):
@@ -440,8 +428,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_sign_message_invalid_signature_type_base_address_raises(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             invalid_type: MoneroMessageSignatureType = MoneroMessageSignatureType(99)
@@ -452,8 +439,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_sign_message_invalid_signature_type_subaddress_raises(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             invalid_type: MoneroMessageSignatureType = MoneroMessageSignatureType(99)
@@ -464,8 +450,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_verify_message_no_signature_header(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             result: MoneroMessageSignatureResult = w.verify_message("hello", w.get_primary_address(), "not-a-signature")
@@ -475,8 +460,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_verify_message_invalid_base58(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             result: MoneroMessageSignatureResult = w.verify_message("hello", w.get_primary_address(), "SigV2!!!not-base58!!!")
@@ -486,8 +470,7 @@ class TestMoneroWalletKeysKeysAndAddresses(KeysWalletSupport, BaseTestMoneroWall
 
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_verify_message_wrong_decoded_size(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
         try:
             address: str = w.get_primary_address()

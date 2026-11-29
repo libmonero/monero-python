@@ -33,8 +33,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
         # get transfers by account index
         non_default_incoming: bool = False
         for account in wallet.get_accounts(True):
-            transfer_query: MoneroTransferQuery = MoneroTransferQuery()
-            transfer_query.account_index = account.index
+            transfer_query: MoneroTransferQuery = MoneroTransferQuery(account_index=account.index)
             account_transfers: list[MoneroTransfer] = WalletTransfersUtils.get_and_test_transfers(wallet, transfer_query, None, None)
             for transfer in account_transfers:
                 assert transfer.account_index == account.index
@@ -95,8 +94,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
                         subaddress_indices.add(idx)
 
             # get and test transfers by subaddress indices
-            transfer_query = MoneroTransferQuery()
-            transfer_query.account_index = account.index
+            transfer_query = MoneroTransferQuery(account_index=account.index)
             for idx in subaddress_indices:
                 transfer_query.subaddress_indices.append(idx)
 
@@ -122,24 +120,19 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_transfers_with_query(self, wallet: MoneroWallet) -> None:
         # get incoming transfers
-        query: MoneroTransferQuery = MoneroTransferQuery()
-        query.incoming = True
+        query: MoneroTransferQuery = MoneroTransferQuery(incoming=True)
         transfers: list[MoneroTransfer] = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, True)
         for transfer in transfers:
             assert transfer.is_incoming()
 
         # get outgoing transfers
-        query = MoneroTransferQuery()
-        query.outgoing = True
+        query = MoneroTransferQuery(outgoing=True)
         transfers = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, True)
         for transfer in transfers:
             assert transfer.is_outgoing()
 
         # get confirmed transfers to account 0
-        query = MoneroTransferQuery()
-        query.account_index = 0
-        query.tx_query = MoneroTxQuery()
-        query.tx_query.is_confirmed = True
+        query = MoneroTransferQuery(account_index=0, tx_query=MoneroTxQuery(is_confirmed=True))
         transfers = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, True)
         for transfer in transfers:
             assert transfer.account_index == 0
@@ -147,11 +140,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             assert transfer.tx.is_confirmed is True
 
         # get confirmed transfers to (1, 2)
-        query = MoneroTransferQuery()
-        query.account_index = 1
-        query.subaddress_index = 2
-        query.tx_query = MoneroTxQuery()
-        query.tx_query.is_confirmed = True
+        query = MoneroTransferQuery(account_index=1, subaddress_index=2, tx_query=MoneroTxQuery(is_confirmed=True))
         transfers = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, True)
         for transfer in transfers:
             assert transfer.account_index == 1
@@ -166,9 +155,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             assert transfer.tx.is_confirmed is True
 
         # get transfers in the tx pool
-        query = MoneroTransferQuery()
-        query.tx_query = MoneroTxQuery()
-        query.tx_query.in_tx_pool = True
+        query = MoneroTransferQuery(tx_query=MoneroTxQuery(in_tx_pool=True))
         transfers = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, None)
         for transfer in transfers:
             assert transfer.tx is not None
@@ -182,18 +169,14 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
         for tx in txs:
             assert tx.hash is not None
             tx_hashes.append(tx.hash)
-            query = MoneroTransferQuery()
-            query.tx_query = MoneroTxQuery()
-            query.tx_query.hash = tx.hash
+            query = MoneroTransferQuery(tx_query=MoneroTxQuery(hash=tx.hash))
             transfers = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, True)
             for transfer in transfers:
                 assert transfer.tx is not None
                 assert tx.hash == transfer.tx.hash
 
         # get transfers with tx hashes
-        query = MoneroTransferQuery()
-        query.tx_query = MoneroTxQuery()
-        query.tx_query.hashes = tx_hashes
+        query = MoneroTransferQuery(tx_query=MoneroTxQuery(hashes=tx_hashes))
         transfers = WalletTransfersUtils.get_and_test_transfers(wallet, query, None, True)
         for transfer in transfers:
             assert transfer.tx is not None
@@ -204,11 +187,9 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
         # TODO test transfers destinations
 
         # get transfers with pre-built query that are confirmed and have outgoing destinations
-        transfer_query: MoneroTransferQuery = MoneroTransferQuery()
-        transfer_query.outgoing = True
-        transfer_query.has_destinations = True
-        transfer_query.tx_query = MoneroTxQuery()
-        transfer_query.tx_query.is_confirmed = True
+        transfer_query: MoneroTransferQuery = MoneroTransferQuery(
+            outgoing=True, has_destinations=True, tx_query=MoneroTxQuery(is_confirmed=True)
+        )
         transfers = WalletTransfersUtils.get_and_test_transfers(wallet, transfer_query, None, None)
         for transfer in transfers:
             assert transfer.is_outgoing() is True
@@ -218,11 +199,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             assert transfer.tx.is_confirmed is True
 
         # get incoming transfers to account 0 which has outgoing transfers (i.e. originated from the same wallet)
-        query = MoneroTransferQuery()
-        query.account_index = 1
-        query.incoming = True
-        query.tx_query = MoneroTxQuery()
-        query.tx_query.is_outgoing = True
+        query = MoneroTransferQuery(account_index=1, incoming=True, tx_query=MoneroTxQuery(is_outgoing=True))
         transfers = wallet.get_transfers(query)
         assert len(transfers) > 0
         for transfer in transfers:
@@ -234,9 +211,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
 
         # get incoming transfers to a specific address
         subaddress: str = wallet.get_address(1, 0)
-        query = MoneroTransferQuery()
-        query.incoming = True
-        query.address = subaddress
+        query = MoneroTransferQuery(incoming=True, address=subaddress)
         transfers = wallet.get_transfers(query)
         assert len(transfers) > 0
         for transfer in transfers:
@@ -277,8 +252,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             TransferUtils.test_transfer(in_transfer, None)
 
         # get incoming transfers with contradictory query
-        query = MoneroTransferQuery()
-        query.incoming = False
+        query = MoneroTransferQuery(incoming=False)
         with pytest.raises(Exception) as exc_info:
             wallet.get_incoming_transfers(query)
         assert str(exc_info.value) == "Transfer query contradicts getting incoming transfers"
@@ -291,9 +265,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             TransferUtils.test_transfer(out_transfer, None)
 
         # get outgoing transfers with query
-        query = MoneroTransferQuery()
-        query.account_index = account_idx
-        query.subaddress_index = subaddress_idx
+        query = MoneroTransferQuery(account_index=account_idx, subaddress_index=subaddress_idx)
         out_transfers = wallet.get_outgoing_transfers(query)
         assert len(out_transfers) > 0
         for out_transfer in out_transfers:
@@ -303,8 +275,7 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             TransferUtils.test_transfer(out_transfer, None)
 
         # get outgoing transfers with contradictory query
-        query = MoneroTransferQuery()
-        query.outgoing = False
+        query = MoneroTransferQuery(outgoing=False)
         with pytest.raises(Exception) as exc_info:
             wallet.get_outgoing_transfers(query)
         assert str(exc_info.value) == "Transfer query contradicts getting outgoing transfers"
@@ -337,14 +308,12 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             assert transfer.tx is tx
 
         # test unused subaddress indices
-        transfer_query = MoneroTransferQuery()
-        transfer_query.account_index = 0
+        transfer_query = MoneroTransferQuery(account_index=0)
         transfer_query.subaddress_indices.append(1234907)
         transfers = wallet.get_transfers(transfer_query)
 
         # test invalid subaddress index
-        transfer_query = MoneroTransferQuery()
-        transfer_query.account_index = 0
+        transfer_query = MoneroTransferQuery(account_index=0)
         with pytest.raises(Exception):
             transfer_query.subaddress_index = -1
             wallet.get_transfers(transfer_query)

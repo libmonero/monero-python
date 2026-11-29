@@ -109,10 +109,7 @@ class TestMoneroDaemonRpcPeers(BaseTestMoneroDaemonRpc):
     def test_ban_peer(self, daemon: MoneroDaemonRpc) -> None:
         # set ban
         host: str = "192.168.1.51"
-        ban: MoneroBan = MoneroBan()
-        ban.host = host
-        ban.is_banned = True
-        ban.seconds = 60
+        ban: MoneroBan = MoneroBan(host=host, is_banned=True, seconds=60)
         daemon.set_peer_ban(ban)
 
         # test ban
@@ -131,14 +128,8 @@ class TestMoneroDaemonRpcPeers(BaseTestMoneroDaemonRpc):
         # set bans
         addr1: str = "192.168.1.52"
         addr2: str = "192.168.1.53"
-        ban1: MoneroBan = MoneroBan()
-        ban1.host = addr1
-        ban1.is_banned = True
-        ban1.seconds = 60
-        ban2: MoneroBan = MoneroBan()
-        ban2.host = addr2
-        ban2.is_banned = True
-        ban2.seconds = 60
+        ban1: MoneroBan = MoneroBan(host=addr1, is_banned=True, seconds=60)
+        ban2: MoneroBan = MoneroBan(host=addr2, is_banned=True, seconds=60)
         bans: list[MoneroBan] = []
         bans.append(ban1)
         bans.append(ban2)
@@ -162,10 +153,7 @@ class TestMoneroDaemonRpcPeers(BaseTestMoneroDaemonRpc):
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_peer_ban(self, daemon: MoneroDaemonRpc) -> None:
         host: str = "192.168.1.60"
-        ban: MoneroBan = MoneroBan()
-        ban.host = host
-        ban.is_banned = True
-        ban.seconds = 60
+        ban: MoneroBan = MoneroBan(host=host, is_banned=True, seconds=60)
         daemon.set_peer_ban(ban)
 
         banned: MoneroBan = daemon.get_peer_ban(host)

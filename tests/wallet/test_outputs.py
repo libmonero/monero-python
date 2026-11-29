@@ -49,8 +49,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
                     break
 
             # get outputs by account index
-            output_query: MoneroOutputQuery = MoneroOutputQuery()
-            output_query.account_index = account.index
+            output_query: MoneroOutputQuery = MoneroOutputQuery(account_index=account.index)
             account_outputs: list[MoneroOutputWallet] = OutputUtils.get_and_test_outputs(wallet, output_query, is_used)
             for output in account_outputs:
                 assert output.account_index == account.index
@@ -77,8 +76,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
                 assert output.subaddress_index is not None
                 subaddress_indices.add(output.subaddress_index)
 
-            output_query = MoneroOutputQuery()
-            output_query.account_index = account.index
+            output_query = MoneroOutputQuery(account_index=account.index)
             for sub_idx in subaddress_indices:
                 output_query.subaddress_indices.append(sub_idx)
 
@@ -97,9 +95,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_outputs_with_query(self, wallet: MoneroWallet) -> None:
         # get unspent outputs to account 0
-        output_query: MoneroOutputQuery = MoneroOutputQuery()
-        output_query.account_index = 0
-        output_query.is_spent = False
+        output_query: MoneroOutputQuery = MoneroOutputQuery(account_index=0, is_spent=False)
         outputs: list[MoneroOutputWallet] = OutputUtils.get_and_test_outputs(wallet, output_query, None)
 
         for output in outputs:
@@ -107,9 +103,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
             assert output.is_spent is False
 
         # get spent outputs to account 1
-        output_query = MoneroOutputQuery()
-        output_query.account_index = 1
-        output_query.is_spent = True
+        output_query = MoneroOutputQuery(account_index=1, is_spent=True)
         outputs = OutputUtils.get_and_test_outputs(wallet, output_query, True)
 
         for output in outputs:
@@ -117,8 +111,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
             assert output.is_spent is True
 
         # get random transactions
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_confirmed = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_confirmed=True)
         txs: list[MoneroTxWallet] = WalletTxsUtils.get_random_transactions(wallet, tx_query, 3, 5)
 
         # get outputs with a tx hash
@@ -138,8 +131,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
                 assert output.tx.hash in tx_hashes
 
         # get outputs with tx hashes
-        tx_query = MoneroTxQuery()
-        tx_query.hashes = tx_hashes
+        tx_query = MoneroTxQuery(hashes=tx_hashes)
         output_query = MoneroOutputQuery()
         output_query.set_tx_query(tx_query, True)
         outputs = OutputUtils.get_and_test_outputs(wallet, output_query, True)
@@ -152,11 +144,8 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         # get confirmed outputs to a specific subaddress with pre-built query
         account_idx: int = 0
         subaddress_idx: int = 1
-        output_query = MoneroOutputQuery()
-        output_query.account_index = account_idx
-        output_query.subaddress_index = subaddress_idx
-        tx_query = MoneroTxQuery()
-        tx_query.is_confirmed = True
+        output_query = MoneroOutputQuery(account_index=account_idx, subaddress_index=subaddress_idx)
+        tx_query = MoneroTxQuery(is_confirmed=True)
         output_query.set_tx_query(tx_query, True)
         output_query.min_amount = TxWalletUtils.MAX_FEE
         outputs = OutputUtils.get_and_test_outputs(wallet, output_query, True)
@@ -173,9 +162,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         output: MoneroOutputWallet = outputs[0]
         assert output.key_image is not None
         assert output.key_image.hex is not None
-        output_query = MoneroOutputQuery()
-        output_query.key_image = MoneroKeyImage()
-        output_query.key_image.hex = output.key_image.hex
+        output_query = MoneroOutputQuery(key_image=MoneroKeyImage(hex=output.key_image.hex))
         outputs = wallet.get_outputs(output_query)
         assert len(outputs) == 1
         output_result: MoneroOutputWallet = outputs[0]
@@ -184,11 +171,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
 
         # get outputs whose transaction is confirmed and has incoming and outgoing transfers
         output_query = MoneroOutputQuery()
-        tx_query = MoneroTxQuery()
-        tx_query.is_confirmed = True
-        tx_query.is_incoming = True
-        tx_query.is_outgoing = True
-        tx_query.include_outputs = True
+        tx_query = MoneroTxQuery(is_confirmed=True, is_incoming=True, is_outgoing=True, include_outputs=True)
         output_query.set_tx_query(tx_query, True)
         outputs = wallet.get_outputs(output_query)
         assert len(outputs) > 0
@@ -216,9 +199,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         assert len(outputs) == 0
 
         # test invalid hash in list
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_confirmed = True
-        tx_query.include_outputs = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_confirmed=True, include_outputs=True)
         random_txs: list[MoneroTxWallet] = WalletTxsUtils.get_random_transactions(wallet, tx_query, 3, 5)
 
         for random_tx in random_txs:
@@ -269,9 +250,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_freeze_outputs(self, wallet: MoneroWallet) -> None:
         # get an available output
-        output_query: MoneroOutputQuery = MoneroOutputQuery()
-        output_query.is_spent = False
-        output_query.is_frozen = False
+        output_query: MoneroOutputQuery = MoneroOutputQuery(is_spent=False, is_frozen=False)
         output_query.set_tx_query(MoneroTxQuery(), True)
         assert output_query.tx_query is not None
         output_query.tx_query.is_locked = False
@@ -291,8 +270,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         assert wallet.is_output_frozen(output.key_image.hex) is False
 
         # freeze output by key image
-        output_query = MoneroOutputQuery()
-        output_query.is_frozen = True
+        output_query = MoneroOutputQuery(is_frozen=True)
         num_frozen_before: int = len(wallet.get_outputs(output_query))
         wallet.freeze_output(output.key_image.hex)
         is_frozen: bool = wallet.is_output_frozen(output.key_image.hex)
@@ -302,10 +280,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         frozen_outputs: list[MoneroOutputWallet] = wallet.get_outputs(output_query)
         num_frozen: int = len(frozen_outputs)
         assert num_frozen == num_frozen_before + 1
-        output_query = MoneroOutputQuery()
-        output_query.key_image = MoneroKeyImage()
-        output_query.key_image.hex = output.key_image.hex
-        output_query.is_frozen = True
+        output_query = MoneroOutputQuery(key_image=MoneroKeyImage(hex=output.key_image.hex), is_frozen=True)
         outputs = wallet.get_outputs(output_query)
         assert len(outputs) == 1
         output_frozen: MoneroOutputWallet = outputs[0]
@@ -314,9 +289,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         assert output.key_image.hex == output_frozen.key_image.hex
 
         # try to sweep frozen output
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.address = wallet.get_primary_address()
-        tx_config.key_image = output.key_image.hex
+        tx_config: MoneroTxConfig = MoneroTxConfig(address=wallet.get_primary_address(), key_image=output.key_image.hex)
         with pytest.raises(Exception) as exc_info:
             wallet.sweep_output(tx_config)
         assert str(exc_info.value) == "No outputs found"
@@ -337,14 +310,10 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         assert is_frozen is False
 
         # test querying
-        output_query = MoneroOutputQuery()
-        output_query.is_frozen = True
+        output_query = MoneroOutputQuery(is_frozen=True)
         assert num_frozen_before == len(wallet.get_outputs(output_query))
 
-        output_query = MoneroOutputQuery()
-        output_query.key_image = MoneroKeyImage()
-        output_query.key_image.hex = output.key_image.hex
-        output_query.is_frozen = True
+        output_query = MoneroOutputQuery(key_image=MoneroKeyImage(hex=output.key_image.hex), is_frozen=True)
         outputs = wallet.get_outputs(output_query)
         assert len(outputs) == 0
 
@@ -369,8 +338,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         subaddress_index: int = subaddress.index
 
         # test unrelayed single transaction
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.account_index = account_index
+        tx_config: MoneroTxConfig = MoneroTxConfig(account_index=account_index)
         tx_config.destinations.append(MoneroDestination(wallet.get_primary_address(), TxWalletUtils.MAX_FEE))
         spend_tx: MoneroTxWallet = wallet.create_tx(tx_config)
         TxWalletUtils.test_spend_tx(spend_tx)
@@ -391,12 +359,10 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
                 dust_key_images.append(tx_input.key_image.hex)
 
         # get available outputs above min amount
-        output_query: MoneroOutputQuery = MoneroOutputQuery()
-        output_query.account_index = account_index
-        output_query.subaddress_index = subaddress_index
-        output_query.is_spent = False
-        output_query.is_frozen = False
-        output_query.min_amount = TxWalletUtils.MAX_FEE
+        output_query: MoneroOutputQuery = MoneroOutputQuery(
+            account_index=account_index, subaddress_index=subaddress_index, is_spent=False, is_frozen=False,
+            min_amount=TxWalletUtils.MAX_FEE
+        )
         output_query.set_tx_query(MoneroTxQuery(), True)
         assert output_query.tx_query is not None
         output_query.tx_query.is_locked = False
@@ -422,8 +388,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         logger.debug(f"Using {len(outputs)} available outputs")
 
         # test unrelayed sweep output
-        tx_config = MoneroTxConfig()
-        tx_config.address = wallet.get_primary_address()
+        tx_config = MoneroTxConfig(address=wallet.get_primary_address())
         output_key_image: MoneroKeyImage | None = outputs[0].key_image
         assert output_key_image is not None
         tx_config.key_image = output_key_image.hex
@@ -437,8 +402,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
             assert output.key_image.hex is not None
             available_key_images.add(output.key_image.hex)
         swept_key_images: set[str] = set()
-        tx_config = MoneroTxConfig()
-        tx_config.account_index = account_index
+        tx_config = MoneroTxConfig(account_index=account_index)
         tx_config.subaddress_indices.append(subaddress_index)
         tx_config.address = wallet.get_primary_address()
         txs = wallet.sweep_unlocked(tx_config)
@@ -511,9 +475,7 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
         assert result.height is not None and result.height > 0
 
         # determine if non-zero spent and unspent amounts are expected
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.is_outgoing = True
-        query.is_confirmed = True
+        query: MoneroTxQuery = MoneroTxQuery(is_outgoing=True, is_confirmed=True)
         txs: list[MoneroTxWallet] = wallet.get_txs(query)
         balance: int = wallet.get_balance()
         has_spent: bool = len(txs) > 0

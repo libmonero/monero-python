@@ -54,9 +54,7 @@ class TestMoneroDaemonModelMining(BaseTestClass):
         AssertUtils.assert_serialization_integrity(summ)
 
     def test_generate_blocks_result_deserialize(self) -> None:
-        result: MoneroGenerateBlocksResult = MoneroGenerateBlocksResult()
-        result.block_hashes = ["a" * 64, "b" * 64]
-        result.height = 12345
+        result: MoneroGenerateBlocksResult = MoneroGenerateBlocksResult(block_hashes=["a" * 64, "b" * 64], height=12345)
         AssertUtils.assert_serialization_integrity(result)
 
     def test_miner_data_deserialize(self) -> None:
@@ -70,9 +68,7 @@ class TestMoneroDaemonModelMining(BaseTestClass):
         data.difficulty = "0x1f4"  # daemon reports difficulty as a hex string
         data.median_weight = 300000
         data.already_generated_coins = 5646232813355588
-        tx: MoneroTx = MoneroTx()
-        tx.hash = "d" * 64
-        tx.fee = 10000
+        tx: MoneroTx = MoneroTx(hash="d" * 64, fee=10000)
         data.tx_pool_backlog = [tx]
         AssertUtils.assert_serialization_integrity(data)
 

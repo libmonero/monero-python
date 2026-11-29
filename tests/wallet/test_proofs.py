@@ -115,9 +115,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
         # get random txs with outgoing destinations
         txs: list[MoneroTxWallet] = []
         try:
-            query: MoneroTxQuery = MoneroTxQuery()
-            query.transfer_query = MoneroTransferQuery()
-            query.transfer_query.has_destinations = True
+            query: MoneroTxQuery = MoneroTxQuery(transfer_query=MoneroTransferQuery(has_destinations=True))
             txs = WalletTxsUtils.get_random_transactions(wallet, query, 2, WalletUtils.MAX_TX_PROOFS)
         except Exception as e:
             if "found with" in str(e):
@@ -188,10 +186,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_check_spend_proof(self, wallet: MoneroWallet) -> None:
         # get random confirmed outgoing txs
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.is_incoming = False
-        query.in_tx_pool = False
-        query.is_failed = False
+        query: MoneroTxQuery = MoneroTxQuery(is_incoming=False, in_tx_pool=False, is_failed=False)
         txs: list[MoneroTxWallet] = WalletTxsUtils.get_random_transactions(wallet, query, 2, WalletUtils.MAX_TX_PROOFS)
         for tx in txs:
             assert tx.is_confirmed is True
@@ -247,8 +242,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
         balance: int = wallet.get_balance()
         if balance != check.total_amount:
             # TODO monero-wallet-rpc: this check fails with unconfirmed txs
-            query: MoneroTxQuery = MoneroTxQuery()
-            query.in_tx_pool = True
+            query: MoneroTxQuery = MoneroTxQuery(in_tx_pool=True)
             unconfirmed_txs: list[MoneroTxWallet] = wallet.get_txs(query)
             assert len(unconfirmed_txs) > 0, "Reserve amount must equal balance unless wallet has unconfirmed txs"
 
@@ -348,8 +342,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
         address1: str = WalletTestUtils.get_external_wallet_address()
         address2: str = wallet.get_address(0, 0)
         address3: str = wallet.get_address(1, 0)
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.account_index = 0
+        tx_config: MoneroTxConfig = MoneroTxConfig(account_index=0)
         tx_config.destinations.append(MoneroDestination(address1, TxWalletUtils.MAX_FEE))
         tx_config.destinations.append(MoneroDestination(address2, TxWalletUtils.MAX_FEE * 2))
         tx_config.destinations.append(MoneroDestination(address3, TxWalletUtils.MAX_FEE * 3))

@@ -177,9 +177,7 @@ class SyncSeedTester:
         TestUtils.WALLET_TX_TRACKER.wait_for_txs_to_clear_pool(self.wallet)
 
         # create wallet from seed
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = TestUtils.SEED
-        config.restore_height = self.restore_height
+        config: MoneroWalletConfig = MoneroWalletConfig(seed=TestUtils.SEED, restore_height=self.restore_height)
         wallet: MoneroWalletFull = self.create_wallet(config, False)
 
         # sanitize expected sync bounds

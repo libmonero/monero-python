@@ -158,8 +158,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         for random_tx in random_txs:
             assert random_tx.hash is not None
             tx_hashes.append(random_tx.hash)
-            query: MoneroTxQuery = MoneroTxQuery()
-            query.hash = random_tx.hash
+            query: MoneroTxQuery = MoneroTxQuery(hash=random_tx.hash)
             txs: list[MoneroTxWallet] = WalletTxsUtils.get_and_test_txs(wallet, query, None, True, TestUtils.REGTEST)
             assert len(txs) == 1
             # txs change with chain so check mergeability
@@ -168,8 +167,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
             TxWalletUtils.test_tx_wallet(merged)
 
         # get transactions by hashes
-        query = MoneroTxQuery()
-        query.hashes = tx_hashes
+        query = MoneroTxQuery(hashes=tx_hashes)
         txs = WalletTxsUtils.get_and_test_txs(wallet, query, None, None, TestUtils.REGTEST)
         assert len(txs) == len(random_txs)
         for tx in txs:
@@ -178,8 +176,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         # get transactions with an outgoing transfer
         ctx: TxContext = TxContext()
         ctx.has_outgoing_transfer = True
-        query = MoneroTxQuery()
-        query.is_outgoing = True
+        query = MoneroTxQuery(is_outgoing=True)
         txs = WalletTxsUtils.get_and_test_txs(wallet, query, ctx, True, TestUtils.REGTEST)
         for tx in txs:
             assert tx.is_outgoing is True
@@ -188,8 +185,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
         # get transactions without an outgoing transfer
         ctx.has_outgoing_transfer = False
-        query = MoneroTxQuery()
-        query.is_outgoing = False
+        query = MoneroTxQuery(is_outgoing=False)
         txs = WalletTxsUtils.get_and_test_txs(wallet, query, ctx, True, TestUtils.REGTEST)
         for tx in txs:
             assert tx.outgoing_transfer is None
@@ -197,8 +193,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         # get transactions with incoming transfers
         ctx = TxContext()
         ctx.has_incoming_transfers = True
-        query = MoneroTxQuery()
-        query.is_incoming = True
+        query = MoneroTxQuery(is_incoming=True)
         txs = WalletTxsUtils.get_and_test_txs(wallet, query, ctx, True, TestUtils.REGTEST)
         for tx in txs:
             assert tx.is_incoming is True
@@ -208,8 +203,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
         # get transactions without incoming transfers
         ctx.has_incoming_transfers = False
-        query = MoneroTxQuery()
-        query.is_incoming = False
+        query = MoneroTxQuery(is_incoming=False)
         txs = WalletTxsUtils.get_and_test_txs(wallet, query, ctx, True, TestUtils.REGTEST)
         for tx in txs:
             assert tx.is_incoming is False
@@ -217,9 +211,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
         # get transactions associated with an account
         account_idx: int = 1
-        query = MoneroTxQuery()
-        query.transfer_query = MoneroTransferQuery()
-        query.transfer_query.account_index = account_idx
+        query = MoneroTxQuery(transfer_query=MoneroTransferQuery(account_index=account_idx))
         txs = wallet.get_txs(query)
 
         for tx in txs:
@@ -237,11 +229,9 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         # get txs with manually built query that are confirmed and have an outgoing transfer from account 0
         ctx = TxContext()
         ctx.has_outgoing_transfer = True
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_confirmed = True
-        tx_query.transfer_query = MoneroTransferQuery()
-        tx_query.transfer_query.account_index = 0
-        tx_query.transfer_query.outgoing = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(
+            is_confirmed=True, transfer_query=MoneroTransferQuery(account_index=0, outgoing=True)
+        )
         txs = WalletTxsUtils.get_and_test_txs(wallet, tx_query, ctx, True, TestUtils.REGTEST)
         for tx in txs:
             if tx.is_confirmed is not True:
@@ -252,11 +242,9 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
             assert tx.outgoing_transfer.account_index == 0
 
         # get txs with outgoing transfers that have destinations to account 1
-        tx_query = MoneroTxQuery()
-        tx_query.is_confirmed = True
-        tx_query.transfer_query = MoneroTransferQuery()
-        tx_query.transfer_query.account_index = 0
-        tx_query.transfer_query.has_destinations = True
+        tx_query = MoneroTxQuery(
+            is_confirmed=True, transfer_query=MoneroTransferQuery(account_index=0, has_destinations=True)
+        )
 
         txs = WalletTxsUtils.get_and_test_txs(wallet, tx_query, None, None, TestUtils.REGTEST)
         for tx in txs:
@@ -267,8 +255,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         # include outputs with transactions
         ctx = TxContext()
         ctx.include_outputs = True
-        tx_query = MoneroTxQuery()
-        tx_query.include_outputs = True
+        tx_query = MoneroTxQuery(include_outputs=True)
         txs = WalletTxsUtils.get_and_test_txs(wallet, tx_query, ctx, True, TestUtils.REGTEST)
         found: bool = False
         for tx in txs:
@@ -284,11 +271,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         # TODO no inputs returned to filter
 
         # get txs with output query
-        tx_query = MoneroTxQuery()
-        tx_query.output_query = MoneroOutputQuery()
-        tx_query.output_query.is_spent = False
-        tx_query.output_query.account_index = 1
-        tx_query.output_query.subaddress_index = 2
+        tx_query = MoneroTxQuery(output_query=MoneroOutputQuery(is_spent=False, account_index=1, subaddress_index=2))
         txs = wallet.get_txs(tx_query)
         assert len(txs) > 0
         for tx in txs:
@@ -303,8 +286,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
                 raise Exception("Tx does not contain specified output")
 
         # get unlocked txs
-        tx_query = MoneroTxQuery()
-        tx_query.is_locked = False
+        tx_query = MoneroTxQuery(is_locked=False)
         txs = wallet.get_txs(tx_query)
         assert len(txs) > 0
         for tx in txs:
@@ -312,13 +294,10 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
         # get confirmed transactions sent from/to same wallet with a transfer with destinations
 
-        tx_query = MoneroTxQuery()
-        tx_query.is_incoming = True
-        tx_query.is_outgoing = True
-        tx_query.include_outputs = True
-        tx_query.is_confirmed = True
-        tx_query.transfer_query = MoneroTransferQuery()
-        tx_query.transfer_query.has_destinations = True
+        tx_query = MoneroTxQuery(
+            is_incoming=True, is_outgoing=True, include_outputs=True, is_confirmed=True,
+            transfer_query=MoneroTransferQuery(has_destinations=True)
+        )
 
         txs = wallet.get_txs(tx_query)
         assert len(txs) > 0, "Wallet has no incoming/outgoing txs to test; run send from/to tests"
@@ -334,8 +313,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_txs_by_height(self, wallet: MoneroWallet) -> None:
         # get all confirmed txs for testing
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.is_confirmed = True
+        query: MoneroTxQuery = MoneroTxQuery(is_confirmed=True)
         txs: list[MoneroTxWallet] = wallet.get_txs(query)
 
         # collect all tx heights
@@ -352,8 +330,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         mode_height: int = next(iter(height_modes))
 
         # fetch txs at mode height
-        query = MoneroTxQuery()
-        query.height = mode_height
+        query = MoneroTxQuery(height=mode_height)
         logger.debug(f"Getting mode txs by height; mode height {mode_height}")
         mode_txs: list[MoneroTxWallet] = wallet.get_txs(query)
         assert height_counts[mode_height] == len(mode_txs)
@@ -361,26 +338,21 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
             assert mode_height == tx.get_height()
 
         # fetch txs at mode height by range
-        query = MoneroTxQuery()
-        query.min_height = mode_height
-        query.max_height = mode_height
+        query = MoneroTxQuery(min_height=mode_height, max_height=mode_height)
         logger.debug(f"Getting mode txs by range; mode height {mode_height}")
         mode_txs_by_range: list[MoneroTxWallet] = wallet.get_txs(query)
         # TODO test txs order is failing
         TxWalletUtils.assert_list_txs_equals(mode_txs, mode_txs_by_range)
 
         # fetch all txs by range
-        query = MoneroTxQuery()
-        query.min_height = txs[0].get_height()
-        query.max_height = txs[-1].get_height()
+        query = MoneroTxQuery(min_height=txs[0].get_height(), max_height=txs[-1].get_height())
         all_txs: list[MoneroTxWallet] = wallet.get_txs(query)
         # TODO test txs order is failing
         TxWalletUtils.assert_list_txs_equals(txs, all_txs)
 
         # test some filtered by range
         try:
-            query = MoneroTxQuery()
-            query.is_confirmed = True
+            query = MoneroTxQuery(is_confirmed=True)
             txs = wallet.get_txs(query)
             assert len(txs) > 0, "No transactions; run send to multiple test"
 
@@ -405,9 +377,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
             # assert some transactions filtered
             unfiltered_count: int = len(txs)
-            query = MoneroTxQuery()
-            query.min_height = min_height
-            query.max_height = max_height
+            query = MoneroTxQuery(min_height=min_height, max_height=max_height)
             txs = WalletTxsUtils.get_and_test_txs(wallet, query, None, True, TestUtils.REGTEST)
             assert len(txs) < unfiltered_count
             for tx in txs:
@@ -423,8 +393,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False or TestUtils.LITE_MODE, reason="TEST_NON_RELAYS disabled or LITE_MODE enabled")
     def test_get_txs_with_payment_ids(self, wallet: MoneroWallet) -> None:
         # get random transactions with payment ids for testing
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.has_payment_id = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(has_payment_id=True)
         random_txs: list[MoneroTxWallet] = WalletTxsUtils.get_random_transactions(wallet, tx_query, 2, 5)
         assert len(random_txs) > 0, "No txs with payment ids to test"
         for random_tx in random_txs:
@@ -438,8 +407,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
 
         assert len(payment_ids) > 1
         for payment_id in payment_ids:
-            tx_query = MoneroTxQuery()
-            tx_query.payment_id = payment_id
+            tx_query = MoneroTxQuery(payment_id=payment_id)
             txs: list[MoneroTxWallet] = WalletTxsUtils.get_and_test_txs(wallet, tx_query, None, None, TestUtils.REGTEST)
             assert len(txs) > 0
             first_payment_id: Optional[str] = txs[0].payment_id
@@ -447,8 +415,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
             MoneroUtils.validate_payment_id(first_payment_id)
 
         # get transactions by payment hashes
-        tx_query = MoneroTxQuery()
-        tx_query.payment_ids = payment_ids
+        tx_query = MoneroTxQuery(payment_ids=payment_ids)
         txs: list[MoneroTxWallet] = WalletTxsUtils.get_and_test_txs(wallet, tx_query, None, None, TestUtils.REGTEST)
         for tx in txs:
             assert tx.payment_id is not None
@@ -458,8 +425,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_get_txs_fields_with_filtering(self, wallet: MoneroWallet) -> None:
         # fetch wallet txs
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_confirmed = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_confirmed=True)
         txs: list[MoneroTxWallet] = wallet.get_txs(tx_query)
 
         for tx in txs:
@@ -504,8 +470,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         assert fetched_tx is None
 
         # fetch unknown tx hash using query
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hash = unknown_hash1
+        tx_query: MoneroTxQuery = MoneroTxQuery(hash=unknown_hash1)
         fetched_txs: list[MoneroTxWallet] = wallet.get_txs(tx_query)
         assert len(fetched_txs) == 0
 
@@ -534,8 +499,7 @@ class BaseTestMoneroWalletTxs(BaseTestMoneroWallet):
         assert txs[0].hash == tx_hash
 
         # test collection of invalid hashes
-        tx_query = MoneroTxQuery()
-        tx_query.hashes = [tx_hash, invalid_hash, "invalid_hash_2"]
+        tx_query = MoneroTxQuery(hashes=[tx_hash, invalid_hash, "invalid_hash_2"])
         txs = wallet.get_txs(tx_query)
         assert len(txs) == 1
 

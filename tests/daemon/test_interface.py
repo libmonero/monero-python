@@ -47,8 +47,7 @@ class TestMoneroDaemonInterface(BaseTestClass):
 
             @override
             def get_block_headers_by_range(self, start_height: int, end_height: int) -> list[MoneroBlockHeader]:
-                header: MoneroBlockHeader = MoneroBlockHeader()
-                header.height = start_height
+                header: MoneroBlockHeader = MoneroBlockHeader(height=start_height)
                 return [header]
 
         daemon: MoneroDaemon = CustomDaemon()

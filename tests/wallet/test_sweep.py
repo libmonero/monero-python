@@ -34,10 +34,8 @@ class BaseTestMoneroWalletSweep(BaseTestMoneroWallet):
         num_outputs: int = 3
 
         # get outputs to sweep (not spent, unlocked, and amount >= fee)
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.is_spent = False
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_locked = False
+        query: MoneroOutputQuery = MoneroOutputQuery(is_spent=False)
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_locked=False)
         query.set_tx_query(tx_query, True)
         spendable_unlocked_outputs: list[MoneroOutputWallet] = wallet.get_outputs(query)
         outputs_to_sweep: list[MoneroOutputWallet] = []
@@ -68,10 +66,7 @@ class BaseTestMoneroWalletSweep(BaseTestMoneroWallet):
             assert output.key_image is not None
             assert output.key_image.hex is not None
             address: str = wallet.get_address(output.account_index, output.subaddress_index)
-            config: MoneroTxConfig = MoneroTxConfig()
-            config.address = address
-            config.key_image = output.key_image.hex
-            config.relay = True
+            config: MoneroTxConfig = MoneroTxConfig(address=address, key_image=output.key_image.hex, relay=True)
             tx: MoneroTxWallet = wallet.sweep_output(config)
 
             # test result tx
@@ -127,8 +122,7 @@ class BaseTestMoneroWalletSweep(BaseTestMoneroWallet):
             assert len(tx_hash) == 64
 
         # fetch and test txs
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hashes = tx_hashes
+        tx_query: MoneroTxQuery = MoneroTxQuery(hashes=tx_hashes)
         txs = wallet.get_txs(tx_query)
         ctx.config.relay = True
         for tx in txs:
@@ -183,8 +177,7 @@ class BaseTestMoneroWalletSweep(BaseTestMoneroWallet):
         for i in range(NUM_SUBADDRESSES_TO_SWEEP):
             # sweep unlocked account
             unlocked_subaddress: MoneroSubaddress = subaddresses_unlocked[i]
-            config: MoneroTxConfig = MoneroTxConfig()
-            config.address = wallet.get_primary_address()
+            config: MoneroTxConfig = MoneroTxConfig(address=wallet.get_primary_address())
             assert unlocked_subaddress.account_index is not None
             assert unlocked_subaddress.index is not None
             config.account_index = unlocked_subaddress.account_index

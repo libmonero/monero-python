@@ -169,8 +169,7 @@ class WalletSyncTester(SyncProgressTester):
 
         # output notifications do not include pool fees or outgoing amount
         pool_spend_amount: int = 0
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.in_tx_pool = True
+        query: MoneroTxQuery = MoneroTxQuery(in_tx_pool=True)
         for pool_tx in self.wallet.get_txs(query):
             assert pool_tx.fee is not None
             pool_spend_amount += pool_tx.get_outgoing_amount() + pool_tx.fee

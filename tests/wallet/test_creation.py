@@ -64,15 +64,13 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
             self._close_wallet(wallet)
 
         # attempt to create wallet at same path
-        config = MoneroWalletConfig()
-        config.path = path
+        config = MoneroWalletConfig(path=path)
         with pytest.raises(Exception) as exc_info:
             self._create_wallet(config)
         assert str(exc_info.value) == "Wallet already exists: " + path
 
         # attempt to create wallet with unknown language
-        config = MoneroWalletConfig()
-        config.language = "english"
+        config = MoneroWalletConfig(language="english")
         with pytest.raises(Exception) as exc_info:
             self._create_wallet(config)
         assert str(exc_info.value) == "Unknown language: english"
@@ -103,16 +101,13 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
             self._close_wallet(w)
 
         # attempt to create wallet with two missing words
-        config = MoneroWalletConfig()
-        config.seed = test_config.seed
-        config.restore_height = TestUtils.FIRST_RECEIVE_HEIGHT
+        config = MoneroWalletConfig(seed=test_config.seed, restore_height=TestUtils.FIRST_RECEIVE_HEIGHT)
         with pytest.raises(Exception) as exc_info:
             self._create_wallet(config)
         assert str(exc_info.value) == "Invalid mnemonic"
 
         # attempt to create wallet at same path
-        config = MoneroWalletConfig()
-        config.path = path
+        config = MoneroWalletConfig(path=path)
         with pytest.raises(Exception) as exc_info:
             self._create_wallet(config)
         assert str(exc_info.value) == "Wallet already exists: " + path
@@ -171,9 +166,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
 
         # recreate test wallet from spend key
         if not isinstance(w, MoneroWalletRpc): # TODO monero-wallet-rpc: cannot create wallet from spend key?
-            config = MoneroWalletConfig()
-            config.private_spend_key = private_spend_key
-            config.restore_height = daemon.get_height()
+            config = MoneroWalletConfig(private_spend_key=private_spend_key, restore_height=daemon.get_height())
             w = self._create_wallet(config)
 
             try:
@@ -192,8 +185,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
                 self._close_wallet(w)
 
         # attempt to create wallet at same path
-        config = MoneroWalletConfig()
-        config.path = path
+        config = MoneroWalletConfig(path=path)
         with pytest.raises(Exception) as exc_info:
             self._create_wallet(config)
         assert str(exc_info.value) == "Wallet already exists: " + path
@@ -204,14 +196,11 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         receiver: MoneroWallet | None = None
         try:
             # create wallet with high subaddress lookahead
-            config: MoneroWalletConfig = MoneroWalletConfig()
-            config.account_lookahead = 1
-            config.subaddress_lookahead = 100000
+            config: MoneroWalletConfig = MoneroWalletConfig(account_lookahead=1, subaddress_lookahead=100000)
             receiver = self._create_wallet(config)
 
             # transfer funds to subaddress with high index
-            tx_config: MoneroTxConfig = MoneroTxConfig()
-            tx_config.account_index = 0
+            tx_config: MoneroTxConfig = MoneroTxConfig(account_index=0)
             dest: MoneroDestination = MoneroDestination()
             dest.address = receiver.get_subaddress(0, 85000).address
             dest.amount = TxWalletUtils.MAX_FEE
@@ -263,8 +252,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_change_password(self) -> None:
         # create random wallet
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.password = TestUtils.WALLET_PASSWORD
+        config: MoneroWalletConfig = MoneroWalletConfig(password=TestUtils.WALLET_PASSWORD)
         wallet: MoneroWallet = self._create_wallet(config)
         path: str = wallet.get_path()
 
@@ -276,9 +264,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         self._close_wallet(wallet)
 
         # old password does not work (password change is auto saved)
-        config = MoneroWalletConfig()
-        config.path = path
-        config.password = TestUtils.WALLET_PASSWORD
+        config = MoneroWalletConfig(path=path, password=TestUtils.WALLET_PASSWORD)
         with pytest.raises(Exception) as exc_info:
             self._open_wallet(config)
         # TODO: different errors from rpc and wallet2
@@ -286,9 +272,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         assert "failed to open wallet" in e_str or "invalid password" in e_str
 
         # open wallet with new password
-        config = MoneroWalletConfig()
-        config.path = path
-        config.password = new_password
+        config = MoneroWalletConfig(path=path, password=new_password)
         wallet = self._open_wallet(config)
 
         # change password with incorrect password
@@ -299,9 +283,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         self._close_wallet(wallet, True)
 
         # open wallet
-        config = MoneroWalletConfig()
-        config.path = path
-        config.password = new_password
+        config = MoneroWalletConfig(path=path, password=new_password)
         wallet = self._open_wallet(config)
 
         # close wallet
@@ -312,8 +294,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
     def test_save_and_close(self) -> None:
         # create random wallet
         password: str = ""
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.password = password
+        config: MoneroWalletConfig = MoneroWalletConfig(password=password)
         wallet: MoneroWallet = self._create_wallet(config)
         path: str = wallet.get_path()
 
@@ -325,9 +306,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         self._close_wallet(wallet)
 
         # re-open the wallet and ensure attribute was not saved
-        config = MoneroWalletConfig()
-        config.path = path
-        config.password = password
+        config = MoneroWalletConfig(path=path, password=password)
         wallet = self._open_wallet(config)
         assert wallet.get_attribute("id") is None
 
@@ -429,10 +408,7 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
 
         # create random wallet with non defaults
         path = Utils.get_random_wallet_path()
-        config = MoneroWalletConfig()
-        config.path = path
-        config.network_type = MoneroNetworkType.TESTNET
-        config.language = "Spanish"
+        config = MoneroWalletConfig(path=path, network_type=MoneroNetworkType.TESTNET, language="Spanish")
         wallet = self._create_wallet(config, False)
         MoneroUtils.validate_mnemonic(wallet.get_seed())
         MoneroUtils.validate_address(wallet.get_primary_address(), MoneroNetworkType.TESTNET)
@@ -479,9 +455,7 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
 
         # create wallet without restore height
         path = Utils.get_random_wallet_path()
-        config = MoneroWalletConfig()
-        config.path = path
-        config.seed = Utils.SEED
+        config = MoneroWalletConfig(path=path, seed=Utils.SEED)
         wallet = self._create_wallet(config, False)
         assert wallet.get_seed() == Utils.SEED
         assert wallet.get_primary_address() == Utils.ADDRESS
@@ -518,9 +492,7 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
         assert wallet.get_restore_height() == restore_height
         assert wallet.get_path() == path
         wallet.close(True)
-        config = MoneroWalletConfig()
-        config.path = path
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        config = MoneroWalletConfig(path=path, server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI))
         wallet = self._open_wallet(config)
         assert wallet.is_connected_to_daemon() is False
         assert wallet.is_synced() is False
@@ -530,10 +502,7 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
 
         # create wallet with seed, connection, and restore height
         path = Utils.get_random_wallet_path()
-        config = MoneroWalletConfig()
-        config.path = path
-        config.seed = Utils.SEED
-        config.restore_height = restore_height
+        config = MoneroWalletConfig(path=path, seed=Utils.SEED, restore_height=restore_height)
         wallet = self._create_wallet(config, False)
         assert wallet.get_seed() == Utils.SEED
         assert wallet.get_primary_address() == Utils.ADDRESS
@@ -555,12 +524,10 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
     def test_create_wallet_from_keys_pybind(self, wallet: MoneroWalletFull) -> None:
         # recreate test wallet from keys
         path: str = Utils.get_random_wallet_path()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.primary_address = wallet.get_primary_address()
-        config.private_view_key = wallet.get_private_view_key()
-        config.private_spend_key = wallet.get_private_spend_key()
-        config.restore_height = Utils.FIRST_RECEIVE_HEIGHT
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path=path, primary_address=wallet.get_primary_address(), private_view_key=wallet.get_private_view_key(),
+            private_spend_key=wallet.get_private_spend_key(), restore_height=Utils.FIRST_RECEIVE_HEIGHT
+        )
         wallet_keys: MoneroWalletFull = self._create_wallet(config)
 
         try:
@@ -584,14 +551,10 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
         # create 2 wallets with a recent restore height
         height: int = daemon.get_height()
         restore_height: int = height - 5
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = Utils.SEED
-        config.restore_height = restore_height
+        config: MoneroWalletConfig = MoneroWalletConfig(seed=Utils.SEED, restore_height=restore_height)
         wallet1: MoneroWalletFull = self._create_wallet(config, False)
 
-        config = MoneroWalletConfig()
-        config.seed = Utils.SEED
-        config.restore_height = restore_height
+        config = MoneroWalletConfig(seed=Utils.SEED, restore_height=restore_height)
         wallet2: MoneroWalletFull = self._create_wallet(config, False)
 
         # track notifications of each wallet
@@ -617,8 +580,7 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
     def test_close(self) -> None:
         # create test wallet
         path: str = Utils.get_random_wallet_path()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
+        config: MoneroWalletConfig = MoneroWalletConfig(path=path)
         wallet: MoneroWalletFull = self._create_wallet(config)
         wallet.sync()
         assert wallet.get_height() > 1, "Wallet height is still 1"
@@ -652,8 +614,7 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
         WalletErrorUtils.test_wallet_is_closed_error(exc_info.value)
 
         # re-open the wallet
-        config = MoneroWalletConfig()
-        config.path = path
+        config = MoneroWalletConfig(path=path)
 
         wallet = self._open_wallet(config)
         assert wallet.is_closed() is False
@@ -675,8 +636,7 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
     def test_create_wallet_random_rpc(self) -> None:
         # create random wallet with defaults
         path: str = StringUtils.get_random_string()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
+        config: MoneroWalletConfig = MoneroWalletConfig(path=path)
         wallet: MoneroWalletRpc = self._create_wallet(config)
         seed: str = wallet.get_seed()
         MoneroUtils.validate_mnemonic(seed)
@@ -688,9 +648,7 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
 
         # create random wallet non defaults
         path = StringUtils.get_random_string()
-        config = MoneroWalletConfig()
-        config.path = path
-        config.language = "Spanish"
+        config = MoneroWalletConfig(path=path, language="Spanish")
         wallet = self._create_wallet(config)
         MoneroUtils.validate_mnemonic(wallet.get_seed())
         assert seed != wallet.get_seed()
@@ -730,13 +688,10 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
 
         # create wallet with non-defaults
         path = StringUtils.get_random_string()
-        config = MoneroWalletConfig()
-        config.path = path
-        config.seed = Utils.SEED
-        config.restore_height = Utils.FIRST_RECEIVE_HEIGHT
-        config.language = "German"
-        config.seed_offset = "my offset!"
-        config.save_current = False
+        config = MoneroWalletConfig(
+            path=path, seed=Utils.SEED, restore_height=Utils.FIRST_RECEIVE_HEIGHT, language="German",
+            seed_offset="my offset!", save_current=False
+        )
         wallet = self._create_wallet(config)
 
         # validate wallet
@@ -764,8 +719,7 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
         # create test wallets
         seeds: list[str] = []
         for name in names:
-            config: MoneroWalletConfig = MoneroWalletConfig()
-            config.path = name
+            config: MoneroWalletConfig = MoneroWalletConfig(path=name)
             wallet: MoneroWalletRpc = self._create_wallet(config)
             seeds.append(wallet.get_seed())
             self._close_wallet(wallet, True)
@@ -773,17 +727,13 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
         # open test wallets
         wallets: list[MoneroWalletRpc] = []
         for i in range(num_test_wallets):
-            config: MoneroWalletConfig = MoneroWalletConfig()
-            config.path = names[i]
-            config.password = Utils.WALLET_PASSWORD
+            config: MoneroWalletConfig = MoneroWalletConfig(path=names[i], password=Utils.WALLET_PASSWORD)
             wallet: MoneroWalletRpc = self._open_wallet(config)
             assert seeds[i] == wallet.get_seed()
             wallets.append(wallet)
 
         # attempt to open non-existent
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = "btc_integrity"
-        config.password = Utils.WALLET_PASSWORD
+        config: MoneroWalletConfig = MoneroWalletConfig(path="btc_integrity", password=Utils.WALLET_PASSWORD)
         with pytest.raises(Exception):
             self._open_wallet(config)
 
@@ -801,8 +751,7 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
     def test_close(self, daemon: MoneroDaemonRpc) -> None:
         # create a test wallet
         path: str = StringUtils.get_random_string()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
+        config: MoneroWalletConfig = MoneroWalletConfig(path=path)
         wallet: MoneroWalletRpc = self._create_wallet(config)
         wallet.sync()
 
@@ -835,8 +784,7 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_is_closed(self) -> None:
         # create a test wallet
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = StringUtils.get_random_string()
+        config: MoneroWalletConfig = MoneroWalletConfig(path=StringUtils.get_random_string())
         wallet: MoneroWalletRpc = self._create_wallet(config)
         assert wallet.is_closed() is False
 
@@ -910,8 +858,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         assert MoneroWallet.DEFAULT_LANGUAGE == wallet.get_seed_language()
 
         # attempt to create wallet with unknown language
-        config = MoneroWalletConfig()
-        config.language = "english"
+        config = MoneroWalletConfig(language="english")
         with pytest.raises(Exception, match="Unknown language: english"):
             self._create_wallet(config)
 
@@ -924,8 +871,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         private_spend_key: str = wallet.get_private_spend_key()
 
         # recreate test wallet from seed
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = Utils.SEED
+        config: MoneroWalletConfig = MoneroWalletConfig(seed=Utils.SEED)
         w: MoneroWallet = self._create_wallet(config)
 
         assert primary_address == w.get_primary_address()
@@ -935,8 +881,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         assert MoneroWallet.DEFAULT_LANGUAGE == w.get_seed_language()
 
         # attempt to create wallet with two missing words
-        config = MoneroWalletConfig()
-        config.seed = test_config.seed
+        config = MoneroWalletConfig(seed=test_config.seed)
         with pytest.raises(Exception) as exc_info:
             self._create_wallet(config)
         assert str(exc_info.value) == "Invalid mnemonic"
@@ -945,9 +890,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
     @override
     def test_create_wallet_from_seed_with_offset(self) -> None:
         # create test wallet with offset
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = Utils.SEED
-        config.seed_offset = "my secret offset!"
+        config: MoneroWalletConfig = MoneroWalletConfig(seed=Utils.SEED, seed_offset="my secret offset!")
         wallet: MoneroWallet = self._create_wallet(config)
 
         MoneroUtils.validate_mnemonic(wallet.get_seed())
@@ -976,9 +919,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         w.close()
 
         # recreate test wallet from spend key
-        config = MoneroWalletConfig()
-        config.primary_address = primary_address
-        config.private_spend_key = private_spend_key
+        config = MoneroWalletConfig(primary_address=primary_address, private_spend_key=private_spend_key)
         w = self._create_wallet(config)
         WalletUtils.test_wallet_keys(primary_address, private_view_key, private_spend_key, w)
         assert w.get_network_type() == Utils.NETWORK_TYPE
@@ -986,9 +927,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         w.close()
 
         # recreate test wallet from view keys
-        config = MoneroWalletConfig()
-        config.primary_address = primary_address
-        config.private_view_key = private_view_key
+        config = MoneroWalletConfig(primary_address=primary_address, private_view_key=private_view_key)
         w = self._create_wallet(config)
         logger.info(f"Created wallet with config: {config.serialize()}")
         assert primary_address == w.get_primary_address()
@@ -1006,8 +945,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         """
         create_wallet_from_keys() must require at least one of the private spend/view keys.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         with pytest.raises(RuntimeError, match="Neither spend key nor view key supplied"):
             MoneroWalletKeys.create_wallet_from_keys(config)
 
@@ -1040,9 +978,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         """
         create_wallet_from_keys() must require a primary address when a private view key is given.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
-        config.private_view_key = "a" * 64
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE, private_view_key="a" * 64)
 
         with pytest.raises(RuntimeError, match="must provide address if providing private view key"):
             MoneroWalletKeys.create_wallet_from_keys(config)
@@ -1050,8 +986,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_is_closed(self) -> None:
         """A keys-only wallet reports its open/closed state and rejects use once closed."""
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
 
         # a freshly created wallet is open
@@ -1078,8 +1013,7 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_close_with_save_not_supported(self) -> None:
         """`close(save=True)` is rejected because a keys-only wallet has nothing to persist."""
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         w: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)
 
         with pytest.raises(RuntimeError, match="does not support saving"):

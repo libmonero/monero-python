@@ -118,9 +118,7 @@ class TestMoneroDaemonRpcOutputs(BaseTestMoneroDaemonRpc):
         requested: list[MoneroOutput] = []
         for tx_hash in tx_hashes:
             for index in daemon.get_output_indices(tx_hash):
-                output: MoneroOutput = MoneroOutput()
-                output.amount = 0
-                output.index = index
+                output: MoneroOutput = MoneroOutput(amount=0, index=index)
                 requested.append(output)
 
         num_requested: int = len(requested)

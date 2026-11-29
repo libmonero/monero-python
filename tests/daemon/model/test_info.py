@@ -38,16 +38,14 @@ class TestMoneroDaemonModelInfo(BaseTestClass):
         AssertUtils.assert_serialization_integrity(alt_chain)
 
     def test_prune_result_deserialize(self) -> None:
-        result: MoneroPruneResult = MoneroPruneResult()
-        result.pruning_seed = 387
+        result: MoneroPruneResult = MoneroPruneResult(pruning_seed=387)
         # is_pruned is deliberately not set here: to_rapidjson_val() serializes it
         # under "isPruned" but from_property_tree() looks for "pruned" instead, so
         # it never round trips (see test below)
         AssertUtils.assert_serialization_integrity(result)
 
     def test_prune_result_is_pruned_deserialize(self) -> None:
-        result: MoneroPruneResult = MoneroPruneResult()
-        result.is_pruned = True
+        result: MoneroPruneResult = MoneroPruneResult(is_pruned=True)
         json_str: str = result.serialize()
         logger.debug(f"Serialized prune result: {json_str}")
         assert '"isPruned"' in json_str
@@ -119,9 +117,7 @@ class TestMoneroDaemonModelInfo(BaseTestClass):
         AssertUtils.assert_serialization_integrity(info)
 
     def test_daemon_sync_info_peers_and_spans_deserialize(self) -> None:
-        info: MoneroDaemonSyncInfo = MoneroDaemonSyncInfo()
-        info.peers = [MoneroPeer()]
-        info.spans = [MoneroConnectionSpan()]
+        info: MoneroDaemonSyncInfo = MoneroDaemonSyncInfo(peers=[MoneroPeer()], spans=[MoneroConnectionSpan()])
         json_str: str = info.serialize()
         logger.debug(f"Serialized daemon sync info: {json_str}")
         assert "peers" in json_str and "spans" in json_str

@@ -56,24 +56,15 @@ class TestMoneroWalletModelResults(BaseTestClass):
         AssertUtils.assert_serialization_integrity(check)
 
     def test_check_reserve_deserialize(self) -> None:
-        check: MoneroCheckReserve = MoneroCheckReserve()
-        check.is_good = True
-        check.total_amount = 1000000
-        check.unconfirmed_spent_amount = 0
+        check: MoneroCheckReserve = MoneroCheckReserve(is_good=True, total_amount=1000000, unconfirmed_spent_amount=0)
         AssertUtils.assert_serialization_integrity(check)
 
     def test_multisig_info_deserialize(self) -> None:
-        info: MoneroMultisigInfo = MoneroMultisigInfo()
-        info.is_multisig = True
-        info.is_ready = True
-        info.threshold = 2
-        info.num_participants = 3
+        info: MoneroMultisigInfo = MoneroMultisigInfo(is_multisig=True, is_ready=True, threshold=2, num_participants=3)
         AssertUtils.assert_serialization_integrity(info)
 
     def test_multisig_init_result_deserialize(self) -> None:
-        result: MoneroMultisigInitResult = MoneroMultisigInitResult()
-        result.address = TestUtils.ADDRESS
-        result.multisig_hex = "deadbeef"
+        result: MoneroMultisigInitResult = MoneroMultisigInitResult(address=TestUtils.ADDRESS, multisig_hex="deadbeef")
         AssertUtils.assert_serialization_integrity(result)
 
     def test_multisig_sign_result_deserialize(self) -> None:
@@ -89,15 +80,11 @@ class TestMoneroWalletModelResults(BaseTestClass):
         AssertUtils.assert_serialization_integrity(result)
 
     def test_check_deserialize(self) -> None:
-        check: MoneroCheck = MoneroCheck()
-        check.is_good = True
+        check: MoneroCheck = MoneroCheck(is_good=True)
         AssertUtils.assert_serialization_integrity(check)
 
     def test_key_image_export_result_deserialize(self) -> None:
-        result: MoneroKeyImageExportResult = MoneroKeyImageExportResult()
-        result.offset = 3
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
-        key_image.signature = "b" * 128
+        result: MoneroKeyImageExportResult = MoneroKeyImageExportResult(offset=3)
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64, signature="b" * 128)
         result.key_images = [key_image]
         AssertUtils.assert_serialization_integrity(result)

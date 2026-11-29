@@ -95,9 +95,7 @@ class BaseTestMoneroWalletSync(BaseTestMoneroWallet):
     # Can scan transactions by id
     @pytest.mark.skipif(TestUtils.TEST_RESETS is False, reason="TEST_RESETS disabled")
     def test_scan_txs(self, wallet: MoneroWallet) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = wallet.get_seed()
-        config.restore_height = 0
+        config: MoneroWalletConfig = MoneroWalletConfig(seed=wallet.get_seed(), restore_height=0)
         scan_wallet: MoneroWallet = self._create_wallet(config)
         logger.debug("Created scan wallet")
         WalletTxsUtils.test_scan_txs(wallet, scan_wallet)
@@ -182,8 +180,7 @@ class TestMoneroWalletFullSync(FullWalletSupport, BaseTestMoneroWalletSync):
             wallet.close()
 
         # attempt to sync unconnected wallet
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        config: MoneroWalletConfig = MoneroWalletConfig(server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI))
         wallet = self._create_wallet(config)
         try:
             with pytest.raises(Exception) as exc_info:
@@ -320,10 +317,7 @@ class TestMoneroWalletFullSync(FullWalletSupport, BaseTestMoneroWalletSync):
 
         # test that sync starts automatically
         restore_height: int = daemon.get_height() - 100
-        config = MoneroWalletConfig()
-        config.path = Utils.get_random_wallet_path()
-        config.seed = Utils.SEED
-        config.restore_height = restore_height
+        config = MoneroWalletConfig(path=Utils.get_random_wallet_path(), seed=Utils.SEED, restore_height=restore_height)
         wallet = self._create_wallet(config, False)
         try:
             # start syncing

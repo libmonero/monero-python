@@ -65,34 +65,25 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
             MoneroTx.deserialize(json_fragment)
 
     def test_tx_version_common_tx_sets_last_failed_and_max_used_block_height_deserialize(self) -> None:
-        tx: MoneroTx = MoneroTx()
-        tx.version = 2
-        tx.common_tx_sets = "sets"
-        tx.last_failed_height = 100
-        tx.max_used_block_height = 200
+        tx: MoneroTx = MoneroTx(version=2, common_tx_sets="sets", last_failed_height=100, max_used_block_height=200)
         AssertUtils.assert_serialization_integrity(tx)
 
     def test_tx_ring_size_deserialize(self) -> None:
-        tx: MoneroTx = MoneroTx()
-        tx.ring_size = 16
+        tx: MoneroTx = MoneroTx(ring_size=16)
         AssertUtils.assert_serialization_integrity(tx)
 
     def test_tx_extra_deserialize(self) -> None:
-        tx: MoneroTx = MoneroTx()
-        tx.extra = [1, 2, 3, 255]
+        tx: MoneroTx = MoneroTx(extra=[1, 2, 3, 255])
         AssertUtils.assert_serialization_integrity(tx)
 
     def test_tx_inputs_outputs_and_output_indices_deserialize(self) -> None:
-        tx: MoneroTx = MoneroTx()
-        tx.output_indices = [100, 101]
+        tx: MoneroTx = MoneroTx(output_indices=[100, 101])
         vin: MoneroOutput = MoneroOutput()
         vin.amount = 1
         vin.key_image = MoneroKeyImage()
         vin.key_image.hex = "a" * 64
         tx.inputs = [vin]
-        vout: MoneroOutput = MoneroOutput()
-        vout.amount = 2
-        vout.index = 0
+        vout: MoneroOutput = MoneroOutput(amount=2, index=0)
         tx.outputs = [vout]
         AssertUtils.assert_serialization_integrity(tx)
 
@@ -117,8 +108,7 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         AssertUtils.assert_serialization_integrity(result)
 
     def test_submit_tx_result_is_good_deserialize(self) -> None:
-        result: MoneroSubmitTxResult = MoneroSubmitTxResult()
-        result.is_good = True
+        result: MoneroSubmitTxResult = MoneroSubmitTxResult(is_good=True)
         json_str: str = result.serialize()
         logger.debug(f"Serialized submit tx result: {json_str}")
         assert "isGood" in json_str
@@ -144,8 +134,7 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         AssertUtils.assert_serialization_integrity(stats)
 
     def test_tx_pool_stats_histo_deserialize(self) -> None:
-        stats: MoneroTxPoolStats = MoneroTxPoolStats()
-        stats.histo = {100: 1, 200: 2}
+        stats: MoneroTxPoolStats = MoneroTxPoolStats(histo={100: 1, 200: 2})
         json_str: str = stats.serialize()
         logger.debug(f"Serialized tx pool stats: {json_str}")
         assert "histo" in json_str
@@ -154,21 +143,16 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         assert dict(restored.histo) == dict(stats.histo)
 
     def test_tx_copy(self) -> None:
-        tx: MoneroTx = MoneroTx()
-        tx.hash = "a" * 64
-        tx.is_confirmed = True
-        tx.fee = 7500000
+        tx: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True, fee=7500000)
 
         copy: MoneroTx = tx.copy()
         assert copy is not tx
         assert copy.serialize() == tx.serialize()
 
     def test_tx_copy_deep_copies_inputs(self) -> None:
-        tx: MoneroTx = MoneroTx()
-        tx.hash = "a" * 64
+        tx: MoneroTx = MoneroTx(hash="a" * 64)
 
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "1" * 64
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="1" * 64)
         tx_input: MoneroOutput = MoneroOutput()
         tx_input.tx = tx
         tx_input.key_image = key_image
@@ -236,8 +220,7 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         assert tx.serialize() == original
 
     def test_tx_merge(self) -> None:
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
+        a: MoneroTx = MoneroTx(hash="a" * 64)
         a.is_confirmed = True  # required: merge() dereferences is_confirmed directly
         a.fee = 7500000
 
@@ -247,56 +230,41 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         assert a.num_confirmations == 5
 
     def test_tx_merge_adopts_other_block(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 200
+        block: MoneroBlock = MoneroBlock(height=200)
 
-        other: MoneroTx = MoneroTx()
-        other.hash = "a" * 64
-        other.is_confirmed = True
+        other: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True)
         other.block = block
         block.txs = [other]
 
-        tx: MoneroTx = MoneroTx()
-        tx.hash = "a" * 64
-        tx.is_confirmed = True
+        tx: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True)
         # tx.block is unset -> merge adopts other's block and repoints the block at tx
         tx.merge(other)
         assert tx.block is block
         assert block.txs[0] is tx
 
     def test_tx_merge_is_confirmed_can_become_true(self) -> None:
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
-        a.is_confirmed = False
+        a: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=False)
         b: MoneroTx = a.copy()
         b.is_confirmed = True
         a.merge(b)
         assert a.is_confirmed is True
 
     def test_tx_merge_is_double_spend_seen_can_become_true(self) -> None:
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
-        a.is_confirmed = True
-        a.is_double_spend_seen = False
+        a: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True, is_double_spend_seen=False)
         b: MoneroTx = a.copy()
         b.is_double_spend_seen = True
         a.merge(b)
         assert a.is_double_spend_seen is True
 
     def test_tx_merge_in_tx_pool_can_become_true(self) -> None:
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
-        a.is_confirmed = False
-        a.in_tx_pool = False
+        a: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=False, in_tx_pool=False)
         b: MoneroTx = a.copy()
         b.in_tx_pool = True
         a.merge(b)
         assert a.in_tx_pool is True
 
     def test_tx_merge_is_locked_can_become_false(self) -> None:
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
-        a.is_confirmed = True
+        a: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True)
         a.is_locked = False  # self: already unlocked
         b: MoneroTx = a.copy()
         b.is_locked = True   # other: still locked
@@ -304,8 +272,7 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         assert a.is_locked is False
 
     def test_tx_merge_extra_and_output_indices(self) -> None:
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
+        a: MoneroTx = MoneroTx(hash="a" * 64)
         a.is_confirmed = True  # required: merge() dereferences is_confirmed directly
         b: MoneroTx = a.copy()
         b.extra = [1, 2, 3, 255]
@@ -316,21 +283,17 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
 
     def test_tx_merge_inputs(self) -> None:
         def make_input(tx: MoneroTx, key_image_hex: str) -> MoneroOutput:
-            key_image: MoneroKeyImage = MoneroKeyImage()
-            key_image.hex = key_image_hex
+            key_image: MoneroKeyImage = MoneroKeyImage(hex=key_image_hex)
             tx_input: MoneroOutput = MoneroOutput()
             tx_input.tx = tx
             tx_input.key_image = key_image
             return tx_input
 
-        a: MoneroTx = MoneroTx()
-        a.hash = "a" * 64
+        a: MoneroTx = MoneroTx(hash="a" * 64)
         a.is_confirmed = True  # required: merge() dereferences is_confirmed directly
         a.inputs = [make_input(a, "1" * 64)]
 
-        b: MoneroTx = MoneroTx()
-        b.hash = "a" * 64
-        b.is_confirmed = True
+        b: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True)
         shared_input: MoneroOutput = make_input(b, "1" * 64)  # same key image -> merged into a's input
         shared_input.amount = 5000
         b.inputs = [shared_input, make_input(b, "2" * 64)]    # new key image -> appended

@@ -15,12 +15,8 @@ class TestMoneroWalletModelOutputs(BaseTestClass):
     """Wallet output model unit tests."""
 
     def test_output_wallet_deserialize(self) -> None:
-        output_wallet: MoneroOutputWallet = MoneroOutputWallet()
-        output_wallet.amount = 1000000
-        output_wallet.index = 2
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
-        key_image.signature = "b" * 128
+        output_wallet: MoneroOutputWallet = MoneroOutputWallet(amount=1000000, index=2)
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64, signature="b" * 128)
         output_wallet.key_image = key_image
         output_wallet.account_index = 0
         output_wallet.subaddress_index = 1
@@ -31,8 +27,7 @@ class TestMoneroWalletModelOutputs(BaseTestClass):
     def test_output_wallet_is_locked(self) -> None:
         output: MoneroOutputWallet = MoneroOutputWallet()
         assert output.is_locked is None
-        tx: MoneroTx = MoneroTx()
-        tx.is_locked = True
+        tx: MoneroTx = MoneroTx(is_locked=True)
         output.tx = tx
         assert output.is_locked is True
 
@@ -50,11 +45,7 @@ class TestMoneroWalletModelOutputs(BaseTestClass):
         assert copy.serialize() == output.serialize()
 
     def test_output_wallet_merge(self) -> None:
-        a: MoneroOutputWallet = MoneroOutputWallet()
-        a.amount = 1000000
-        a.index = 2
-        a.account_index = 0
-        a.subaddress_index = 1
+        a: MoneroOutputWallet = MoneroOutputWallet(amount=1000000, index=2, account_index=0, subaddress_index=1)
         # a.tx is left unset on both sides so merge() won't recurse into tx merge
 
         b: MoneroOutputWallet = a.copy()

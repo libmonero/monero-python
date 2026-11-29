@@ -119,9 +119,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
 
         # sweep an output from subaddress [account_idx, 1]
         return_address: str = wallet.get_primary_address()
-        output_query: MoneroOutputQuery = MoneroOutputQuery()
-        output_query.account_index = account_idx
-        output_query.subaddress_index = 1
+        output_query: MoneroOutputQuery = MoneroOutputQuery(account_index=account_idx, subaddress_index=1)
         outputs: list[MoneroOutputWallet] = participant.get_outputs(output_query)
         assert len(outputs) > 0
         assert outputs[0].is_spent is False
@@ -152,10 +150,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
 
         # sweep remaining balance
         logger.info("Sweeping")
-        sweep_config = MoneroTxConfig()
-        sweep_config.address = return_address
-        sweep_config.account_index = account_idx
-        sweep_config.relay = True
+        sweep_config = MoneroTxConfig(address=return_address, account_index=account_idx, relay=True)
         # TODO: test multisig with sweep_each_subaddress which will generate multiple tx sets without synchronizing participants
         txs = participant.sweep_unlocked(sweep_config)
         assert len(txs) > 0, "No txs created on sweep_unlocked"
@@ -300,10 +295,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
         # send funds from the main test wallet to destinations in the first multisig wallet
         assert wallet.get_balance() > 0
         logger.info("Sending funds from main wallet")
-        fund_config: MoneroTxConfig = MoneroTxConfig()
-        fund_config.account_index = 0
-        fund_config.destinations = destinations
-        fund_config.relay = True
+        fund_config: MoneroTxConfig = MoneroTxConfig(account_index=0, destinations=destinations, relay=True)
         wallet.create_tx(fund_config)
 
         # start mining
@@ -348,8 +340,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
         # multisig wallet should have unlocked balance in subaddresses 0-3
         for i in range(num_addresses_to_fund):
             assert participant.get_unlocked_balance(account_idx, i) > 0
-        account_query: MoneroOutputQuery = MoneroOutputQuery()
-        account_query.account_index = account_idx
+        account_query: MoneroOutputQuery = MoneroOutputQuery(account_index=account_idx)
         outputs = participant.get_outputs(account_query)
         assert len(outputs) > 0
         if len(outputs) < 3:
@@ -382,12 +373,10 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
             assert "key_image generated not matched with cached key image" in str(e), f"Unexpected error: {e}"
 
         # attempt relaying created transactions without co-signing
-        relay_config: MoneroTxConfig = MoneroTxConfig()
-        relay_config.address = return_address
-        relay_config.amount = TxWalletUtils.MAX_FEE
-        relay_config.account_index = account_idx
-        relay_config.subaddress_indices = [0]
-        relay_config.relay = True
+        relay_config: MoneroTxConfig = MoneroTxConfig(
+            address=return_address, amount=TxWalletUtils.MAX_FEE, account_index=account_idx, subaddress_indices=[0],
+            relay=True
+        )
         with pytest.raises(Exception) as exc_info:
             participant.create_tx(relay_config)
         assert str(exc_info.value) == "Cannot relay multisig transaction until co-signed"
@@ -440,8 +429,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
     @staticmethod
     def _test_multisig_txs(participant: MoneroWallet, tx_hashes: list[str]) -> None:
         """Test that the multisig wallet has the submitted txs."""
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hashes = tx_hashes
+        tx_query: MoneroTxQuery = MoneroTxQuery(hashes=tx_hashes)
         assert len(participant.get_txs(tx_query)) == len(tx_hashes)
 
     def _start_mining(self) -> None:

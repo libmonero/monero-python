@@ -70,8 +70,7 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
         assert input_query.tx_query is None
 
     def test_tx_query_meets_criteria_matches_unconstrained_tx(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         assert MoneroTxQuery().meets_criteria(tx) is True
 
     @pytest.mark.parametrize("field,value,other_value", [
@@ -87,8 +86,7 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
         ("is_outgoing", True, False),
     ])
     def test_tx_query_meets_criteria_field_filters(self, field: str, value: object, other_value: object) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         setattr(tx, field, value)
 
         query: MoneroTxQuery = MoneroTxQuery()
@@ -99,42 +97,31 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
         assert query.meets_criteria(tx) is False
 
     def test_tx_query_meets_criteria_has_payment_id(self) -> None:
-        with_payment_id: MoneroTxWallet = MoneroTxWallet()
-        with_payment_id.hash = "a" * 64
-        with_payment_id.payment_id = "b" * 16
-        without_payment_id: MoneroTxWallet = MoneroTxWallet()
-        without_payment_id.hash = "c" * 64
+        with_payment_id: MoneroTxWallet = MoneroTxWallet(hash="a" * 64, payment_id="b" * 16)
+        without_payment_id: MoneroTxWallet = MoneroTxWallet(hash="c" * 64)
 
-        query_true: MoneroTxQuery = MoneroTxQuery()
-        query_true.has_payment_id = True
+        query_true: MoneroTxQuery = MoneroTxQuery(has_payment_id=True)
         assert query_true.meets_criteria(with_payment_id) is True
         assert query_true.meets_criteria(without_payment_id) is False
 
-        query_false: MoneroTxQuery = MoneroTxQuery()
-        query_false.has_payment_id = False
+        query_false: MoneroTxQuery = MoneroTxQuery(has_payment_id=False)
         assert query_false.meets_criteria(without_payment_id) is True
         assert query_false.meets_criteria(with_payment_id) is False
 
     def test_tx_query_meets_criteria_hashes(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
 
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.hashes = ["a" * 64, "b" * 64]
+        query: MoneroTxQuery = MoneroTxQuery(hashes=["a" * 64, "b" * 64])
         assert query.meets_criteria(tx) is True
 
         query.hashes = ["c" * 64]
         assert query.meets_criteria(tx) is False
 
     def test_tx_query_meets_criteria_payment_ids(self) -> None:
-        with_payment_id: MoneroTxWallet = MoneroTxWallet()
-        with_payment_id.hash = "a" * 64
-        with_payment_id.payment_id = "b" * 16
-        without_payment_id: MoneroTxWallet = MoneroTxWallet()
-        without_payment_id.hash = "c" * 64
+        with_payment_id: MoneroTxWallet = MoneroTxWallet(hash="a" * 64, payment_id="b" * 16)
+        without_payment_id: MoneroTxWallet = MoneroTxWallet(hash="c" * 64)
 
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.payment_ids = ["b" * 16, "d" * 16]
+        query: MoneroTxQuery = MoneroTxQuery(payment_ids=["b" * 16, "d" * 16])
         assert query.meets_criteria(with_payment_id) is True
         assert query.meets_criteria(without_payment_id) is False  # tx has no payment id at all
 
@@ -143,36 +130,30 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
 
     def test_tx_query_meets_criteria_height_filters(self) -> None:
         def confirmed_tx(height: int) -> MoneroTxWallet:
-            tx: MoneroTxWallet = MoneroTxWallet()
-            tx.hash = "a" * 64
-            block: MoneroBlock = MoneroBlock()
-            block.height = height
+            tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+            block: MoneroBlock = MoneroBlock(height=height)
             tx.block = block
             return tx
 
         tx: MoneroTxWallet = confirmed_tx(100)
 
-        height_query: MoneroTxQuery = MoneroTxQuery()
-        height_query.height = 100
+        height_query: MoneroTxQuery = MoneroTxQuery(height=100)
         assert height_query.meets_criteria(tx) is True
         height_query.height = 200
         assert height_query.meets_criteria(tx) is False
 
-        min_query: MoneroTxQuery = MoneroTxQuery()
-        min_query.min_height = 50
+        min_query: MoneroTxQuery = MoneroTxQuery(min_height=50)
         assert min_query.meets_criteria(tx) is True
         min_query.min_height = 150
         assert min_query.meets_criteria(tx) is False
 
-        max_query: MoneroTxQuery = MoneroTxQuery()
-        max_query.max_height = 150
+        max_query: MoneroTxQuery = MoneroTxQuery(max_height=150)
         assert max_query.meets_criteria(tx) is True
         max_query.max_height = 50
         assert max_query.meets_criteria(tx) is False
 
         # an unconfirmed tx (no height) meets a min height, as in monero-java, but not a height or a max height
-        unconfirmed: MoneroTxWallet = MoneroTxWallet()
-        unconfirmed.hash = "b" * 64
+        unconfirmed: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
         assert min_query.meets_criteria(unconfirmed) is True
         assert height_query.meets_criteria(unconfirmed) is False
         assert max_query.meets_criteria(unconfirmed) is False
@@ -199,10 +180,8 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
             return tx
 
         def tx_with_incoming(amount: int) -> MoneroTxWallet:
-            tx: MoneroTxWallet = MoneroTxWallet()
-            tx.hash = "a" * 64
-            transfer: MoneroIncomingTransfer = MoneroIncomingTransfer()
-            transfer.amount = amount
+            tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+            transfer: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=amount)
             transfer.tx = tx
             tx.incoming_transfers = [transfer]
             return tx
@@ -217,20 +196,16 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
 
         # outgoing fails the query but an incoming transfer still matches as a fallback
         tx: MoneroTxWallet = tx_with_outgoing(1)
-        incoming: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        incoming.amount = 500
+        incoming: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=500)
         incoming.tx = tx
         tx.incoming_transfers = [incoming]
         assert query.meets_criteria(tx, True) is True
 
     def test_tx_query_meets_criteria_input_query(self) -> None:
-        tx_no_inputs: MoneroTxWallet = MoneroTxWallet()
-        tx_no_inputs.hash = "a" * 64
+        tx_no_inputs: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
 
-        tx_with_input: MoneroTxWallet = MoneroTxWallet()
-        tx_with_input.hash = "b" * 64
-        tx_input: MoneroOutputWallet = MoneroOutputWallet()
-        tx_input.amount = 100
+        tx_with_input: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
+        tx_input: MoneroOutputWallet = MoneroOutputWallet(amount=100)
         tx_with_input.inputs = [tx_input]
 
         query: MoneroTxQuery = MoneroTxQuery()
@@ -244,13 +219,10 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
         assert query.meets_criteria(tx_with_input, True) is True  # one input matches
 
     def test_tx_query_meets_criteria_output_query(self) -> None:
-        tx_no_outputs: MoneroTxWallet = MoneroTxWallet()
-        tx_no_outputs.hash = "a" * 64
+        tx_no_outputs: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
 
-        tx_with_output: MoneroTxWallet = MoneroTxWallet()
-        tx_with_output.hash = "b" * 64
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 100
+        tx_with_output: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=100)
         tx_with_output.outputs = [output]
 
         query: MoneroTxQuery = MoneroTxQuery()
@@ -285,9 +257,7 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
         AssertUtils.assert_serialization_integrity(tx_query)
 
     def test_tx_query_is_incoming_deserialize_not_duplicated(self) -> None:
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_incoming = True
-        tx_query.is_outgoing = False
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_incoming=True, is_outgoing=False)
         json_str: str = tx_query.serialize()
         logger.debug(f"Serialized tx query: {json_str}")
         assert json_str.count("isIncoming") == 1
@@ -308,12 +278,8 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
     def test_tx_query_nested_transfer_query_deserialize(self) -> None:
         # transfer_query is a nested sub-object that to_rapidjson_val() and
         # from_property_tree() both handle recursively
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.height = 3000000
-        transfer_query: MoneroTransferQuery = MoneroTransferQuery()
-        transfer_query.incoming = True
-        transfer_query.amount = 500000
-        transfer_query.account_index = 0
+        tx_query: MoneroTxQuery = MoneroTxQuery(height=3000000)
+        transfer_query: MoneroTransferQuery = MoneroTransferQuery(incoming=True, amount=500000, account_index=0)
         tx_query.transfer_query = transfer_query
 
         json_str: str = tx_query.serialize()
@@ -387,10 +353,7 @@ class TestMoneroWalletModelTxQuery(BaseTestClass):
         assert restored.block is None
 
     def test_tx_query_copy(self) -> None:
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.hash = "a" * 64
-        query.height = 3000000
-        query.is_confirmed = True
+        query: MoneroTxQuery = MoneroTxQuery(hash="a" * 64, height=3000000, is_confirmed=True)
 
         copy: MoneroTxQuery = query.copy()
         assert copy is not query

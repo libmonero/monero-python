@@ -42,9 +42,7 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
         assert "isLocked" not in output.serialize()
 
     def test_key_image_deserialize(self) -> None:
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
-        key_image.signature = "b" * 128
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64, signature="b" * 128)
         AssertUtils.assert_serialization_integrity(key_image)
 
     def test_key_image_deserialize_key_images(self) -> None:
@@ -70,12 +68,8 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
             MoneroKeyImage.deserialize_key_images("")
 
     def test_output_deserialize(self) -> None:
-        output: MoneroOutput = MoneroOutput()
-        output.amount = 1000000
-        output.index = 5
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
-        key_image.signature = "b" * 128
+        output: MoneroOutput = MoneroOutput(amount=1000000, index=5)
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64, signature="b" * 128)
         output.key_image = key_image
         AssertUtils.assert_serialization_integrity(output)
 
@@ -105,28 +99,22 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
         AssertUtils.assert_serialization_integrity(entry)
 
     def test_key_image_copy(self) -> None:
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
-        key_image.signature = "b" * 128
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64, signature="b" * 128)
 
         copy: MoneroKeyImage = key_image.copy()
         assert copy is not key_image
         assert copy.serialize() == key_image.serialize()
 
     def test_key_image_merge(self) -> None:
-        a: MoneroKeyImage = MoneroKeyImage()
-        a.hex = "a" * 64
+        a: MoneroKeyImage = MoneroKeyImage(hex="a" * 64)
         b: MoneroKeyImage = a.copy()
         b.signature = "b" * 128  # a.signature is unset -> merge fills the gap
         a.merge(b)
         assert a.signature == "b" * 128
 
     def test_output_copy(self) -> None:
-        output: MoneroOutput = MoneroOutput()
-        output.amount = 1000000
-        output.index = 5
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
+        output: MoneroOutput = MoneroOutput(amount=1000000, index=5)
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64)
         output.key_image = key_image
 
         copy: MoneroOutput = output.copy()
@@ -135,9 +123,7 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
         assert copy.serialize() == output.serialize()
 
     def test_output_merge(self) -> None:
-        a: MoneroOutput = MoneroOutput()
-        a.amount = 1000000
-        a.index = 5
+        a: MoneroOutput = MoneroOutput(amount=1000000, index=5)
         b: MoneroOutput = a.copy()  # preserves the (unset) tx reference, so merge won't recurse into tx merge
         b.key_image = MoneroKeyImage()
         b.key_image.hex = "a" * 64
@@ -146,13 +132,9 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
         assert a.key_image.hex == "a" * 64
 
     def test_output_merge_recurses_into_tx_merge(self) -> None:
-        tx_a: MoneroTx = MoneroTx()
-        tx_a.hash = "a" * 64
-        tx_a.is_confirmed = True
+        tx_a: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True)
 
-        tx_b: MoneroTx = MoneroTx()
-        tx_b.hash = "a" * 64
-        tx_b.is_confirmed = True
+        tx_b: MoneroTx = MoneroTx(hash="a" * 64, is_confirmed=True)
         tx_b.num_confirmations = 9  # only tx merge reconciles this
 
         out_a: MoneroOutput = MoneroOutput()
@@ -170,9 +152,7 @@ class TestMoneroDaemonModelOutputs(BaseTestClass):
         assert tx_a.num_confirmations == 9
 
     def test_output_merge_ring_output_indices_and_stealth_public_key(self) -> None:
-        a: MoneroOutput = MoneroOutput()
-        a.amount = 1000000
-        a.index = 5
+        a: MoneroOutput = MoneroOutput(amount=1000000, index=5)
         b: MoneroOutput = a.copy()  # preserves the (unset) tx reference, so merge won't recurse into tx merge
         b.ring_output_indices = [10, 20, 30]
         b.stealth_public_key = "a" * 64

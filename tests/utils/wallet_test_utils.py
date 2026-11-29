@@ -120,10 +120,7 @@ class WalletTestUtils(ABC):
         :param bool supports_get_accounts: `True` if the wallet supports listing/creating accounts.
         :returns MoneroTxConfig: tx configuration with one destination per underfunded subaddress.
         """
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.account_index = 0
-        tx_config.relay = True
-        tx_config.can_split = True
+        tx_config: MoneroTxConfig = MoneroTxConfig(account_index=0, relay=True, can_split=True)
 
         while supports_get_accounts and len(wallet.get_accounts()) < num_accounts:
             wallet.create_account()

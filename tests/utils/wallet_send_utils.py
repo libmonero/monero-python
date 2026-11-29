@@ -24,10 +24,7 @@ class WalletSendUtils(ABC):
         :param bool | None relay: Relay created transaction(s).
         :param str | None payment_id: Transaction payment id.
         """
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.can_split = can_split
-        config.relay = relay
-        config.payment_id = payment_id
+        config: MoneroTxConfig = MoneroTxConfig(can_split=can_split, relay=relay, payment_id=payment_id)
         sender: SingleTxSender = SingleTxSender(wallet, config)
         sender.send()
 

@@ -33,8 +33,7 @@ class TxSpammer:
         assert n >= 0, "n must be >= 0"
         wallets: list[MoneroWallet] = []
         # setup basic wallet config
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = self._network_type
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=self._network_type)
         # create n random wallets
         for i in range(n):
             wallet: MoneroWalletKeys = MoneroWalletKeys.create_wallet_random(config)

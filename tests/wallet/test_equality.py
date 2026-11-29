@@ -75,8 +75,7 @@ class BaseTestMoneroWalletEquality(BaseTestMoneroWallet):
 
         # wallet balance is sum of all unspent outputs
         wallet_sum: int = 0
-        output_query: MoneroOutputQuery = MoneroOutputQuery()
-        output_query.is_spent = False
+        output_query: MoneroOutputQuery = MoneroOutputQuery(is_spent=False)
         for output in wallet.get_outputs(output_query):
             assert output.amount is not None
             wallet_sum += output.amount
@@ -94,9 +93,7 @@ class BaseTestMoneroWalletEquality(BaseTestMoneroWallet):
         # account balances are sum of their unspent outputs
         for account in accounts:
             account_sum: int = 0
-            output_query = MoneroOutputQuery()
-            output_query.account_index = account.index
-            output_query.is_spent = False
+            output_query = MoneroOutputQuery(account_index=account.index, is_spent=False)
             account_outputs: list[MoneroOutputWallet] = wallet.get_outputs(output_query)
             for output in account_outputs:
                 assert output.amount is not None

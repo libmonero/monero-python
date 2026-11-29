@@ -82,8 +82,7 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
         assert (tx_query.output_query if output_query else tx_query.input_query) == query
 
     def test_output_query_meets_criteria_matches_unconstrained_output(self) -> None:
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1)
         assert MoneroOutputQuery().meets_criteria(output, False) is True
 
     @pytest.mark.parametrize("field,value,other_value", [
@@ -94,8 +93,7 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
         ("is_frozen", False, True),
     ])
     def test_output_query_meets_criteria_field_filters(self, field: str, value: object, other_value: object) -> None:
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1)
         setattr(output, field, value)
 
         query: MoneroOutputQuery = MoneroOutputQuery()
@@ -147,44 +145,34 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
         assert no_key_image_query.meets_criteria(MoneroOutputWallet(), False) is False
 
     def test_output_query_meets_criteria_subaddress_indices(self) -> None:
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1
-        output.subaddress_index = 7
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1, subaddress_index=7)
 
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.subaddress_indices = [7, 8]
+        query: MoneroOutputQuery = MoneroOutputQuery(subaddress_indices=[7, 8])
         assert query.meets_criteria(output, False) is True
 
         query.subaddress_indices = [1, 2]
         assert query.meets_criteria(output, False) is False
 
     def test_output_query_meets_criteria_min_max_amount(self) -> None:
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 50
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=50)
 
-        min_query: MoneroOutputQuery = MoneroOutputQuery()
-        min_query.min_amount = 10
+        min_query: MoneroOutputQuery = MoneroOutputQuery(min_amount=10)
         assert min_query.meets_criteria(output, False) is True
         min_query.min_amount = 100
         assert min_query.meets_criteria(output, False) is False
 
-        max_query: MoneroOutputQuery = MoneroOutputQuery()
-        max_query.max_amount = 100
+        max_query: MoneroOutputQuery = MoneroOutputQuery(max_amount=100)
         assert max_query.meets_criteria(output, False) is True
         max_query.max_amount = 10
         assert max_query.meets_criteria(output, False) is False
 
     def test_output_query_meets_criteria_query_parent_links_tx_query(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1)
         output.tx = tx
 
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.amount = 1
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.hash = "b" * 64
+        query: MoneroOutputQuery = MoneroOutputQuery(amount=1)
+        tx_query: MoneroTxQuery = MoneroTxQuery(hash="b" * 64)
         query.set_tx_query(tx_query, True)
 
         # query_parent defaults to True: the mismatching tx_query rejects the output
@@ -239,10 +227,7 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
         assert restored.tx_query is None
 
     def test_output_query_copy(self) -> None:
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.amount = 1000000
-        query.min_amount = 100000
-        query.max_amount = 2000000
+        query: MoneroOutputQuery = MoneroOutputQuery(amount=1000000, min_amount=100000, max_amount=2000000)
 
         copy: MoneroOutputQuery = query.copy()
         assert copy is not query

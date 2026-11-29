@@ -58,8 +58,7 @@ class BaseTestMoneroWalletSend(BaseTestMoneroWallet):
         # TODO (monero-project): sending funds to self
         # with integrated subaddress throws error: https://github.com/monero-project/monero/issues/8380
 
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.account_index = 0
+        tx_config: MoneroTxConfig = MoneroTxConfig(account_index=0)
         subaddress: MoneroSubaddress = wallet.get_subaddress(0, 1)
         assert subaddress.address is not None
         address: str = subaddress.address
@@ -122,8 +121,7 @@ class BaseTestMoneroWalletSend(BaseTestMoneroWallet):
             expected_balance: int = balance1 - tx.get_outgoing_amount() - tx.fee
             assert expected_balance == balance2, "Balance after send was not balance before - net tx amount - fee (5 - 1 != 4 test)"
 
-            tx_query: MoneroTxQuery = MoneroTxQuery()
-            tx_query.is_confirmed = False
+            tx_query: MoneroTxQuery = MoneroTxQuery(is_confirmed=False)
             txs: list[MoneroTxWallet] = wallet.get_txs(tx_query)
             assert len(txs) > 0
 

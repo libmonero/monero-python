@@ -355,9 +355,7 @@ class TestUtils(ABC):
 
         :returns MoneroWalletConfig: new test wallet keys configuration.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = cls.NETWORK_TYPE
-        config.seed = cls.SEED
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=cls.NETWORK_TYPE, seed=cls.SEED)
         return config
 
     @classmethod

@@ -54,10 +54,7 @@ class TestMoneroWalletModelTransfers(BaseTestClass):
         assert copy.serialize() == transfer.serialize()
 
     def test_incoming_transfer_merge(self) -> None:
-        a: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        a.amount = 500000
-        a.account_index = 0
-        a.subaddress_index = 1
+        a: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=500000, account_index=0, subaddress_index=1)
         # a.tx is left unset on both sides so merge() won't recurse into tx merge
 
         b: MoneroIncomingTransfer = a.copy()
@@ -66,13 +63,9 @@ class TestMoneroWalletModelTransfers(BaseTestClass):
         assert a.address == TestUtils.ADDRESS
 
     def test_incoming_transfer_merge_recurses_into_tx_merge(self) -> None:
-        tx_a: MoneroTxWallet = MoneroTxWallet()
-        tx_a.hash = "a" * 64
-        tx_a.is_confirmed = True
+        tx_a: MoneroTxWallet = MoneroTxWallet(hash="a" * 64, is_confirmed=True)
 
-        tx_b: MoneroTxWallet = MoneroTxWallet()
-        tx_b.hash = "a" * 64
-        tx_b.is_confirmed = True
+        tx_b: MoneroTxWallet = MoneroTxWallet(hash="a" * 64, is_confirmed=True)
         tx_b.num_confirmations = 9  # tx_a's num_confirmations is unset -> merge fills the gap
 
         a: MoneroIncomingTransfer = MoneroIncomingTransfer()
@@ -90,8 +83,7 @@ class TestMoneroWalletModelTransfers(BaseTestClass):
         assert tx_a.num_confirmations == 9
 
     def test_incoming_transfer_merge_zero_amount_conflict_keeps_original(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
 
         a: MoneroIncomingTransfer = MoneroIncomingTransfer()
         a.tx = tx
@@ -142,9 +134,7 @@ class TestMoneroWalletModelTransfers(BaseTestClass):
         assert copy.serialize() == transfer.serialize()
 
     def test_outgoing_transfer_merge(self) -> None:
-        a: MoneroOutgoingTransfer = MoneroOutgoingTransfer()
-        a.amount = 500000
-        a.account_index = 0
+        a: MoneroOutgoingTransfer = MoneroOutgoingTransfer(amount=500000, account_index=0)
         # a.addresses/subaddress_indices/destinations left empty on both sides so far
 
         b: MoneroOutgoingTransfer = a.copy()

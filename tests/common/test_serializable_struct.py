@@ -45,9 +45,7 @@ class TestSerializableStruct(BaseTestClass):
         assert tx1 == tx2
 
         # the block of a tx and the tx of an output are back references, like with monero-java
-        block: MoneroBlock = MoneroBlock()
-        block.height = 10
-        block.txs = [tx1]
+        block: MoneroBlock = MoneroBlock(height=10, txs=[tx1])
         tx1.block = block
         assert tx1.block is not None
         assert tx2.block is None
@@ -55,8 +53,7 @@ class TestSerializableStruct(BaseTestClass):
         assert tx1.outputs[0] == tx2.outputs[0]
 
         # the txs of a block are its children
-        other_block: MoneroBlock = MoneroBlock()
-        other_block.height = 10
+        other_block: MoneroBlock = MoneroBlock(height=10)
         assert block != other_block
         other_block.txs = [tx2]
         assert block == other_block
@@ -89,8 +86,7 @@ class TestSerializableStruct(BaseTestClass):
         assert tx.outputs != (copy,)
 
         # the vectors of structs without a shared_ptr too
-        account: MoneroAccount = MoneroAccount()
-        account.subaddresses = [self._get_subaddress()]
+        account: MoneroAccount = MoneroAccount(subaddresses=[self._get_subaddress()])
         assert self._get_subaddress() in account.subaddresses
         assert account.subaddresses == [self._get_subaddress()]
 
@@ -159,9 +155,7 @@ class TestSerializableStruct(BaseTestClass):
     # Cannot see the secrets of a wallet config in its representation
     def test_wallet_config_repr(self) -> None:
         secrets: list[str] = ["supersecretpassword123", "my seed words", "my seed offset", "my private view key", "my private spend key"]
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = "wallets/main"
-        config.primary_address = "my primary address"
+        config: MoneroWalletConfig = MoneroWalletConfig(path="wallets/main", primary_address="my primary address")
         config.password, config.seed, config.seed_offset, config.private_view_key, config.private_spend_key = secrets
         representation: str = repr(config)
         assert representation.startswith("MoneroWalletConfig(")
@@ -200,12 +194,8 @@ class TestSerializableStruct(BaseTestClass):
 
     @classmethod
     def _get_tx(cls) -> MoneroTx:
-        tx: MoneroTx = MoneroTxWallet()
-        tx.hash = "my tx hash"
-        tx.fee = 10
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1
-        output.account_index = 0
+        tx: MoneroTx = MoneroTxWallet(hash="my tx hash", fee=10)
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1, account_index=0)
         output.tx = tx
         tx.outputs = [output]
         return tx

@@ -79,9 +79,7 @@ class TestMoneroWalletModelConfig(BaseTestClass):
         assert config.get_normalized_destinations() == config.destinations
 
     def test_get_normalized_destinations_builds_single_destination(self) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = TestUtils.ADDRESS
-        config.amount = 500000
+        config: MoneroTxConfig = MoneroTxConfig(address=TestUtils.ADDRESS, amount=500000)
         assert len(config.destinations) == 0  # address/amount alone don't populate destinations
 
         normalized: list[MoneroDestination] = config.get_normalized_destinations()

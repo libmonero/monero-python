@@ -41,8 +41,7 @@ class TestMoneroWalletSupport(BaseTestClass):
         full_config.path = ""
         full_config.password = Utils.WALLET_PASSWORD
         full_config.network_type = Utils.NETWORK_TYPE
-        keys_config: MoneroWalletConfig = MoneroWalletConfig()
-        keys_config.network_type = Utils.NETWORK_TYPE
+        keys_config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         return {
             "full": MoneroWalletFull.create_wallet(full_config),
             "rpc": MoneroWalletRpc(),

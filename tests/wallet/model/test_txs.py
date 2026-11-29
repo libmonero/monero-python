@@ -63,14 +63,11 @@ class TestMoneroWalletModelTxs(BaseTestClass):
             MoneroTxWallet.deserialize(json_fragment)
 
     def test_tx_set_deserialize(self) -> None:
-        tx_set: MoneroTxSet = MoneroTxSet()
-        tx_set.unsigned_tx_hex = "deadbeef"
-        tx_set.multisig_tx_hex = "beefdead"
+        tx_set: MoneroTxSet = MoneroTxSet(unsigned_tx_hex="deadbeef", multisig_tx_hex="beefdead")
         AssertUtils.assert_serialization_integrity(tx_set)
 
     def test_tx_set_signed_tx_hex_deserialize(self) -> None:
-        tx_set: MoneroTxSet = MoneroTxSet()
-        tx_set.signed_tx_hex = "deadbeef"
+        tx_set: MoneroTxSet = MoneroTxSet(signed_tx_hex="deadbeef")
         AssertUtils.assert_serialization_integrity(tx_set)
 
     def test_tx_set_txs_deserialize(self) -> None:
@@ -120,21 +117,16 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         )
 
     def test_tx_wallet_copy(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
-        tx.is_confirmed = True
-        tx.note = "hello"
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64, is_confirmed=True, note="hello")
 
         copy: MoneroTxWallet = tx.copy()
         assert copy is not tx
         assert copy.serialize() == tx.serialize()
 
     def test_tx_wallet_copy_re_copies_inputs_as_output_wallet(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
 
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "1" * 64
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="1" * 64)
         tx_input: MoneroOutputWallet = MoneroOutputWallet()
         tx_input.tx = tx
         tx_input.key_image = key_image
@@ -157,8 +149,7 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert copy.inputs[0].tx is copy
 
     def test_tx_wallet_merge(self) -> None:
-        a: MoneroTxWallet = MoneroTxWallet()
-        a.hash = "a" * 64
+        a: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         a.is_confirmed = True  # required: base monero_tx::merge() dereferences is_confirmed directly
 
         b: MoneroTxWallet = a.copy()
@@ -167,9 +158,7 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert a.note == "hello"
 
     def test_tx_wallet_merge_is_locked_can_become_false(self) -> None:
-        a: MoneroTxWallet = MoneroTxWallet()
-        a.hash = "a" * 64
-        a.is_confirmed = True
+        a: MoneroTxWallet = MoneroTxWallet(hash="a" * 64, is_confirmed=True)
         a.is_locked = False  # self: already unlocked
         b: MoneroTxWallet = a.copy()
         b.is_locked = True   # other: still locked
@@ -177,8 +166,7 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert a.is_locked is False
 
     def test_tx_wallet_inputs_deserialize_as_output_wallet(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx_input: MoneroOutputWallet = MoneroOutputWallet()
         tx_input.amount = 500000
         tx_input.index = 7
@@ -208,8 +196,7 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert restored.inputs[0].tx is restored
 
     def test_tx_wallet_outputs_deserialize_as_output_wallet(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         output: MoneroOutputWallet = MoneroOutputWallet()
         output.amount = 500000
         output.index = 3
@@ -232,11 +219,8 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert restored.outputs[0].is_frozen is False
 
     def test_tx_wallet_get_outputs_wallet_after_deserialize(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 500000
-        output.index = 3
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=500000, index=3)
         tx.outputs = [output]
 
         restored: MoneroTxWallet = MoneroTxWallet.deserialize(tx.serialize())
@@ -247,17 +231,14 @@ class TestMoneroWalletModelTxs(BaseTestClass):
 
     def test_tx_wallet_filter_inputs_wallet(self) -> None:
         def make_input(account_index: int, amount: int) -> MoneroOutputWallet:
-            tx_input: MoneroOutputWallet = MoneroOutputWallet()
-            tx_input.account_index = account_index
-            tx_input.amount = amount
+            tx_input: MoneroOutputWallet = MoneroOutputWallet(account_index=account_index, amount=amount)
             return tx_input
 
         tx: MoneroTxWallet = MoneroTxWallet()
         tx.hash = "a" * 64
         tx.inputs = [make_input(0, 100), make_input(1, 200), make_input(0, 300)]
 
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.account_index = 0
+        query: MoneroOutputQuery = MoneroOutputQuery(account_index=0)
 
         # filter returns the matches and drops the rest from tx.inputs in place
         matched: list[MoneroOutputWallet] = tx.filter_inputs_wallet(query)
@@ -270,17 +251,14 @@ class TestMoneroWalletModelTxs(BaseTestClass):
 
     def test_tx_wallet_get_inputs_wallet(self) -> None:
         def make_input(account_index: int, amount: int) -> MoneroOutputWallet:
-            tx_input: MoneroOutputWallet = MoneroOutputWallet()
-            tx_input.account_index = account_index
-            tx_input.amount = amount
+            tx_input: MoneroOutputWallet = MoneroOutputWallet(account_index=account_index, amount=amount)
             return tx_input
 
         tx: MoneroTxWallet = MoneroTxWallet()
         tx.hash = "a" * 64
         tx.inputs = [make_input(0, 100), make_input(1, 200), make_input(0, 300)]
 
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.account_index = 0
+        query: MoneroOutputQuery = MoneroOutputQuery(account_index=0)
 
         # get_inputs_wallet() does not mutate tx.inputs
         matched: list[MoneroOutputWallet] = tx.get_inputs_wallet(query)
@@ -292,17 +270,14 @@ class TestMoneroWalletModelTxs(BaseTestClass):
 
     def test_tx_wallet_filter_outputs_wallet(self) -> None:
         def make_output(account_index: int, amount: int) -> MoneroOutputWallet:
-            output: MoneroOutputWallet = MoneroOutputWallet()
-            output.account_index = account_index
-            output.amount = amount
+            output: MoneroOutputWallet = MoneroOutputWallet(account_index=account_index, amount=amount)
             return output
 
         tx: MoneroTxWallet = MoneroTxWallet()
         tx.hash = "a" * 64
         tx.outputs = [make_output(0, 100), make_output(1, 200), make_output(0, 300)]
 
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.account_index = 0
+        query: MoneroOutputQuery = MoneroOutputQuery(account_index=0)
 
         # filter returns the matches and drops the rest from tx.outputs in place
         matched: list[MoneroOutputWallet] = tx.filter_outputs_wallet(query)
@@ -314,26 +289,18 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         assert len(tx.filter_outputs_wallet(MoneroOutputQuery())) == 2
 
     def test_tx_wallet_filter_transfers(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
 
-        outgoing: MoneroOutgoingTransfer = MoneroOutgoingTransfer()
-        outgoing.amount = 1000
+        outgoing: MoneroOutgoingTransfer = MoneroOutgoingTransfer(amount=1000)
 
-        incoming_1: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        incoming_1.account_index = 0
-        incoming_1.amount = 100
+        incoming_1: MoneroIncomingTransfer = MoneroIncomingTransfer(account_index=0, amount=100)
 
-        incoming_2: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        incoming_2.account_index = 1
-        incoming_2.amount = 200
+        incoming_2: MoneroIncomingTransfer = MoneroIncomingTransfer(account_index=1, amount=200)
 
         tx.outgoing_transfer = outgoing
         tx.incoming_transfers = [incoming_1, incoming_2]
 
-        query: MoneroTransferQuery = MoneroTransferQuery()
-        query.incoming = True
-        query.account_index = 0
+        query: MoneroTransferQuery = MoneroTransferQuery(incoming=True, account_index=0)
 
         # filter returns the matches and drops the rest (outgoing_transfer cleared, incoming_2 removed)
         matched: list[MoneroTransfer] = tx.filter_transfers(query)
@@ -369,25 +336,19 @@ class TestMoneroWalletModelTxs(BaseTestClass):
         tx.incoming_transfers[0].amount = 100
         tx.incoming_transfers[1].amount = 200
 
-        incoming_query: MoneroTransferQuery = MoneroTransferQuery()
-        incoming_query.incoming = True
+        incoming_query: MoneroTransferQuery = MoneroTransferQuery(incoming=True)
         assert [t.amount for t in tx.get_transfers(incoming_query)] == [100, 200]
 
         outgoing_query: MoneroTransferQuery = MoneroTransferQuery()
         outgoing_query.outgoing = True
         assert [t.amount for t in tx.get_transfers(outgoing_query)] == [1000]
 
-        no_match_query: MoneroTransferQuery = MoneroTransferQuery()
-        no_match_query.amount = 999999
+        no_match_query: MoneroTransferQuery = MoneroTransferQuery(amount=999999)
         assert tx.get_transfers(no_match_query) == []
 
     def test_tx_wallet_copy_preserves_output_wallet_type(self) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.hash = "a" * 64
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 500000
-        output.account_index = 2
-        output.is_spent = True
+        tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=500000, account_index=2, is_spent=True)
         tx.outputs = [output]
 
         copy: MoneroTxWallet = tx.copy()

@@ -114,8 +114,7 @@ class SingleTxSender:
         :returns list[MoneroTxWallet]: locked txs.
         """
         # query locked txs
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.is_locked = True
+        query: MoneroTxQuery = MoneroTxQuery(is_locked=True)
         locked_txs: list[MoneroTxWallet] = WalletTxsUtils.get_and_test_txs(self._wallet, query, None, True, TestUtils.REGTEST)
 
         for locked_tx in locked_txs:
@@ -246,8 +245,7 @@ class SingleTxSender:
             assert len(tx_hash) == 64
 
         # fetch txs for testing
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.hashes = tx_hashes
+        query: MoneroTxQuery = MoneroTxQuery(hashes=tx_hashes)
         return self._wallet.get_txs(query)
 
     #endregion

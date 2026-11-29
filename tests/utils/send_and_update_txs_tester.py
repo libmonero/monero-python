@@ -169,8 +169,7 @@ class SendAndUpdateTxsTester:
             assert sent_tx.hash is not None
             tx_hashes.append(sent_tx.hash)
 
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.hashes = tx_hashes
+        query: MoneroTxQuery = MoneroTxQuery(hashes=tx_hashes)
         fetched_txs: list[MoneroTxWallet] = WalletTxsUtils.get_and_test_txs(self.wallet, query, None, True, TestUtils.REGTEST)
         assert len(fetched_txs) > 0
 

@@ -55,8 +55,7 @@ class TestMoneroWalletInterface(BaseTestClass):
         assert str(exc_info.value) == "Tx metadata is not initialized"
 
     def test_relay_txs_empty_metadata_raises(self, wallet: MoneroWallet) -> None:
-        tx: MoneroTxWallet = MoneroTxWallet()
-        tx.metadata = ""
+        tx: MoneroTxWallet = MoneroTxWallet(metadata="")
         with pytest.raises(RuntimeError) as exc_info:
             wallet.relay_txs([tx])
         assert str(exc_info.value) == "Tx metadata is not initialized"
@@ -209,9 +208,7 @@ class TestMoneroWalletInterface(BaseTestClass):
                 result: list[MoneroSubaddress] = []
                 # the wallet has no subaddress of an index above 0
                 if list(subaddress_indices) == [0]:
-                    subaddress: MoneroSubaddress = MoneroSubaddress()
-                    subaddress.account_index = account_idx
-                    subaddress.index = 0
+                    subaddress: MoneroSubaddress = MoneroSubaddress(account_index=account_idx, index=0)
                     result.append(subaddress)
                 return result
 
@@ -226,6 +223,5 @@ class TestMoneroWalletInterface(BaseTestClass):
 
     @staticmethod
     def _create_wallet_keys() -> MoneroWalletKeys:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = TestUtils.NETWORK_TYPE
+        config: MoneroWalletConfig = MoneroWalletConfig(network_type=TestUtils.NETWORK_TYPE)
         return MoneroWalletKeys.create_wallet_random(config)

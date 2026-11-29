@@ -48,8 +48,7 @@ class TestMoneroWalletFullOffline(BaseTestClass):
         assert str(exc_info.value) == "key image hex is not defined"
 
     def test_import_key_images_signature_not_defined(self, wallet: MoneroWalletFull) -> None:
-        key_image: MoneroKeyImage = MoneroKeyImage()
-        key_image.hex = "a" * 64
+        key_image: MoneroKeyImage = MoneroKeyImage(hex="a" * 64)
         with pytest.raises(RuntimeError) as exc_info:
             wallet.import_key_images([key_image])
         assert str(exc_info.value) == "key image signature is not defined"

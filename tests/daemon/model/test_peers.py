@@ -15,11 +15,7 @@ class TestMoneroDaemonModelPeers(BaseTestClass):
     """Daemon peers model unit tests."""
 
     def test_ban_deserialize(self) -> None:
-        ban: MoneroBan = MoneroBan()
-        ban.host = "127.0.0.1"
-        ban.ip = 2130706433
-        ban.is_banned = True
-        ban.seconds = 3600
+        ban: MoneroBan = MoneroBan(host="127.0.0.1", ip=2130706433, is_banned=True, seconds=3600)
         AssertUtils.assert_serialization_integrity(ban)
 
     def test_connection_span_deserialize(self) -> None:
@@ -65,8 +61,7 @@ class TestMoneroDaemonModelPeers(BaseTestClass):
         AssertUtils.assert_serialization_integrity(peer)
 
     def test_peer_is_online_deserialize(self) -> None:
-        peer: MoneroPeer = MoneroPeer()
-        peer.is_online = True
+        peer: MoneroPeer = MoneroPeer(is_online=True)
         json_str: str = peer.serialize()
         logger.debug(f"Serialized peer: {json_str}")
         assert "isOnline" in json_str
@@ -75,8 +70,7 @@ class TestMoneroDaemonModelPeers(BaseTestClass):
         assert restored.is_online == peer.is_online
 
     def test_peer_connection_serialization_integrity(self) -> None:
-        peer: MoneroPeer = MoneroPeer()
-        peer.connection_type = MoneroConnectionType.IPV6
+        peer: MoneroPeer = MoneroPeer(connection_type=MoneroConnectionType.IPV6)
         json_str: str = peer.serialize()
         logger.debug(f"Serialized peer: {json_str}")
         assert "addressType" in json_str

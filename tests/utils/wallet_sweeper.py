@@ -49,10 +49,8 @@ class WalletSweeper:
     def _check_outputs(self) -> None:
         """Check for outputs amount after sweep."""
         # all unspent, unlocked outputs must be less than fee
-        query: MoneroOutputQuery = MoneroOutputQuery()
-        query.is_spent = False
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_locked = False
+        query: MoneroOutputQuery = MoneroOutputQuery(is_spent=False)
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_locked=False)
         query.set_tx_query(tx_query, True)
         spendable_outputs: list[MoneroOutputWallet] = self._wallet.get_outputs(query)
         for spendable_output in spendable_outputs:

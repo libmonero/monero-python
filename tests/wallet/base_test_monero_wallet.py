@@ -129,9 +129,7 @@ class BaseTestMoneroWallet(BaseTestClass):
         :param str | None password: wallet password.
         :returns MoneroWallet: opened wallet.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.password = password
+        config: MoneroWalletConfig = MoneroWalletConfig(path=path, password=password)
 
         return self._open_wallet(config)
 

@@ -15,17 +15,13 @@ class TestMoneroUtilsBlocks(BaseTestClass):
     """Monero utilities blocks unit tests."""
 
     def test_get_blocks_from_txs_dedup_and_order(self) -> None:
-        block1: MoneroBlock = MoneroBlock()
-        block1.height = 100
-        block2: MoneroBlock = MoneroBlock()
-        block2.height = 200
+        block1: MoneroBlock = MoneroBlock(height=100)
+        block2: MoneroBlock = MoneroBlock(height=200)
 
-        tx1: MoneroTxWallet = MoneroTxWallet()
-        tx1.hash = "a" * 64
+        tx1: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx1.block = block1
 
-        tx2: MoneroTxWallet = MoneroTxWallet()
-        tx2.hash = "b" * 64
+        tx2: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
         tx2.block = block2
 
         tx3: MoneroTxWallet = MoneroTxWallet()  # shares block1 with tx1
@@ -38,10 +34,8 @@ class TestMoneroUtilsBlocks(BaseTestClass):
         assert blocks[1] is block2
 
     def test_get_blocks_from_txs_unconfirmed_placeholder(self) -> None:
-        tx1: MoneroTxWallet = MoneroTxWallet()
-        tx1.hash = "a" * 64
-        tx2: MoneroTxWallet = MoneroTxWallet()
-        tx2.hash = "b" * 64
+        tx1: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
+        tx2: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
         assert tx1.block is None and tx2.block is None
 
         blocks: list[MoneroBlock] = MoneroUtils.get_blocks_from_txs([tx1, tx2])
@@ -58,16 +52,12 @@ class TestMoneroUtilsBlocks(BaseTestClass):
         assert tx2.block is placeholder
 
     def test_get_blocks_from_txs_mixed_confirmed_and_unconfirmed(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        confirmed: MoneroTxWallet = MoneroTxWallet()
-        confirmed.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        confirmed: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         confirmed.block = block
 
-        unconfirmed1: MoneroTxWallet = MoneroTxWallet()
-        unconfirmed1.hash = "b" * 64
-        unconfirmed2: MoneroTxWallet = MoneroTxWallet()
-        unconfirmed2.hash = "c" * 64
+        unconfirmed1: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
+        unconfirmed2: MoneroTxWallet = MoneroTxWallet(hash="c" * 64)
 
         blocks: list[MoneroBlock] = MoneroUtils.get_blocks_from_txs([confirmed, unconfirmed1, unconfirmed2])
         assert len(blocks) == 2  # the real block, plus one shared unconfirmed placeholder
@@ -79,10 +69,8 @@ class TestMoneroUtilsBlocks(BaseTestClass):
         assert MoneroUtils.get_blocks_from_txs([]) == []
 
     def test_get_blocks_from_transfers_dedup_and_order(self) -> None:
-        block1: MoneroBlock = MoneroBlock()
-        block1.height = 100
-        block2: MoneroBlock = MoneroBlock()
-        block2.height = 200
+        block1: MoneroBlock = MoneroBlock(height=100)
+        block2: MoneroBlock = MoneroBlock(height=200)
 
         t1: MoneroIncomingTransfer = MoneroIncomingTransfer()
         t1.tx = MoneroTxWallet()
@@ -123,8 +111,7 @@ class TestMoneroUtilsBlocks(BaseTestClass):
         assert t2.tx.block is placeholder
 
     def test_get_blocks_from_transfers_mixed_confirmed_and_unconfirmed(self) -> None:
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
+        block: MoneroBlock = MoneroBlock(height=100)
         confirmed: MoneroIncomingTransfer = MoneroIncomingTransfer()
         confirmed.tx = MoneroTxWallet()
         confirmed.tx.hash = "a" * 64
@@ -147,8 +134,7 @@ class TestMoneroUtilsBlocks(BaseTestClass):
         # a transfer with no tx set is a legitimate, reachable state (it's just
         # never assigned); get_blocks_from_transfers() must raise a catchable
         # exception, not dereference transfer.tx and segfault
-        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer()
-        transfer.amount = 500000
+        transfer: MoneroIncomingTransfer = MoneroIncomingTransfer(amount=500000)
         with pytest.raises(RuntimeError) as exc_info:
             MoneroUtils.get_blocks_from_transfers([transfer])
         assert str(exc_info.value) == "Transfer has no tx"
@@ -173,16 +159,12 @@ class TestMoneroUtilsBlocks(BaseTestClass):
         assert MoneroUtils.get_blocks_from_transfers([]) == []
 
     def test_get_blocks_from_outputs_dedup_and_order(self) -> None:
-        block1: MoneroBlock = MoneroBlock()
-        block1.height = 100
-        block2: MoneroBlock = MoneroBlock()
-        block2.height = 200
+        block1: MoneroBlock = MoneroBlock(height=100)
+        block2: MoneroBlock = MoneroBlock(height=200)
 
-        tx1: MoneroTxWallet = MoneroTxWallet()
-        tx1.hash = "a" * 64
+        tx1: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         tx1.block = block1
-        tx2: MoneroTxWallet = MoneroTxWallet()
-        tx2.hash = "b" * 64
+        tx2: MoneroTxWallet = MoneroTxWallet(hash="b" * 64)
         tx2.block = block2
 
         o1: MoneroOutputWallet = MoneroOutputWallet()
@@ -211,10 +193,8 @@ class TestMoneroUtilsBlocks(BaseTestClass):
 
     def test_get_blocks_from_outputs_unconfirmed_raises_after_earlier_match(self) -> None:
         # unlike get_blocks_from_transfers(), get_blocks_from_outputs() never mutates its inputs
-        block: MoneroBlock = MoneroBlock()
-        block.height = 100
-        confirmed_tx: MoneroTxWallet = MoneroTxWallet()
-        confirmed_tx.hash = "a" * 64
+        block: MoneroBlock = MoneroBlock(height=100)
+        confirmed_tx: MoneroTxWallet = MoneroTxWallet(hash="a" * 64)
         confirmed_tx.block = block
         good: MoneroOutputWallet = MoneroOutputWallet()
         good.tx = confirmed_tx
@@ -229,8 +209,7 @@ class TestMoneroUtilsBlocks(BaseTestClass):
     def test_get_blocks_from_outputs_missing_tx_raises(self) -> None:
         # same as get_blocks_from_transfers(): output.tx is a legitimate but
         # unchecked null; must raise rather than dereference and segfault
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = 1000000
+        output: MoneroOutputWallet = MoneroOutputWallet(amount=1000000)
         with pytest.raises(RuntimeError) as exc_info:
             MoneroUtils.get_blocks_from_outputs([output])
         assert str(exc_info.value) == "Output has no tx"

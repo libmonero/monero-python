@@ -81,8 +81,7 @@ class TestMoneroDaemonRpcTxs(BaseTestMoneroDaemonRpc):
         dest: MoneroDestination = MoneroDestination()
         dest.address = wallet.get_primary_address()
         dest.amount = TxWalletUtils.MAX_FEE
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = 0
+        config: MoneroTxConfig = MoneroTxConfig(account_index=0)
         config.destinations.append(dest)
         tx = wallet.create_tx(config)
         assert tx.hash is not None

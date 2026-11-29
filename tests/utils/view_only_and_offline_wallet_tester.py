@@ -96,8 +96,7 @@ class ViewOnlyAndOfflineWalletTester:
             # TODO monero-project: cannot get seed from offline wallet rpc
             assert TestUtils.SEED == self._offline_wallet.get_seed()
 
-        query: MoneroTxQuery = MoneroTxQuery()
-        query.in_tx_pool = False
+        query: MoneroTxQuery = MoneroTxQuery(in_tx_pool=False)
         txs: list[MoneroTxWallet] = self._offline_wallet.get_txs(query)
         assert len(txs) == 0
 

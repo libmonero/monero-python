@@ -46,8 +46,7 @@ class WalletEqualityUtils(ABC):
         assert w1.get_private_view_key() == w2.get_private_view_key()
         assert w1.get_private_spend_key() == w2.get_private_spend_key()
 
-        tx_query: MoneroTxQuery = MoneroTxQuery()
-        tx_query.is_confirmed = True
+        tx_query: MoneroTxQuery = MoneroTxQuery(is_confirmed=True)
         cls.test_tx_wallets_equal_on_chain(w1.get_txs(tx_query), w2.get_txs(tx_query))
         tx_query.include_outputs = True
         cls.test_tx_wallets_equal_on_chain(w1.get_txs(tx_query), w2.get_txs(tx_query)) # fetch and compare outputs

@@ -48,8 +48,7 @@ class WalletCall:
 
 
 def _tx_with_metadata() -> MoneroTxWallet:
-    tx: MoneroTxWallet = MoneroTxWallet()
-    tx.metadata = StringUtils.get_random_string()
+    tx: MoneroTxWallet = MoneroTxWallet(metadata=StringUtils.get_random_string())
     return tx
 
 
