@@ -46,6 +46,7 @@ evident from what it does.
 | Build Debian Packages (`build-deb.yml`) | `debian/`, the build of monero-cpp, `CMakeLists.txt`, `pyproject.toml` | builds the deb packages of noble, jammy and trixie, on amd64, arm64 and armhf |
 | Lint workflows (`lint-workflows.yml`) | `.github/` | actionlint and zizmor |
 | Spelling (`spelling.yml`) | anything | codespell on the files of git; the words that are not typos are in `.codespellrc` |
+| Types (`types.yml`) | anything | pyright on the tests, the scripts and the stubs, with the rules of `.vscode/settings.json` |
 
 The checks are not required by GitHub: a maintainer merges a pull request once they pass. [Continuous Integration](ci.md) has all
 the workflows.

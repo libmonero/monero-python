@@ -173,6 +173,25 @@
             }
         },
         {
+            // pyright on the whole code, as .github/workflows/types.yml does: Pylance checks the same while it is edited
+            "label": "lint: types",
+            "type": "shell",
+            "command": "./bin/check_types.sh",
+            "problemMatcher": {
+                "owner": "check_types",
+                "source": "check_types",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "pattern": {
+                    "regexp": "^(.+\\.pyi?):(\\d+):(\\d+): (error|warning): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
+                }
+            }
+        },
+        {
             // the code of the docs and of README.md against the stubs, the first step of "docs: build"
             "label": "lint: examples",
             "type": "shell",

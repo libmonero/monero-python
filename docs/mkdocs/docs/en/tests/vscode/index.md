@@ -33,7 +33,7 @@ The buttons of the status bar are of an extension of the repository, `.vscode/ex
 | Build | runs `build: monero-python` |
 | Docker | **Setup Docker** when the network of the integration tests is down and **Stop Docker** when it is up, also when `docker compose` is run from a terminal; a warning icon, with their names in the tooltip, when some of its services do not run |
 | Docs | **Build Docs**, which runs `docs: serve`; a spinning icon while the site is built and **Stop Docs** once it is served |
-| Lint | a menu that runs `lint: links`, `lint: spelling`, `lint: workflows` or `lint: examples` |
+| Lint | a menu that runs `lint: links`, `lint: spelling`, `lint: workflows`, `lint: types` or `lint: examples` |
 
 While a task of `.vscode/tasks.json` runs, the buttons of the other tasks are gray and do nothing, so that two of them do not work
 at once; their tooltip says what they wait for. The server of the docs makes them wait only while it builds the site. A task run
@@ -77,6 +77,7 @@ From **Terminal → Run Task**:
 | `lint: links` | lychee on the links to the web of the docs, the stubs and the README, with the version of CI |
 | `lint: examples` | the code of the docs and of the README against the stubs: the errors show in **Problems** |
 | `lint: spelling` | codespell on the files of git, with the version of CI: the typos show in **Problems** |
+| `lint: types` | pyright on the tests, the scripts and the stubs, with the rules of the editor and the version of CI: the errors show in **Problems** |
 | `docs: serve` | the docs at `http://127.0.0.1:8000`, built again at every change |
 | `docs: build` | the docs, strict as in CI |
 

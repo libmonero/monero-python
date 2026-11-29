@@ -38,7 +38,7 @@ A change of the library has its parts in more than one place: the C++ of the bin
 | --- | --- | --- |
 | `pytest -m unit` | the unit tests | always |
 | `pytest -m integration` | the integration tests, on the network of `tests/docker-compose.yml` | a change of what talks to a daemon or a wallet ([Running the Tests](../tests/running/index.md)) |
-| the **Problems** of VS Code | the types of the tests and of the scripts, with Pylance in strict mode | a change of Python |
+| `./bin/check_types.sh` | the types of the tests, the scripts and the stubs, with the pyright of CI in strict mode; Pylance shows the same in **Problems** of VS Code | a change of Python or of a stub |
 | `python3 bin/lint_bindings.py` | the bindings, against what stubgen makes of them | a change of `src/cpp` |
 | `./bin/docs.sh build` | the code of the docs and of `README.md` against the stubs, and the site, strict as in CI: a reference or a link that does not resolve fails it | a change of the docs, of a stub or of `README.md` |
 | `./bin/lint_workflows.sh` | the workflows, with the actionlint and zizmor of CI | a change of `.github` |

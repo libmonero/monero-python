@@ -23,6 +23,7 @@ on:
       - '.github/workflows/codacy.yml'
       - '.github/workflows/release.yml'
       - '.github/workflows/lint-workflows.yml'
+      - '.github/workflows/types.yml'
       - '.github/zizmor.yml'
       - '.github/dependabot.yml'
 

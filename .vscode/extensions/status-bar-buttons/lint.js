@@ -32,6 +32,13 @@ const LINTS = [
         sources: ['actionlint', 'zizmor'],
     },
     {
+        task: 'lint: types',
+        name: 'Types',
+        icon: 'symbol-class',
+        description: 'pyright on the tests, the scripts and the stubs',
+        sources: ['check_types'],
+    },
+    {
         task: 'lint: examples',
         name: 'Examples',
         icon: 'code',
@@ -150,7 +157,7 @@ function createLintButton(context) {
         const busy = LINTS.find(lint => running.isRunning(lint.task));
         show({
             text: busy ? `$(sync~spin) Lint ${busy.name}` : '$(checklist) Lint',
-            tooltip: busy ? busy.description : 'check the links, the spelling, the workflows or the examples',
+            tooltip: busy ? busy.description : 'check the links, the spelling, the workflows, the types or the examples',
             // while one runs, as the other buttons: VS Code asks whether to stop it
             command: busy ? { title: 'Lint', command: 'workbench.action.tasks.runTask', arguments: [busy.task] } : COMMAND,
             waitsFor: busy ? undefined : running.blocker(LINTS.map(lint => lint.task)),
