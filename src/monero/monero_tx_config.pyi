@@ -1,5 +1,3 @@
-import typing
-
 from .serializable_struct import SerializableStruct
 from .monero_destination import MoneroDestination
 from .monero_tx_priority import MoneroTxPriority
@@ -53,17 +51,28 @@ class MoneroTxConfig(SerializableStruct):
         """
         ...
 
-    @typing.overload
-    def __init__(self) -> None:
-        """Initialize a new tx config."""
-        ...
-
-    @typing.overload
-    def __init__(self, config: MoneroTxConfig) -> None:
+    def __init__(self, config: MoneroTxConfig | None = None, *, address: str | None = None, amount: int | None = None, destinations: list[MoneroDestination] | None = None, subtract_fee_from: list[int] | None = None, payment_id: str | None = None, priority: MoneroTxPriority | None = None, ring_size: int | None = None, fee: int | None = None, account_index: int | None = None, subaddress_indices: list[int] | None = None, can_split: bool | None = None, relay: bool | None = None, note: str | None = None, recipient_name: str | None = None, below_amount: int | None = None, sweep_each_subaddress: bool | None = None, key_image: str | None = None) -> None:
         """
-        Initialize a new tx config.
+        Initialize a transaction configuration, empty or as a copy of another one. The attributes that are given replace those values.
 
-        :param MoneroTxConfig config: tx config to copy.
+        :param MoneroTxConfig | None config: the configuration to copy.
+        :param str | None address: transaction address destination.
+        :param int | None amount: transaction amount.
+        :param list[MoneroDestination] | None destinations: transaction outgoing destinations.
+        :param list[int] | None subtract_fee_from: subtract fee from outputs.
+        :param str | None payment_id: transaction payment id.
+        :param MoneroTxPriority | None priority: transaction priority.
+        :param int | None ring_size: transaction ring size
+        :param int | None fee: transaction fee.
+        :param int | None account_index: account index to send funds from.
+        :param list[int] | None subaddress_indices: account subaddresses indices to send funds from.
+        :param bool | None can_split: indicates if transaction can be split in multiple transactions.
+        :param bool | None relay: indicates if transaction should be relayed (`True`) or not (`False`).
+        :param str | None note: transaction note.
+        :param str | None recipient_name: recipient name.
+        :param int | None below_amount: ignore output amount below.
+        :param bool | None sweep_each_subaddress: sweep each wallet subaddress.
+        :param str | None key_image: use a particular key image as input for transaction.
         """
         ...
 

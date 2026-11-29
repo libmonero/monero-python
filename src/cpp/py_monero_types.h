@@ -144,11 +144,14 @@ template <typename Value>
 struct keyword_value<boost::optional<Value>> {
   using type = boost::optional<Value>;
   static void assign(boost::optional<Value>& member, const type& value) {
-    member = value;
+    // a keyword that is not given keeps the value of the object that is copied
+    if (value != boost::none) member = value;
   }
 };
 
-// the constructor of a data class from keywords only, all of them optional, which also is the empty one
+// the constructor of a data class from keywords only, all of them optional, which also is the empty one. It has to be the only
+// constructor of its class: among overloads, pybind11 converts the arguments of a call, as a list to a vector, only for the ones
+// that have positional parameters (pybind11.h, the second pass of the dispatcher)
 template <typename PyClass, typename Class, typename... Members>
 void def_keyword_init(PyClass& cls, const keyword_field<Class, Members>&... fields) {
   cls.def(py::init([fields...](const typename keyword_value<Members>::type&... values) {
@@ -156,6 +159,17 @@ void def_keyword_init(PyClass& cls, const keyword_field<Class, Members>&... fiel
     (keyword_value<Members>::assign((*object).*(fields.member), values), ...);
     return object;
   }), py::kw_only(), (py::arg(fields.name) = py::none())...);
+}
+
+// as def_keyword_init, for a class that also copies another object of it, whose attributes the keywords replace
+template <typename PyClass, typename Class, typename... Members>
+void def_copy_keyword_init(PyClass& cls, const keyword_field<Class, Members>&... fields) {
+  cls.def(py::init([fields...](const boost::optional<std::shared_ptr<Class>>& config, const typename keyword_value<Members>::type&... values) {
+    bool copy = config != boost::none && config.get() != nullptr;
+    auto object = copy ? std::make_shared<Class>(*config.get()) : std::make_shared<Class>();
+    (keyword_value<Members>::assign((*object).*(fields.member), values), ...);
+    return object;
+  }), py::arg("config") = py::none(), py::kw_only(), (py::arg(fields.name) = py::none())..., py::keep_alive<1, 2>());
 }
 
 /**

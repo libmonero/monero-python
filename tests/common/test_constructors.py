@@ -2,7 +2,8 @@ import pytest
 import logging
 
 from monero import (
-    MoneroBan, MoneroIntegratedAddress, MoneroKeyImage, MoneroOutput, MoneroSubaddress, MoneroVersion, SslOptions
+    MoneroBan, MoneroDestination, MoneroIntegratedAddress, MoneroKeyImage, MoneroNetworkType, MoneroOutput, MoneroRpcConnection,
+    MoneroSubaddress, MoneroTxConfig, MoneroTxPriority, MoneroVersion, MoneroWalletConfig, SslOptions
 )
 
 from utils import BaseTestClass
@@ -70,6 +71,59 @@ class TestConstructors(BaseTestClass):
         )
 
         assert (address.standard_address, address.payment_id, address.integrated_address) == ("standard", "payment id", "integrated")
+
+    def test_wallet_config(self) -> None:
+        server: MoneroRpcConnection = MoneroRpcConnection("http://localhost:28081")
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path="path", password="password", network_type=MoneroNetworkType.TESTNET, server=server, is_trusted_daemon=True,
+            seed="seed", seed_offset="offset", primary_address="address", private_view_key="view", private_spend_key="spend",
+            restore_height=100, language="English", save_current=False, account_lookahead=2, subaddress_lookahead=3,
+            is_multisig=True, regtest=True
+        )
+
+        assert config.server is server
+        assert (config.path, config.password, config.network_type, config.is_trusted_daemon) == (
+            "path", "password", MoneroNetworkType.TESTNET, True)
+        assert (config.seed, config.seed_offset, config.primary_address) == ("seed", "offset", "address")
+        assert (config.private_view_key, config.private_spend_key) == ("view", "spend")
+        assert (config.restore_height, config.language, config.save_current) == (100, "English", False)
+        assert (config.account_lookahead, config.subaddress_lookahead, config.is_multisig, config.regtest) == (2, 3, True, True)
+        # a copy of a config, also by name, and with the attributes that the keywords replace
+        assert MoneroWalletConfig(config) == config
+        assert MoneroWalletConfig(config=config) == config
+        copy: MoneroWalletConfig = MoneroWalletConfig(config, path="other path")
+        assert (copy.path, copy.password, config.path) == ("other path", "password", "path")
+
+    def test_tx_config(self) -> None:
+        destination: MoneroDestination = MoneroDestination("address", 1000)
+        config: MoneroTxConfig = MoneroTxConfig(
+            destinations=[destination], subtract_fee_from=[0], payment_id="payment id", priority=MoneroTxPriority.NORMAL,
+            ring_size=16, fee=10, account_index=1, subaddress_indices=[0, 1], can_split=False, relay=True, note="note",
+            recipient_name="name", below_amount=5, sweep_each_subaddress=True, key_image="key image"
+        )
+
+        assert config.destinations[0] is destination
+        assert (list(config.subtract_fee_from), list(config.subaddress_indices)) == ([0], [0, 1])
+        assert (config.payment_id, config.priority, config.ring_size, config.fee) == ("payment id", MoneroTxPriority.NORMAL, 16, 10)
+        assert (config.account_index, config.can_split, config.relay, config.note) == (1, False, True, "note")
+        assert (config.recipient_name, config.below_amount, config.sweep_each_subaddress) == ("name", 5, True)
+        assert config.key_image == "key image"
+        # a copy of a config, with the attributes that the keywords replace
+        assert MoneroTxConfig(config) == config
+        copy: MoneroTxConfig = MoneroTxConfig(config, relay=False, subaddress_indices=[2])
+        assert (copy.relay, list(copy.subaddress_indices), copy.note) == (False, [2], "note")
+        assert (config.relay, list(config.subaddress_indices)) == (True, [0, 1])
+
+    # The address and the amount of a tx config are its attributes, as when they are set one by one
+    def test_tx_config_address_and_amount(self) -> None:
+        expected: MoneroTxConfig = MoneroTxConfig()
+        expected.address = "address"
+        expected.amount = 1000
+
+        config: MoneroTxConfig = MoneroTxConfig(address="address", amount=1000)
+
+        assert config == expected
+        assert (config.address, config.amount, len(config.destinations)) == ("address", 1000, 0)
 
     # A keyword that is not given, or is None, leaves the attribute as the empty constructor sets it
     def test_keywords_are_optional(self) -> None:

@@ -132,9 +132,25 @@ static auto call_without_gil(const Call& call) -> decltype(call()) {
 
 void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
   // monero_wallet_config
+  def_copy_keyword_init(t.py_monero_wallet_config,
+    keyword("path", &monero_wallet_config::m_path),
+    keyword("password", &monero_wallet_config::m_password),
+    keyword("network_type", &monero_wallet_config::m_network_type),
+    keyword("server", &monero_wallet_config::m_server),
+    keyword("is_trusted_daemon", &monero_wallet_config::m_is_trusted_daemon),
+    keyword("seed", &monero_wallet_config::m_seed),
+    keyword("seed_offset", &monero_wallet_config::m_seed_offset),
+    keyword("primary_address", &monero_wallet_config::m_primary_address),
+    keyword("private_view_key", &monero_wallet_config::m_private_view_key),
+    keyword("private_spend_key", &monero_wallet_config::m_private_spend_key),
+    keyword("restore_height", &monero_wallet_config::m_restore_height),
+    keyword("language", &monero_wallet_config::m_language),
+    keyword("save_current", &monero_wallet_config::m_save_current),
+    keyword("account_lookahead", &monero_wallet_config::m_account_lookahead),
+    keyword("subaddress_lookahead", &monero_wallet_config::m_subaddress_lookahead),
+    keyword("is_multisig", &monero_wallet_config::m_is_multisig),
+    keyword("regtest", &monero_wallet_config::m_regtest));
   t.py_monero_wallet_config
-    .def(py::init<>())
-    .def(py::init<const monero_wallet_config&>(), py::arg("config"), py::keep_alive<1, 2>())
     .def_static("deserialize", [](const std::string& config_json) {
       MONERO_CATCH_AND_RETHROW(monero_wallet_config::deserialize(config_json));
     }, py::arg("config_json"))
@@ -537,9 +553,25 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("network_type", &monero_decoded_address::m_network_type);
 
   // monero_tx_config
+  def_copy_keyword_init(t.py_monero_tx_config,
+    keyword("address", &monero_tx_config::m_address),
+    keyword("amount", &monero_tx_config::m_amount),
+    keyword("destinations", &monero_tx_config::m_destinations),
+    keyword("subtract_fee_from", &monero_tx_config::m_subtract_fee_from),
+    keyword("payment_id", &monero_tx_config::m_payment_id),
+    keyword("priority", &monero_tx_config::m_priority),
+    keyword("ring_size", &monero_tx_config::m_ring_size),
+    keyword("fee", &monero_tx_config::m_fee),
+    keyword("account_index", &monero_tx_config::m_account_index),
+    keyword("subaddress_indices", &monero_tx_config::m_subaddress_indices),
+    keyword("can_split", &monero_tx_config::m_can_split),
+    keyword("relay", &monero_tx_config::m_relay),
+    keyword("note", &monero_tx_config::m_note),
+    keyword("recipient_name", &monero_tx_config::m_recipient_name),
+    keyword("below_amount", &monero_tx_config::m_below_amount),
+    keyword("sweep_each_subaddress", &monero_tx_config::m_sweep_each_subaddress),
+    keyword("key_image", &monero_tx_config::m_key_image));
   t.py_monero_tx_config
-    .def(py::init<>())
-    .def(py::init<monero_tx_config&>(), py::arg("config"))
     .def_static("deserialize", [](const std::string& config_json) {
       MONERO_CATCH_AND_RETHROW(monero_tx_config::deserialize(config_json));
     }, py::arg("config_json"))
