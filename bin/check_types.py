@@ -72,7 +72,8 @@ def main() -> int:
     for diagnostic in report.get("generalDiagnostics", []):
         if diagnostic["severity"] == "information":
             continue
-        start: dict[str, int] = diagnostic["range"]["start"]
+        # one about a whole file, as a cycle of imports, has no range: it is of its first line, so VS Code lists it too
+        start: dict[str, int] = diagnostic["range"]["start"] if "range" in diagnostic else {"line": 0, "character": 0}
         file: Path = Path(diagnostic["file"])
         name: Path = file.relative_to(ROOT) if file.is_relative_to(ROOT) else file
         message: str = " ".join(line.strip() for line in diagnostic["message"].splitlines())
