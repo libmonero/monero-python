@@ -21,6 +21,12 @@ class MoneroFeeEstimate(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero fee estimate."""
+    def __init__(self, *, fee: int | None = None, fees: list[int] | None = None, quantization_mask: int | None = None) -> None:
+        """
+        Initialize a Monero fee estimate. The attributes that are not given keep the values of an empty one.
+
+        :param int|None fee: amount of fees estimated per byte in atomic-units.
+        :param list[int]|None fees: represents the base fees at different priorities `[slow, normal, fast, fastest]`.
+        :param int|None quantization_mask: final fee should be rounded up to an even multiple of this value.
+        """
         ...

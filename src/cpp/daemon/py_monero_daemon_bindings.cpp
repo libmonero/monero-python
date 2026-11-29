@@ -55,8 +55,12 @@
 
 void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
   // monero_fee_estimate
-  py::class_<monero_fee_estimate, serializable_struct, std::shared_ptr<monero_fee_estimate>>(m, "MoneroFeeEstimate")
-    .def(py::init<>())
+  py::class_<monero_fee_estimate, serializable_struct, std::shared_ptr<monero_fee_estimate>> py_monero_fee_estimate(m, "MoneroFeeEstimate");
+  def_keyword_init(py_monero_fee_estimate,
+    keyword("fee", &monero_fee_estimate::m_fee),
+    keyword("fees", &monero_fee_estimate::m_fees),
+    keyword("quantization_mask", &monero_fee_estimate::m_quantization_mask));
+  py_monero_fee_estimate
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_fee_estimate::deserialize(json));
     }, py::arg("json"))
@@ -80,8 +84,8 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("is_release", &monero_version::m_is_release);
 
   // monero_block_header
+  def_keyword_init(t.py_monero_block_header, monero_block_header_keywords());
   t.py_monero_block_header
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_block_header::deserialize(json));
     }, py::arg("json"))
@@ -115,8 +119,12 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("other"));
 
   // monero_block (needs: monero_tx)
+  def_keyword_init(t.py_monero_block, std::tuple_cat(monero_block_header_keywords(), std::make_tuple(
+    keyword("hex", &monero_block::m_hex),
+    keyword("miner_tx", &monero_block::m_miner_tx),
+    keyword("txs", &monero_block::m_txs),
+    keyword("tx_hashes", &monero_block::m_tx_hashes))));
   t.py_monero_block
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_block::deserialize(json));
     }, py::arg("json"))
@@ -134,8 +142,20 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("other"));
 
   // monero_block_template
-  py::class_<monero_block_template, serializable_struct, std::shared_ptr<monero_block_template>>(m, "MoneroBlockTemplate")
-    .def(py::init<>())
+  py::class_<monero_block_template, serializable_struct, std::shared_ptr<monero_block_template>> py_monero_block_template(m, "MoneroBlockTemplate");
+  def_keyword_init(py_monero_block_template,
+    keyword("block_template_blob", &monero_block_template::m_block_template_blob),
+    keyword("block_hashing_blob", &monero_block_template::m_block_hashing_blob),
+    keyword("difficulty_low", &monero_block_template::m_difficulty_low),
+    keyword("difficulty_high", &monero_block_template::m_difficulty_high),
+    keyword("expected_reward", &monero_block_template::m_expected_reward),
+    keyword("height", &monero_block_template::m_height),
+    keyword("prev_hash", &monero_block_template::m_prev_hash),
+    keyword("reserved_offset", &monero_block_template::m_reserved_offset),
+    keyword("seed_height", &monero_block_template::m_seed_height),
+    keyword("seed_hash", &monero_block_template::m_seed_hash),
+    keyword("next_seed_hash", &monero_block_template::m_next_seed_hash));
+  py_monero_block_template
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_block_template::deserialize(json));
     }, py::arg("json"))
@@ -152,8 +172,16 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("next_seed_hash", &monero_block_template::m_next_seed_hash);
 
   // monero_connection_span
-  py::class_<monero_connection_span, serializable_struct, std::shared_ptr<monero_connection_span>>(m, "MoneroConnectionSpan")
-    .def(py::init<>())
+  py::class_<monero_connection_span, serializable_struct, std::shared_ptr<monero_connection_span>> py_monero_connection_span(m, "MoneroConnectionSpan");
+  def_keyword_init(py_monero_connection_span,
+    keyword("connection_id", &monero_connection_span::m_connection_id),
+    keyword("num_blocks", &monero_connection_span::m_num_blocks),
+    keyword("remote_address", &monero_connection_span::m_remote_address),
+    keyword("rate", &monero_connection_span::m_rate),
+    keyword("speed", &monero_connection_span::m_speed),
+    keyword("size", &monero_connection_span::m_size),
+    keyword("start_height", &monero_connection_span::m_start_height));
+  py_monero_connection_span
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_connection_span::deserialize(json));
     }, py::arg("json"))
@@ -166,8 +194,35 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("start_height", &monero_connection_span::m_start_height);
 
   // monero_peer
-  py::class_<monero_peer, serializable_struct, std::shared_ptr<monero_peer>>(m, "MoneroPeer")
-    .def(py::init<>())
+  py::class_<monero_peer, serializable_struct, std::shared_ptr<monero_peer>> py_monero_peer(m, "MoneroPeer");
+  def_keyword_init(py_monero_peer,
+    keyword("id", &monero_peer::m_id),
+    keyword("address", &monero_peer::m_address),
+    keyword("host", &monero_peer::m_host),
+    keyword("port", &monero_peer::m_port),
+    keyword("is_online", &monero_peer::m_is_online),
+    keyword("last_seen_timestamp", &monero_peer::m_last_seen_timestamp),
+    keyword("pruning_seed", &monero_peer::m_pruning_seed),
+    keyword("rpc_port", &monero_peer::m_rpc_port),
+    keyword("rpc_credits_per_hash", &monero_peer::m_rpc_credits_per_hash),
+    keyword("hash", &monero_peer::m_hash),
+    keyword("avg_download", &monero_peer::m_avg_download),
+    keyword("avg_upload", &monero_peer::m_avg_upload),
+    keyword("current_download", &monero_peer::m_current_download),
+    keyword("current_upload", &monero_peer::m_current_upload),
+    keyword("height", &monero_peer::m_height),
+    keyword("is_incoming", &monero_peer::m_is_incoming),
+    keyword("live_time", &monero_peer::m_live_time),
+    keyword("is_local_ip", &monero_peer::m_is_local_ip),
+    keyword("is_local_host", &monero_peer::m_is_local_host),
+    keyword("num_receives", &monero_peer::m_num_receives),
+    keyword("num_sends", &monero_peer::m_num_sends),
+    keyword("receive_idle_time", &monero_peer::m_receive_idle_time),
+    keyword("send_idle_time", &monero_peer::m_send_idle_time),
+    keyword("state", &monero_peer::m_state),
+    keyword("num_support_flags", &monero_peer::m_num_support_flags),
+    keyword("connection_type", &monero_peer::m_connection_type));
+  py_monero_peer
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_peer::deserialize(json));
     }, py::arg("json"))
@@ -199,8 +254,15 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("connection_type", &monero_peer::m_connection_type);
 
   // monero_alt_chain
-  py::class_<monero_alt_chain, serializable_struct, std::shared_ptr<monero_alt_chain>>(m, "MoneroAltChain")
-    .def(py::init<>())
+  py::class_<monero_alt_chain, serializable_struct, std::shared_ptr<monero_alt_chain>> py_monero_alt_chain(m, "MoneroAltChain");
+  def_keyword_init(py_monero_alt_chain,
+    keyword("block_hashes", &monero_alt_chain::m_block_hashes),
+    keyword("difficulty_low", &monero_alt_chain::m_difficulty_low),
+    keyword("difficulty_high", &monero_alt_chain::m_difficulty_high),
+    keyword("height", &monero_alt_chain::m_height),
+    keyword("length", &monero_alt_chain::m_length),
+    keyword("main_chain_parent_block_hash", &monero_alt_chain::m_main_chain_parent_block_hash));
+  py_monero_alt_chain
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_alt_chain::deserialize(json));
     }, py::arg("json"))
@@ -228,8 +290,13 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("seconds", &monero_ban::m_seconds);
 
   // monero_output_distribution_entry
-  py::class_<monero_output_distribution_entry, serializable_struct, std::shared_ptr<monero_output_distribution_entry>>(m, "MoneroOutputDistributionEntry")
-    .def(py::init<>())
+  py::class_<monero_output_distribution_entry, serializable_struct, std::shared_ptr<monero_output_distribution_entry>> py_monero_output_distribution_entry(m, "MoneroOutputDistributionEntry");
+  def_keyword_init(py_monero_output_distribution_entry,
+    keyword("amount", &monero_output_distribution_entry::m_amount),
+    keyword("base", &monero_output_distribution_entry::m_base),
+    keyword("distribution", &monero_output_distribution_entry::m_distribution),
+    keyword("start_height", &monero_output_distribution_entry::m_start_height));
+  py_monero_output_distribution_entry
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_output_distribution_entry::deserialize(json));
     }, py::arg("json"))
@@ -239,8 +306,13 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("start_height", &monero_output_distribution_entry::m_start_height);
 
   // monero_output_histogram_entry
-  py::class_<monero_output_histogram_entry, serializable_struct, std::shared_ptr<monero_output_histogram_entry>>(m, "MoneroOutputHistogramEntry")
-    .def(py::init<>())
+  py::class_<monero_output_histogram_entry, serializable_struct, std::shared_ptr<monero_output_histogram_entry>> py_monero_output_histogram_entry(m, "MoneroOutputHistogramEntry");
+  def_keyword_init(py_monero_output_histogram_entry,
+    keyword("amount", &monero_output_histogram_entry::m_amount),
+    keyword("num_instances", &monero_output_histogram_entry::m_num_instances),
+    keyword("unlocked_instances", &monero_output_histogram_entry::m_unlocked_instances),
+    keyword("recent_instances", &monero_output_histogram_entry::m_recent_instances));
+  py_monero_output_histogram_entry
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_output_histogram_entry::deserialize(json));
     }, py::arg("json"))
@@ -250,8 +322,17 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("recent_instances", &monero_output_histogram_entry::m_recent_instances);
 
   // monero_hard_fork_info
-  py::class_<monero_hard_fork_info, monero_rpc_payment_info, std::shared_ptr<monero_hard_fork_info>>(m, "MoneroHardForkInfo")
-    .def(py::init<>())
+  py::class_<monero_hard_fork_info, monero_rpc_payment_info, std::shared_ptr<monero_hard_fork_info>> py_monero_hard_fork_info(m, "MoneroHardForkInfo");
+  def_keyword_init(py_monero_hard_fork_info, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("earliest_height", &monero_hard_fork_info::m_earliest_height),
+    keyword("is_enabled", &monero_hard_fork_info::m_is_enabled),
+    keyword("state", &monero_hard_fork_info::m_state),
+    keyword("threshold", &monero_hard_fork_info::m_threshold),
+    keyword("version", &monero_hard_fork_info::m_version),
+    keyword("num_votes", &monero_hard_fork_info::m_num_votes),
+    keyword("window", &monero_hard_fork_info::m_window),
+    keyword("voting", &monero_hard_fork_info::m_voting))));
+  py_monero_hard_fork_info
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_hard_fork_info::deserialize(json));
     }, py::arg("json"))
@@ -265,8 +346,14 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("voting", &monero_hard_fork_info::m_voting);
 
   // monero_daemon_network_stats
-  py::class_<monero_daemon_network_stats, monero_rpc_payment_info, std::shared_ptr<monero_daemon_network_stats>>(m, "MoneroDaemonNetworkStats")
-    .def(py::init<>())
+  py::class_<monero_daemon_network_stats, monero_rpc_payment_info, std::shared_ptr<monero_daemon_network_stats>> py_monero_daemon_network_stats(m, "MoneroDaemonNetworkStats");
+  def_keyword_init(py_monero_daemon_network_stats, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("start_time", &monero_daemon_network_stats::m_start_time),
+    keyword("total_packets_in", &monero_daemon_network_stats::m_total_packets_in),
+    keyword("total_bytes_in", &monero_daemon_network_stats::m_total_bytes_in),
+    keyword("total_packets_out", &monero_daemon_network_stats::m_total_packets_out),
+    keyword("total_bytes_out", &monero_daemon_network_stats::m_total_bytes_out))));
+  py_monero_daemon_network_stats
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_daemon_network_stats::deserialize(json));
     }, py::arg("json"))
@@ -287,8 +374,14 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("hash", &monero_auxiliary_pow::m_hash);
 
   // monero_add_auxiliary_pow_result
-  py::class_<monero_add_auxiliary_pow_result, monero_rpc_payment_info, std::shared_ptr<monero_add_auxiliary_pow_result>>(m, "MoneroAddAuxiliaryPowResult")
-    .def(py::init<>())
+  py::class_<monero_add_auxiliary_pow_result, monero_rpc_payment_info, std::shared_ptr<monero_add_auxiliary_pow_result>> py_monero_add_auxiliary_pow_result(m, "MoneroAddAuxiliaryPowResult");
+  def_keyword_init(py_monero_add_auxiliary_pow_result, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("block_template_blob", &monero_add_auxiliary_pow_result::m_block_template_blob),
+    keyword("block_hashing_blob", &monero_add_auxiliary_pow_result::m_block_hashing_blob),
+    keyword("merkle_root", &monero_add_auxiliary_pow_result::m_merkle_root),
+    keyword("merkle_tree_depth", &monero_add_auxiliary_pow_result::m_merkle_tree_depth),
+    keyword("aux_pow", &monero_add_auxiliary_pow_result::m_aux_pow))));
+  py_monero_add_auxiliary_pow_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_add_auxiliary_pow_result::deserialize(json));
     }, py::arg("json"))
@@ -299,8 +392,17 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("aux_pow", &monero_add_auxiliary_pow_result::m_aux_pow);
 
   // monero_miner_data
-  py::class_<monero_miner_data, monero_rpc_payment_info, std::shared_ptr<monero_miner_data>>(m, "MoneroMinerData")
-    .def(py::init<>())
+  py::class_<monero_miner_data, monero_rpc_payment_info, std::shared_ptr<monero_miner_data>> py_monero_miner_data(m, "MoneroMinerData");
+  def_keyword_init(py_monero_miner_data, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("major_version", &monero_miner_data::m_major_version),
+    keyword("height", &monero_miner_data::m_height),
+    keyword("prev_hash", &monero_miner_data::m_prev_hash),
+    keyword("seed_hash", &monero_miner_data::m_seed_hash),
+    keyword("difficulty", &monero_miner_data::m_difficulty),
+    keyword("median_weight", &monero_miner_data::m_median_weight),
+    keyword("already_generated_coins", &monero_miner_data::m_already_generated_coins),
+    keyword("tx_pool_backlog", &monero_miner_data::m_tx_pool_backlog))));
+  py_monero_miner_data
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_miner_data::deserialize(json));
     }, py::arg("json"))
@@ -314,8 +416,11 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("tx_pool_backlog", &monero_miner_data::m_tx_pool_backlog);
 
   // monero_get_blocks_by_hash_result
-  py::class_<monero_get_blocks_by_hash_result, serializable_struct, std::shared_ptr<monero_get_blocks_by_hash_result>>(m, "MoneroGetBlocksByHashResult")
-    .def(py::init<>())
+  py::class_<monero_get_blocks_by_hash_result, serializable_struct, std::shared_ptr<monero_get_blocks_by_hash_result>> py_monero_get_blocks_by_hash_result(m, "MoneroGetBlocksByHashResult");
+  def_keyword_init(py_monero_get_blocks_by_hash_result,
+    keyword("blocks", &monero_get_blocks_by_hash_result::m_blocks),
+    keyword("current_height", &monero_get_blocks_by_hash_result::m_current_height));
+  py_monero_get_blocks_by_hash_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_get_blocks_by_hash_result::deserialize(json));
     }, py::arg("json"))
@@ -323,8 +428,12 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("current_height", &monero_get_blocks_by_hash_result::m_current_height);
 
   // monero_get_block_hashes_result
-  py::class_<monero_get_block_hashes_result, serializable_struct, std::shared_ptr<monero_get_block_hashes_result>>(m, "MoneroGetBlockHashesResult")
-    .def(py::init<>())
+  py::class_<monero_get_block_hashes_result, serializable_struct, std::shared_ptr<monero_get_block_hashes_result>> py_monero_get_block_hashes_result(m, "MoneroGetBlockHashesResult");
+  def_keyword_init(py_monero_get_block_hashes_result,
+    keyword("hashes", &monero_get_block_hashes_result::m_hashes),
+    keyword("start_height", &monero_get_block_hashes_result::m_start_height),
+    keyword("current_height", &monero_get_block_hashes_result::m_current_height));
+  py_monero_get_block_hashes_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_get_block_hashes_result::deserialize(json));
     }, py::arg("json"))
@@ -333,8 +442,11 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("current_height", &monero_get_block_hashes_result::m_current_height);
 
   // monero_prune_result
-  py::class_<monero_prune_result, serializable_struct, std::shared_ptr<monero_prune_result>>(m, "MoneroPruneResult")
-    .def(py::init<>())
+  py::class_<monero_prune_result, serializable_struct, std::shared_ptr<monero_prune_result>> py_monero_prune_result(m, "MoneroPruneResult");
+  def_keyword_init(py_monero_prune_result,
+    keyword("is_pruned", &monero_prune_result::m_is_pruned),
+    keyword("pruning_seed", &monero_prune_result::m_pruning_seed));
+  py_monero_prune_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_prune_result::deserialize(json));
     }, py::arg("json"))
@@ -342,8 +454,15 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("pruning_seed", &monero_prune_result::m_pruning_seed);
 
   // monero_daemon_sync_info
-  py::class_<monero_daemon_sync_info, monero_rpc_payment_info, std::shared_ptr<monero_daemon_sync_info>>(m, "MoneroDaemonSyncInfo")
-    .def(py::init<>())
+  py::class_<monero_daemon_sync_info, monero_rpc_payment_info, std::shared_ptr<monero_daemon_sync_info>> py_monero_daemon_sync_info(m, "MoneroDaemonSyncInfo");
+  def_keyword_init(py_monero_daemon_sync_info, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("height", &monero_daemon_sync_info::m_height),
+    keyword("peers", &monero_daemon_sync_info::m_peers),
+    keyword("spans", &monero_daemon_sync_info::m_spans),
+    keyword("target_height", &monero_daemon_sync_info::m_target_height),
+    keyword("next_needed_pruning_seed", &monero_daemon_sync_info::m_next_needed_pruning_seed),
+    keyword("overview", &monero_daemon_sync_info::m_overview))));
+  py_monero_daemon_sync_info
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_daemon_sync_info::deserialize(json));
     }, py::arg("json"))
@@ -355,8 +474,43 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("overview", &monero_daemon_sync_info::m_overview);
 
   // monero_daemon_info
-  py::class_<monero_daemon_info, monero_rpc_payment_info, std::shared_ptr<monero_daemon_info>>(m, "MoneroDaemonInfo")
-    .def(py::init<>())
+  py::class_<monero_daemon_info, monero_rpc_payment_info, std::shared_ptr<monero_daemon_info>> py_monero_daemon_info(m, "MoneroDaemonInfo");
+  def_keyword_init(py_monero_daemon_info, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("version", &monero_daemon_info::m_version),
+    keyword("num_alt_blocks", &monero_daemon_info::m_num_alt_blocks),
+    keyword("block_size_limit", &monero_daemon_info::m_block_size_limit),
+    keyword("block_size_median", &monero_daemon_info::m_block_size_median),
+    keyword("block_weight_limit", &monero_daemon_info::m_block_weight_limit),
+    keyword("block_weight_median", &monero_daemon_info::m_block_weight_median),
+    keyword("bootstrap_daemon_address", &monero_daemon_info::m_bootstrap_daemon_address),
+    keyword("difficulty_low", &monero_daemon_info::m_difficulty_low),
+    keyword("difficulty_high", &monero_daemon_info::m_difficulty_high),
+    keyword("cumulative_difficulty_low", &monero_daemon_info::m_cumulative_difficulty_low),
+    keyword("cumulative_difficulty_high", &monero_daemon_info::m_cumulative_difficulty_high),
+    keyword("free_space", &monero_daemon_info::m_free_space),
+    keyword("num_offline_peers", &monero_daemon_info::m_num_offline_peers),
+    keyword("num_online_peers", &monero_daemon_info::m_num_online_peers),
+    keyword("height", &monero_daemon_info::m_height),
+    keyword("height_without_bootstrap", &monero_daemon_info::m_height_without_bootstrap),
+    keyword("network_type", &monero_daemon_info::m_network_type),
+    keyword("is_offline", &monero_daemon_info::m_is_offline),
+    keyword("num_incoming_connections", &monero_daemon_info::m_num_incoming_connections),
+    keyword("num_outgoing_connections", &monero_daemon_info::m_num_outgoing_connections),
+    keyword("num_rpc_connections", &monero_daemon_info::m_num_rpc_connections),
+    keyword("start_timestamp", &monero_daemon_info::m_start_timestamp),
+    keyword("adjusted_timestamp", &monero_daemon_info::m_adjusted_timestamp),
+    keyword("target", &monero_daemon_info::m_target),
+    keyword("target_height", &monero_daemon_info::m_target_height),
+    keyword("num_txs", &monero_daemon_info::m_num_txs),
+    keyword("num_txs_pool", &monero_daemon_info::m_num_txs_pool),
+    keyword("was_bootstrap_ever_used", &monero_daemon_info::m_was_bootstrap_ever_used),
+    keyword("database_size", &monero_daemon_info::m_database_size),
+    keyword("update_available", &monero_daemon_info::m_update_available),
+    keyword("is_busy_syncing", &monero_daemon_info::m_is_busy_syncing),
+    keyword("is_synchronized", &monero_daemon_info::m_is_synchronized),
+    keyword("is_restricted", &monero_daemon_info::m_is_restricted),
+    keyword("is_regtest", &monero_daemon_info::m_is_regtest))));
+  py_monero_daemon_info
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_daemon_info::deserialize(json));
     }, py::arg("json"))
@@ -396,8 +550,9 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("is_regtest", &monero_daemon_info::m_is_regtest);
 
   // monero_daemon_update_check_result
-  py::class_<monero_daemon_update_check_result, serializable_struct, std::shared_ptr<monero_daemon_update_check_result>>(m, "MoneroDaemonUpdateCheckResult")
-    .def(py::init<>())
+  py::class_<monero_daemon_update_check_result, serializable_struct, std::shared_ptr<monero_daemon_update_check_result>> py_monero_daemon_update_check_result(m, "MoneroDaemonUpdateCheckResult");
+  def_keyword_init(py_monero_daemon_update_check_result, monero_daemon_update_check_result_keywords());
+  py_monero_daemon_update_check_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_daemon_update_check_result::deserialize(json));
     }, py::arg("json"))
@@ -408,16 +563,33 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("user_uri", &monero_daemon_update_check_result::m_user_uri);
 
   // monero_daemon_update_check_result
-  py::class_<monero_daemon_update_download_result, monero_daemon_update_check_result, std::shared_ptr<monero_daemon_update_download_result>>(m, "MoneroDaemonUpdateDownloadResult")
-    .def(py::init<>())
+  py::class_<monero_daemon_update_download_result, monero_daemon_update_check_result, std::shared_ptr<monero_daemon_update_download_result>> py_monero_daemon_update_download_result(m, "MoneroDaemonUpdateDownloadResult");
+  def_keyword_init(py_monero_daemon_update_download_result, std::tuple_cat(monero_daemon_update_check_result_keywords(), std::make_tuple(
+    keyword("download_path", &monero_daemon_update_download_result::m_download_path))));
+  py_monero_daemon_update_download_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_daemon_update_download_result::deserialize(json));
     }, py::arg("json"))
     .def_readwrite("download_path", &monero_daemon_update_download_result::m_download_path);
 
   // monero_submit_tx_result
-  py::class_<monero_submit_tx_result, monero_rpc_payment_info, std::shared_ptr<monero_submit_tx_result>>(m, "MoneroSubmitTxResult")
-    .def(py::init<>())
+  py::class_<monero_submit_tx_result, monero_rpc_payment_info, std::shared_ptr<monero_submit_tx_result>> py_monero_submit_tx_result(m, "MoneroSubmitTxResult");
+  def_keyword_init(py_monero_submit_tx_result, std::tuple_cat(monero_rpc_payment_info_keywords(), std::make_tuple(
+    keyword("is_good", &monero_submit_tx_result::m_is_good),
+    keyword("is_relayed", &monero_submit_tx_result::m_is_relayed),
+    keyword("is_double_spend", &monero_submit_tx_result::m_is_double_spend),
+    keyword("is_fee_too_low", &monero_submit_tx_result::m_is_fee_too_low),
+    keyword("is_mixin_too_low", &monero_submit_tx_result::m_is_mixin_too_low),
+    keyword("has_invalid_input", &monero_submit_tx_result::m_has_invalid_input),
+    keyword("has_invalid_output", &monero_submit_tx_result::m_has_invalid_output),
+    keyword("has_too_few_outputs", &monero_submit_tx_result::m_has_too_few_outputs),
+    keyword("is_overspend", &monero_submit_tx_result::m_is_overspend),
+    keyword("is_too_big", &monero_submit_tx_result::m_is_too_big),
+    keyword("sanity_check_failed", &monero_submit_tx_result::m_sanity_check_failed),
+    keyword("reason", &monero_submit_tx_result::m_reason),
+    keyword("is_tx_extra_too_big", &monero_submit_tx_result::m_is_tx_extra_too_big),
+    keyword("is_nonzero_unlock_time", &monero_submit_tx_result::m_is_nonzero_unlock_time))));
+  py_monero_submit_tx_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_submit_tx_result::deserialize(json));
     }, py::arg("json"))
@@ -437,8 +609,11 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("is_nonzero_unlock_time", &monero_submit_tx_result::m_is_nonzero_unlock_time);
 
   // monero_generate_blocks_result
-  py::class_<monero_generate_blocks_result, serializable_struct, std::shared_ptr<monero_generate_blocks_result>>(m, "MoneroGenerateBlocksResult")
-    .def(py::init<>())
+  py::class_<monero_generate_blocks_result, serializable_struct, std::shared_ptr<monero_generate_blocks_result>> py_monero_generate_blocks_result(m, "MoneroGenerateBlocksResult");
+  def_keyword_init(py_monero_generate_blocks_result,
+    keyword("block_hashes", &monero_generate_blocks_result::m_block_hashes),
+    keyword("height", &monero_generate_blocks_result::m_height));
+  py_monero_generate_blocks_result
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_generate_blocks_result::deserialize(json));
     }, py::arg("json"))
@@ -446,8 +621,22 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("height", &monero_generate_blocks_result::m_height);
 
   // monero_tx_pool_stats
-  py::class_<monero_tx_pool_stats, serializable_struct, std::shared_ptr<monero_tx_pool_stats>>(m, "MoneroTxPoolStats")
-    .def(py::init<>())
+  py::class_<monero_tx_pool_stats, serializable_struct, std::shared_ptr<monero_tx_pool_stats>> py_monero_tx_pool_stats(m, "MoneroTxPoolStats");
+  def_keyword_init(py_monero_tx_pool_stats,
+    keyword("num_txs", &monero_tx_pool_stats::m_num_txs),
+    keyword("num_not_relayed", &monero_tx_pool_stats::m_num_not_relayed),
+    keyword("num_failing", &monero_tx_pool_stats::m_num_failing),
+    keyword("num_double_spends", &monero_tx_pool_stats::m_num_double_spends),
+    keyword("num10m", &monero_tx_pool_stats::m_num10m),
+    keyword("fee_total", &monero_tx_pool_stats::m_fee_total),
+    keyword("bytes_max", &monero_tx_pool_stats::m_bytes_max),
+    keyword("bytes_med", &monero_tx_pool_stats::m_bytes_med),
+    keyword("bytes_min", &monero_tx_pool_stats::m_bytes_min),
+    keyword("bytes_total", &monero_tx_pool_stats::m_bytes_total),
+    keyword("histo98pc", &monero_tx_pool_stats::m_histo98pc),
+    keyword("oldest_timestamp", &monero_tx_pool_stats::m_oldest_timestamp),
+    keyword("histo", &monero_tx_pool_stats::m_histo));
+  py_monero_tx_pool_stats
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_tx_pool_stats::deserialize(json));
     }, py::arg("json"))
@@ -466,8 +655,14 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("histo", &monero_tx_pool_stats::m_histo, py::return_value_policy::reference_internal);
 
   // monero_mining_status
-  py::class_<monero_mining_status, serializable_struct, std::shared_ptr<monero_mining_status>>(m, "MoneroMiningStatus")
-    .def(py::init<>())
+  py::class_<monero_mining_status, serializable_struct, std::shared_ptr<monero_mining_status>> py_monero_mining_status(m, "MoneroMiningStatus");
+  def_keyword_init(py_monero_mining_status,
+    keyword("is_active", &monero_mining_status::m_is_active),
+    keyword("is_background", &monero_mining_status::m_is_background),
+    keyword("address", &monero_mining_status::m_address),
+    keyword("speed", &monero_mining_status::m_speed),
+    keyword("num_threads", &monero_mining_status::m_num_threads));
+  py_monero_mining_status
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_mining_status::deserialize(json));
     }, py::arg("json"))
@@ -478,8 +673,13 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("num_threads", &monero_mining_status::m_num_threads);
 
   // monero_miner_tx_sum
-  py::class_<monero_miner_tx_sum, serializable_struct, std::shared_ptr<monero_miner_tx_sum>>(m, "MoneroMinerTxSum")
-    .def(py::init<>())
+  py::class_<monero_miner_tx_sum, serializable_struct, std::shared_ptr<monero_miner_tx_sum>> py_monero_miner_tx_sum(m, "MoneroMinerTxSum");
+  def_keyword_init(py_monero_miner_tx_sum,
+    keyword("emission_sum_low", &monero_miner_tx_sum::m_emission_sum_low),
+    keyword("emission_sum_high", &monero_miner_tx_sum::m_emission_sum_high),
+    keyword("fee_sum_low", &monero_miner_tx_sum::m_fee_sum_low),
+    keyword("fee_sum_high", &monero_miner_tx_sum::m_fee_sum_high));
+  py_monero_miner_tx_sum
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_miner_tx_sum::deserialize(json));
     }, py::arg("json"))
@@ -489,8 +689,8 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("fee_sum_high", &monero_miner_tx_sum::m_fee_sum_high);
 
   // monero_tx
+  def_keyword_init(t.py_monero_tx, monero_tx_keywords());
   t.py_monero_tx
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_tx::deserialize(json));
     }, py::arg("json"))

@@ -23,6 +23,19 @@ class MoneroOutputHistogramEntry(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero output histogram entry."""
+    def __init__(
+        self, *,
+        amount: int | None = None,
+        num_instances: int | None = None,
+        unlocked_instances: int | None = None,
+        recent_instances: int | None = None
+    ) -> None:
+        """
+        Initialize a Monero output histogram entry. The attributes that are not given keep the values of an empty one.
+
+        :param int|None amount: output amount in atomic-units.
+        :param int|None num_instances: number of outputs.
+        :param int|None unlocked_instances: number of unlocked outputs.
+        :param int|None recent_instances: number of recent outputs.
+        """
         ...

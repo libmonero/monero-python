@@ -35,6 +35,31 @@ class MoneroMinerData(MoneroRpcPaymentInfo):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero miner data."""
+    def __init__(
+        self, *,
+        credits: int | None = None,
+        top_block_hash: str | None = None,
+        major_version: int | None = None,
+        height: int | None = None,
+        prev_hash: str | None = None,
+        seed_hash: str | None = None,
+        difficulty: str | None = None,
+        median_weight: int | None = None,
+        already_generated_coins: int | None = None,
+        tx_pool_backlog: list[MoneroTx] | None = None
+    ) -> None:
+        """
+        Initialize a Monero miner data. The attributes that are not given keep the values of an empty one.
+
+        :param int|None credits: if payment for RPC is enabled, the number of credits available to the requesting client. Otherwise, 0.
+        :param str|None top_block_hash: if payment for RPC is enabled, the hash of the highest block in the chain. Otherwise, `None`.
+        :param int|None major_version: the next block's major version.
+        :param int|None height: the height of the next block to mine.
+        :param str|None prev_hash: the hash of the previous (current top) block.
+        :param str|None seed_hash: the seed hash used to select the RandomX dataset/cache.
+        :param str|None difficulty: the next block's difficulty as a hex string, e.g. "0x1f4".
+        :param int|None median_weight: the median block weight used for penalty calculations.
+        :param int|None already_generated_coins: the total coins emitted so far, in atomic-units.
+        :param list[MoneroTx]|None tx_pool_backlog: the transactions currently in the pool eligible for the next block.
+        """
         ...

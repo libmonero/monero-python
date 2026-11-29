@@ -23,6 +23,19 @@ class MoneroMinerTxSum(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero miner transaction sum."""
+    def __init__(
+        self, *,
+        emission_sum_low: int | None = None,
+        emission_sum_high: int | None = None,
+        fee_sum_low: int | None = None,
+        fee_sum_high: int | None = None
+    ) -> None:
+        """
+        Initialize a Monero miner transaction sum. The attributes that are not given keep the values of an empty one.
+
+        :param int|None emission_sum_low: the new coins emitted in atomic-units. (Least significant 64 bits for 128 bit integer)
+        :param int|None emission_sum_high: the new coins emitted in atomic-units. (Most significant 64 bits for 128 bit integer)
+        :param int|None fee_sum_low: the sum of fees in atomic-units. (Least significant 64 bits for 128 bit integer)
+        :param int|None fee_sum_high: the sum of fees in atomic-units. (Most significant 64 bits for 128 bit integer)
+        """
         ...

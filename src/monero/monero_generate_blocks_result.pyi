@@ -9,8 +9,13 @@ class MoneroGenerateBlocksResult(SerializableStruct):
     height: int | None
     """New chain height."""
 
-    def __init__(self) -> None:
-        """Initialize a Monero generate blocks result."""
+    def __init__(self, *, block_hashes: list[str] | None = None, height: int | None = None) -> None:
+        """
+        Initialize a Monero generate blocks result. The attributes that are not given keep the values of an empty one.
+
+        :param list[str]|None block_hashes: generated block hashes.
+        :param int|None height: new chain height.
+        """
         ...
 
     @staticmethod

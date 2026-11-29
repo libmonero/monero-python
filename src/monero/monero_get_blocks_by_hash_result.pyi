@@ -20,6 +20,11 @@ class MoneroGetBlocksByHashResult(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero get blocks by hash result."""
+    def __init__(self, *, blocks: list[MoneroBlock] | None = None, current_height: int | None = None) -> None:
+        """
+        Initialize a Monero get blocks by hash result. The attributes that are not given keep the values of an empty one.
+
+        :param list[MoneroBlock]|None blocks: the retrieved blocks.
+        :param int|None current_height: the daemon's chain height at request time.
+        """
         ...

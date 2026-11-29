@@ -30,6 +30,13 @@ class MoneroOutputDistributionEntry(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero output distribution entry."""
+    def __init__(self, *, amount: int | None = None, base: int | None = None, distribution: list[int] | None = None, start_height: int | None = None) -> None:
+        """
+        Initialize a Monero output distribution entry. The attributes that are not given keep the values of an empty one.
+
+        :param int|None amount: output amount in atomic-units.
+        :param int|None base: the total number of outputs of `amount` in the chain before, not including, the block at `start_height`.
+        :param list[int]|None distribution: per-block counts of outputs of `amount` starting at `start_height`: element `i` is the number created in block `start_height + i`, or the running total up to that block when the distribution was requested as cumulative. Wallets use this to weight decoy selection by output age.
+        :param int|None start_height: not necessarily equal to the `start_height` parameter, especially for `amount = 0` where it will be no less than the height of the v4 hard fork.
+        """
         ...

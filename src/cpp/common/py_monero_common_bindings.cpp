@@ -298,8 +298,8 @@ void py_monero_bind_common(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_rpc_payment_info
+  def_keyword_init(t.py_monero_rpc_payment_info, monero_rpc_payment_info_keywords());
   t.py_monero_rpc_payment_info
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_rpc_payment_info::deserialize(json));
     }, py::arg("json"))

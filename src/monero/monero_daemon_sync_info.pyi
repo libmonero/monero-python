@@ -35,6 +35,27 @@ class MoneroDaemonSyncInfo(MoneroRpcPaymentInfo):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero daemon sync info."""
+    def __init__(
+        self, *,
+        credits: int | None = None,
+        top_block_hash: str | None = None,
+        height: int | None = None,
+        peers: list[MoneroPeer] | None = None,
+        spans: list[MoneroConnectionSpan] | None = None,
+        target_height: int | None = None,
+        next_needed_pruning_seed: int | None = None,
+        overview: str | None = None
+    ) -> None:
+        """
+        Initialize a Monero daemon sync info. The attributes that are not given keep the values of an empty one.
+
+        :param int|None credits: if payment for RPC is enabled, the number of credits available to the requesting client. Otherwise, 0.
+        :param str|None top_block_hash: if payment for RPC is enabled, the hash of the highest block in the chain. Otherwise, `None`.
+        :param int|None height: daemon blockchain height.
+        :param list[MoneroPeer]|None peers: list of peers connected to the node
+        :param list[MoneroConnectionSpan]|None spans: currently connected peers to download blocks from.
+        :param int|None target_height: target height the node is syncing from (will be 0 if node is fully synced).
+        :param int|None next_needed_pruning_seed: the next pruning seed needed for pruned sync.
+        :param str|None overview: overview of current block queue where each character in the string represents a block set in the queue. `'.' = requested but not received, 'o' = set received, 'm' = received set that matches the next blocks needed`
+        """
         ...

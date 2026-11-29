@@ -19,6 +19,11 @@ class MoneroPruneResult(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero prune result."""
+    def __init__(self, *, is_pruned: bool | None = None, pruning_seed: int | None = None) -> None:
+        """
+        Initialize a Monero prune result. The attributes that are not given keep the values of an empty one.
+
+        :param bool|None is_pruned: indicates if blockchain is pruned.
+        :param int|None pruning_seed: block height at which pruning began.
+        """
         ...

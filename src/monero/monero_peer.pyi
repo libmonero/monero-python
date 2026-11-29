@@ -68,6 +68,63 @@ class MoneroPeer(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a new Monero peer."""
+    def __init__(
+        self, *,
+        id: str | None = None,
+        address: str | None = None,
+        host: str | None = None,
+        port: int | None = None,
+        is_online: bool | None = None,
+        last_seen_timestamp: int | None = None,
+        pruning_seed: int | None = None,
+        rpc_port: int | None = None,
+        rpc_credits_per_hash: int | None = None,
+        hash: str | None = None,
+        avg_download: int | None = None,
+        avg_upload: int | None = None,
+        current_download: int | None = None,
+        current_upload: int | None = None,
+        height: int | None = None,
+        is_incoming: bool | None = None,
+        live_time: int | None = None,
+        is_local_ip: bool | None = None,
+        is_local_host: bool | None = None,
+        num_receives: int | None = None,
+        num_sends: int | None = None,
+        receive_idle_time: int | None = None,
+        send_idle_time: int | None = None,
+        state: str | None = None,
+        num_support_flags: int | None = None,
+        connection_type: MoneroConnectionType | None = None
+    ) -> None:
+        """
+        Initialize a Monero peer. The attributes that are not given keep the values of an empty one.
+
+        :param str|None id: the node's ID on the network.
+        :param str|None address: the peer's address, actually IPv4 & port.
+        :param str|None host: the peer host.
+        :param int|None port: the port that the node is using to connect to the network.
+        :param bool|None is_online: indicates if the peer is online.
+        :param int|None last_seen_timestamp: last activity timestamp of this peer.
+        :param int|None pruning_seed: block height at which pruning began.
+        :param int|None rpc_port: peer RPC port.
+        :param int|None rpc_credits_per_hash: credits for every hash calculated by client.
+        :param str|None hash: peer hash.
+        :param int|None avg_download: average bytes of data downloaded by node.
+        :param int|None avg_upload: average bytes of data uploaded by node.
+        :param int|None current_download: current bytes downloaded by node.
+        :param int|None current_upload: current bytes uploaded by node.
+        :param int|None height: the peer blockchain height.
+        :param bool|None is_incoming: indicates if peer is pulling blocks from node.
+        :param int|None live_time: length of time the peer has been online.
+        :param bool|None is_local_ip: indicates if peer has a local ip address.
+        :param bool|None is_local_host: indicates if peer is localhost.
+        :param int|None num_receives: total number of messages received from this peer.
+        :param int|None num_sends: total number of messages sent to this peer.
+        :param int|None receive_idle_time: seconds since last data was received from this peer.
+        :param int|None send_idle_time: seconds since the last data sent to this peer.
+        :param str|None state: peer state.
+        :param int|None num_support_flags: support flags number.
+        :param MoneroConnectionType|None connection_type: type of peer connection.
+        """
         ...
