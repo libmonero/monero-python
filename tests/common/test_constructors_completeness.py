@@ -53,11 +53,13 @@ def _sample(type_name: str) -> Any:
     simple: dict[str, Any] = {"int": 1, "str": "a", "bool": True, "float": 1.5}
     if name in simple:
         return simple[name]
-    # a list or a map that pybind11 converts, which is not one that the module binds
-    if name.startswith("List["):
-        return [_sample(name[len("List["):-1])]
-    if name.startswith("Dict["):
-        key, value = name[len("Dict["):-1].split(", ")
+    # a list or a map that pybind11 converts, which is not one that the module binds: pybind11 2.11 writes List and Dict,
+    # the later versions list and dict
+    outer, _, inner = name.removesuffix("]").partition("[")
+    if outer.lower() == "list":
+        return [_sample(inner)]
+    if outer.lower() == "dict":
+        key, value = inner.split(", ")
         return {_sample(key): _sample(value)}
     if name.startswith("Vector"):
         element: str = name.removeprefix("Vector").removesuffix("Ptr")
