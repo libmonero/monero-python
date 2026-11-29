@@ -69,8 +69,10 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def(py::init<>());
 
   // monero_version
+  def_keyword_init(t.py_monero_version,
+    keyword("number", &monero_version::m_number),
+    keyword("is_release", &monero_version::m_is_release));
   t.py_monero_version
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_version::deserialize(json));
     }, py::arg("json"))
@@ -210,8 +212,13 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("main_chain_parent_block_hash", &monero_alt_chain::m_main_chain_parent_block_hash);
 
   // monero_ban
-  py::class_<monero_ban, serializable_struct, std::shared_ptr<monero_ban>>(m, "MoneroBan")
-    .def(py::init<>())
+  py::class_<monero_ban, serializable_struct, std::shared_ptr<monero_ban>> py_monero_ban(m, "MoneroBan");
+  def_keyword_init(py_monero_ban,
+    keyword("host", &monero_ban::m_host),
+    keyword("ip", &monero_ban::m_ip),
+    keyword("is_banned", &monero_ban::m_is_banned),
+    keyword("seconds", &monero_ban::m_seconds));
+  py_monero_ban
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_ban::deserialize(json));
     }, py::arg("json"))
@@ -543,8 +550,10 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_key_image
+  def_keyword_init(t.py_monero_key_image,
+    keyword("hex", &monero_key_image::m_hex),
+    keyword("signature", &monero_key_image::m_signature));
   t.py_monero_key_image
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_key_image::deserialize(json));
     }, py::arg("json"))
@@ -562,8 +571,14 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("other"));
 
   // monero_output
+  def_keyword_init(t.py_monero_output,
+    keyword("key_image", &monero_output::m_key_image),
+    keyword("amount", &monero_output::m_amount),
+    keyword("index", &monero_output::m_index),
+    keyword("stealth_public_key", &monero_output::m_stealth_public_key),
+    keyword("mask", &monero_output::m_mask),
+    keyword("ring_output_indices", &monero_output::m_ring_output_indices));
   t.py_monero_output
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_output::deserialize(json));
     }, py::arg("json"))

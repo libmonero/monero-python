@@ -21,6 +21,12 @@ class MoneroIntegratedAddress(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero integrated address."""
+    def __init__(self, *, standard_address: str | None = None, payment_id: str | None = None, integrated_address: str | None = None) -> None:
+        """
+        Initialize a Monero integrated address. The attributes that are not given keep the values of an empty one.
+
+        :param str | None standard_address: the standard address related to this integrated address.
+        :param str | None payment_id: the payment id related to this integrated address.
+        :param str | None integrated_address: the integrated address.
+        """
         ...

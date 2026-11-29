@@ -23,6 +23,13 @@ class MoneroBan(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero banhammer."""
+    def __init__(self, *, host: str | None = None, ip: int | None = None, is_banned: bool | None = None, seconds: int | None = None) -> None:
+        """
+        Initialize a Monero ban. The attributes that are not given keep the values of an empty one.
+
+        :param str | None host: host ban.
+        :param int | None ip: IP ban.
+        :param bool | None is_banned: indicates if ban on the `host` is active (`True`) or not (`False`).
+        :param int | None seconds: indicates the duration of the ban in seconds.
+        """
         ...

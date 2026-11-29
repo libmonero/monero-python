@@ -119,6 +119,45 @@ using VectorMoneroSubaddress = std::vector<monero_subaddress>;
 using VectorMoneroDestination = std::vector<std::shared_ptr<monero_destination>>;
 
 
+// a keyword of the constructor of a data class, and the member that it sets
+template <typename Class, typename Member>
+struct keyword_field {
+  const char* name;
+  Member Class::* member;
+};
+
+template <typename Class, typename Member>
+keyword_field<Class, Member> keyword(const char* name, Member Class::* member) {
+  return {name, member};
+}
+
+// the argument of a keyword: when it is not given, the member keeps the value that the empty constructor gives it
+template <typename Member>
+struct keyword_value {
+  using type = boost::optional<Member>;
+  static void assign(Member& member, const type& value) {
+    if (value != boost::none) member = *value;
+  }
+};
+
+template <typename Value>
+struct keyword_value<boost::optional<Value>> {
+  using type = boost::optional<Value>;
+  static void assign(boost::optional<Value>& member, const type& value) {
+    member = value;
+  }
+};
+
+// the constructor of a data class from keywords only, all of them optional, which also is the empty one
+template <typename PyClass, typename Class, typename... Members>
+void def_keyword_init(PyClass& cls, const keyword_field<Class, Members>&... fields) {
+  cls.def(py::init([fields...](const typename keyword_value<Members>::type&... values) {
+    auto object = std::make_shared<Class>();
+    (keyword_value<Members>::assign((*object).*(fields.member), values), ...);
+    return object;
+  }), py::kw_only(), (py::arg(fields.name) = py::none())...);
+}
+
 /**
  * Holds every pybind11 type handle that must be registered before any
  * method is bound, so classes can reference each other (as base classes

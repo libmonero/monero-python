@@ -19,6 +19,11 @@ class MoneroVersion(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a new Monero version."""
+    def __init__(self, *, number: int | None = None, is_release: bool | None = None) -> None:
+        """
+        Initialize a Monero version. The attributes that are not given keep the values of an empty one.
+
+        :param int | None number: number of the monero software version.
+        :param bool | None is_release: states if the monero software version corresponds to an official tagged release (`True`), or not (`False`).
+        """
         ...

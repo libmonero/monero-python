@@ -163,8 +163,17 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_subaddress
+  def_keyword_init(t.py_monero_subaddress,
+    keyword("account_index", &monero_subaddress::m_account_index),
+    keyword("index", &monero_subaddress::m_index),
+    keyword("address", &monero_subaddress::m_address),
+    keyword("label", &monero_subaddress::m_label),
+    keyword("balance", &monero_subaddress::m_balance),
+    keyword("unlocked_balance", &monero_subaddress::m_unlocked_balance),
+    keyword("num_unspent_outputs", &monero_subaddress::m_num_unspent_outputs),
+    keyword("is_used", &monero_subaddress::m_is_used),
+    keyword("num_blocks_to_unlock", &monero_subaddress::m_num_blocks_to_unlock));
   t.py_monero_subaddress
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_subaddress::deserialize(json));
     }, py::arg("json"))
@@ -504,8 +513,11 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("multisig_tx_hex", &monero_tx_set::m_multisig_tx_hex);
 
   // monero_integrated_address
+  def_keyword_init(t.py_monero_integrated_address,
+    keyword("standard_address", &monero_integrated_address::m_standard_address),
+    keyword("payment_id", &monero_integrated_address::m_payment_id),
+    keyword("integrated_address", &monero_integrated_address::m_integrated_address));
   t.py_monero_integrated_address
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_integrated_address::deserialize(json));
     }, py::arg("json"))

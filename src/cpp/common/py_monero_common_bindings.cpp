@@ -307,8 +307,13 @@ void py_monero_bind_common(py::module_& m, PyMoneroTypes& t) {
     .def_readwrite("top_block_hash", &monero_rpc_payment_info::m_top_block_hash);
 
   // monero_ssl_options
+  def_keyword_init(t.py_monero_ssl_options,
+    keyword("ssl_private_key_path", &ssl_options::m_ssl_private_key_path),
+    keyword("ssl_certificate_path", &ssl_options::m_ssl_certificate_path),
+    keyword("ssl_ca_file", &ssl_options::m_ssl_ca_file),
+    keyword("ssl_allowed_fingerprints", &ssl_options::m_ssl_allowed_fingerprints),
+    keyword("ssl_allow_any_cert", &ssl_options::m_ssl_allow_any_cert));
   t.py_monero_ssl_options
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(ssl_options::deserialize(json));
     }, py::arg("json"))

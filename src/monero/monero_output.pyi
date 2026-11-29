@@ -36,8 +36,17 @@ class MoneroOutput(SerializableStruct):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero output."""
+    def __init__(self, *, key_image: MoneroKeyImage | None = None, amount: int | None = None, index: int | None = None, stealth_public_key: str | None = None, mask: str | None = None, ring_output_indices: list[int] | None = None) -> None:
+        """
+        Initialize a Monero output. The attributes that are not given keep the values of an empty one.
+
+        :param MoneroKeyImage | None key_image: the key image of the output.
+        :param int | None amount: output amount in atomic-units.
+        :param int | None index: output index.
+        :param str | None stealth_public_key: the public key of the output.
+        :param str | None mask: the output commitment mask (pseudo-out blinding factor) as a hex string.
+        :param list[int] | None ring_output_indices: indices of ring outputs.
+        """
         ...
 
     def copy(self) -> MoneroOutput:
