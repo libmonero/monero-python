@@ -12,7 +12,7 @@ from monero import (
     MoneroRpcError,
 )
 
-from utils import DaemonUtils, TestUtils as Utils
+from utils import DaemonUtils, MiningUtils, TestUtils as Utils
 from .base_test_monero_daemon_rpc import BaseTestMoneroDaemonRpc
 
 logger: logging.Logger = logging.getLogger("TestMoneroDaemonRpcAdmin")
@@ -126,12 +126,16 @@ class TestMoneroDaemonRpcAdmin(BaseTestMoneroDaemonRpc):
             # re-applying the configured level also resets categories to its mapping
             daemon.set_log_level(Utils.DAEMON_LOG_LEVEL)
 
-    # Can toggle the mining hash rate in the daemon log
+    # Can toggle the mining hash rate in the daemon log, which the daemon rejects while it is not mining
     @pytest.mark.skipif(Utils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_set_log_hash_rate(self, daemon: MoneroDaemonRpc) -> None:
+        MiningUtils.try_stop_mining(daemon)
+        with pytest.raises(MoneroRpcError, match="Daemon is not currently mining"):
+            daemon.set_log_hash_rate(True)
+
         try:
+            MiningUtils.start_mining(daemon)
             daemon.set_log_hash_rate(True)
             daemon.set_log_hash_rate(False)
-        except Exception as e:
-            # daemon rejects the call while not mining
-            logger.warning(f"set_log_hash_rate: {e}")
+        finally:
+            MiningUtils.try_stop_mining(daemon)

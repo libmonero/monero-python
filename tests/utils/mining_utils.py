@@ -60,7 +60,7 @@ class MiningUtils:
 
         :param MoneroDaemonRpc | None d: daemon to start mining with (default internal daemon).
         """
-        if cls.is_mining():
+        if cls.is_mining(d):
             raise Exception("Mining already started")
 
         daemon: MoneroDaemonRpc = cls.get_daemon() if d is None else d
@@ -73,7 +73,7 @@ class MiningUtils:
 
         :param MoneroDaemonRpc | None d: daemon to stop mining with (default internal daemon).
         """
-        if not cls.is_mining():
+        if not cls.is_mining(d):
             raise Exception("Mining already stopped")
 
         daemon: MoneroDaemonRpc = cls.get_daemon() if d is None else d
