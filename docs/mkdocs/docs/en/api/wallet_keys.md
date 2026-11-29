@@ -23,8 +23,7 @@ Each way of making it has its own function, which takes a [`MoneroWalletConfig`]
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.MAINNET
+config = MoneroWalletConfig(network_type=MoneroNetworkType.MAINNET)
 wallet = MoneroWalletKeys.create_wallet_random(config)
 
 print(wallet.get_seed())

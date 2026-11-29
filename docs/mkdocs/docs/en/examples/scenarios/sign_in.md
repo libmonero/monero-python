@@ -47,8 +47,7 @@ address = user.get_primary_address()
 from monero import MoneroMessageSignatureType, MoneroNetworkType, MoneroUtils, MoneroWalletConfig, MoneroWalletKeys
 
 # any wallet checks a signature: a keys-only one, made once when the site starts
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.MAINNET
+config = MoneroWalletConfig(network_type=MoneroNetworkType.MAINNET)
 verifier = MoneroWalletKeys.create_wallet_random(config)
 
 

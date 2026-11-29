@@ -34,13 +34,14 @@ payments before it, one that is too low only takes longer.
 ```python
 from monero import MoneroNetworkType, MoneroRpcConnection, MoneroWalletConfig, MoneroWalletFull
 
-config = MoneroWalletConfig()
-config.path = "wallets/restored"
-config.password = "a new password"
-config.network_type = MoneroNetworkType.MAINNET
-config.server = MoneroRpcConnection("http://localhost:18081")
-config.seed = "...the 25 words..."
-config.restore_height = 3200000
+config = MoneroWalletConfig(
+    path="wallets/restored",
+    password="a new password",
+    network_type=MoneroNetworkType.MAINNET,
+    server=MoneroRpcConnection("http://localhost:18081"),
+    seed="...the 25 words...",
+    restore_height=3200000,
+)
 wallet = MoneroWalletFull.create_wallet(config)
 ```
 
@@ -79,9 +80,10 @@ made from it, offline, has the same primary address.
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.MAINNET
-config.seed = "...the 25 words, as written in the backup..."
+config = MoneroWalletConfig(
+    network_type=MoneroNetworkType.MAINNET,
+    seed="...the 25 words, as written in the backup...",
+)
 check = MoneroWalletKeys.create_wallet_from_seed(config)
 assert check.get_primary_address() == wallet.get_primary_address(), "the seed of the backup is not the one of the wallet"
 ```

@@ -22,23 +22,25 @@ view-only wallet on the online one:
 from monero import MoneroNetworkType, MoneroRpcConnection, MoneroWalletConfig, MoneroWalletFull
 
 # on the offline machine
-cold_config = MoneroWalletConfig()
-cold_config.path = "wallets/cold"
-cold_config.password = "supersecretpassword123"
-cold_config.network_type = MoneroNetworkType.STAGENET
-cold_config.seed = "...the 25 words..."
+cold_config = MoneroWalletConfig(
+    path="wallets/cold",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.STAGENET,
+    seed="...the 25 words...",
+)
 cold = MoneroWalletFull.create_wallet(cold_config)
 print(cold.get_primary_address(), cold.get_private_view_key())      # copy them to the online machine
 
 # on the online machine
-online_config = MoneroWalletConfig()
-online_config.path = "wallets/view_only"
-online_config.password = "supersecretpassword123"
-online_config.network_type = MoneroNetworkType.STAGENET
-online_config.server = MoneroRpcConnection("http://localhost:38081")
-online_config.primary_address = "..."       # the address of the cold wallet
-online_config.private_view_key = "..."      # and its view key
-online_config.restore_height = 1500000      # before its first payment
+online_config = MoneroWalletConfig(
+    path="wallets/view_only",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.STAGENET,
+    server=MoneroRpcConnection("http://localhost:38081"),
+    primary_address="...",                  # the address of the cold wallet
+    private_view_key="...",                 # and its view key
+    restore_height=1500000,                 # before its first payment
+)
 online = MoneroWalletFull.create_wallet(online_config)
 assert online.is_view_only()
 ```
@@ -81,9 +83,10 @@ The view-only wallet makes the transaction, which it can not sign:
 ```python
 from monero import MoneroTxConfig
 
-config = MoneroTxConfig()
-config.address = "..."                      # where the payment goes
-config.amount = 250000000000                # 0.25 XMR
+config = MoneroTxConfig(
+    address="...",                          # where the payment goes
+    amount=250000000000,                    # 0.25 XMR
+)
 unsigned = online.create_tx(config)
 assert unsigned.tx_set is not None and unsigned.tx_set.unsigned_tx_hex is not None
 unsigned_tx_hex: str = unsigned.tx_set.unsigned_tx_hex

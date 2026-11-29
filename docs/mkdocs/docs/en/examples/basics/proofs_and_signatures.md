@@ -13,8 +13,7 @@ A message signed with an address proves that whoever signed it has the keys of t
 ```python
 from monero import MoneroMessageSignatureType, MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.MAINNET
+config = MoneroWalletConfig(network_type=MoneroNetworkType.MAINNET)
 wallet = MoneroWalletKeys.create_wallet_random(config)
 
 message = "I am the owner of this address"

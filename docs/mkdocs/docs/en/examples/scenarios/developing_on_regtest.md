@@ -29,12 +29,13 @@ from monero import MoneroDaemonRpc, MoneroNetworkType, MoneroRpcConnection, Mone
 
 daemon = MoneroDaemonRpc("http://localhost:18081")
 
-config = MoneroWalletConfig()
-config.path = "regtest/miner"
-config.password = "supersecretpassword123"
-config.network_type = MoneroNetworkType.MAINNET
-config.regtest = True
-config.server = MoneroRpcConnection("http://localhost:18081")
+config = MoneroWalletConfig(
+    path="regtest/miner",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.MAINNET,
+    regtest=True,
+    server=MoneroRpcConnection("http://localhost:18081"),
+)
 miner = MoneroWalletFull.create_wallet(config)
 
 daemon.generate_blocks(miner.get_primary_address(), 100)     # 100 rewards
@@ -54,10 +55,11 @@ from monero import MoneroTxConfig, MoneroUtils
 config.path = "regtest/customer"
 customer = MoneroWalletFull.create_wallet(config)
 
-payment = MoneroTxConfig()
-payment.address = customer.get_primary_address()
-payment.amount = MoneroUtils.xmr_to_atomic_units(1.5)
-payment.relay = True
+payment = MoneroTxConfig(
+    address=customer.get_primary_address(),
+    amount=MoneroUtils.xmr_to_atomic_units(1.5),
+    relay=True,
+)
 tx = miner.create_tx(payment)
 
 # the payment is in the pool: the wallet sees the transaction, the balance does not count it yet

@@ -66,11 +66,12 @@ wallet.open_wallet("hot", "supersecretpassword123")
 
 def pay(batch: list[Withdrawal]) -> list[str]:
     """Pays a batch in one transaction, and returns its hash."""
-    config = MoneroTxConfig()
-    config.account_index = 0
-    config.destinations = [MoneroDestination(w.address, w.amount) for w in batch]
-    config.priority = MoneroTxPriority.UNIMPORTANT
-    config.relay = True
+    config = MoneroTxConfig(
+        account_index=0,
+        destinations=[MoneroDestination(w.address, w.amount) for w in batch],
+        priority=MoneroTxPriority.UNIMPORTANT,
+        relay=True,
+    )
     tx = wallet.create_tx(config)
     assert tx.hash is not None
 

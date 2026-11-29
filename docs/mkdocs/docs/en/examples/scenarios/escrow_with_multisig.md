@@ -69,9 +69,10 @@ def settle(creator: MoneroWallet, cosigner: MoneroWallet, to_address: str) -> li
     cosigner.import_multisig_hex([creator_info])
 
     # the creator makes the transaction: everything that is unlocked, to the address
-    config = MoneroTxConfig()
-    config.address = to_address
-    config.account_index = 0     # the account that the buyer paid
+    config = MoneroTxConfig(
+        address=to_address,
+        account_index=0,         # the account that the buyer paid
+    )
     txs = creator.sweep_unlocked(config)
     tx_set = txs[0].tx_set
     assert tx_set is not None and tx_set.multisig_tx_hex is not None

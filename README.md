@@ -55,13 +55,14 @@ txs_in_pool: list[MoneroTx] = daemon.get_tx_pool() # get transactions in the poo
 
 # create wallet from mnemonic phrase using Python bindings to monero-project
 
-wallet_config = MoneroWalletConfig()
-wallet_config.path = "sample_wallet_full"
-wallet_config.password = "supersecretpassword123"
-wallet_config.network_type = MoneroNetworkType.STAGENET
-wallet_config.server = MoneroRpcConnection("http://localhost:38081", "superuser", "abctesting123")
-wallet_config.seed = "hefty value scenic..."
-wallet_config.restore_height = 573936
+wallet_config = MoneroWalletConfig(
+    path="sample_wallet_full",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.STAGENET,
+    server=MoneroRpcConnection("http://localhost:38081", "superuser", "abctesting123"),
+    seed="hefty value scenic...",
+    restore_height=573936,
+)
 wallet_full: MoneroWallet = MoneroWalletFull.create_wallet(wallet_config)
 
 listener: MoneroWalletListener = MyWalletListener()
@@ -83,11 +84,12 @@ balance: int = wallet_rpc.get_balance() # 533648366742
 txs: list[MoneroTxWallet] = wallet_rpc.get_txs() # get transactions containing transfers to/from the wallet
 
 # send funds from RPC wallet to full wallet
-tx_config = MoneroTxConfig()
-tx_config.account_index = 0
-tx_config.address = wallet_full.get_address(1, 0)
-tx_config.amount = 250000000000 # send 0.25 XMR (denominated in atomic units)
-tx_config.relay = False # create transaction and relay to the network if true
+tx_config = MoneroTxConfig(
+    account_index=0,
+    address=wallet_full.get_address(1, 0),
+    amount=250000000000, # send 0.25 XMR (denominated in atomic units)
+    relay=False, # create transaction and relay to the network if true
+)
 
 created_tx: MoneroTxWallet = wallet_rpc.create_tx(tx_config)
 fee: int | None = created_tx.fee # "Are you sure you want to send... ?"

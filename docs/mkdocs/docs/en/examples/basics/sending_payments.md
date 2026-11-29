@@ -13,17 +13,15 @@ wallet = MoneroWalletRpc("http://wallet_rpc_uri:18083")
 wallet.open_wallet("wallet_name", "wallet_password")
 
 # create and setup transaction configuration
-tx_config = MoneroTxConfig()
-
-# specify source account index
-tx_config.account_index = 0
-
-# specify address and destination amount
-tx_config.address = "...destination address..."
-tx_config.amount = 1000000000
-
-# relay tx to the network
-tx_config.relay = True
+tx_config = MoneroTxConfig(
+    # specify source account index
+    account_index=0,
+    # specify address and destination amount
+    address="...destination address...",
+    amount=1000000000,
+    # relay tx to the network
+    relay=True,
+)
 
 # create txs with configuration
 txs: list[MoneroTxWallet] = wallet.create_txs(tx_config)
@@ -41,15 +39,16 @@ A transaction can pay more destinations at once, up to 15: a transaction has at 
 ```python
 from monero import MoneroDestination, MoneroTxConfig
 
-batch = MoneroTxConfig()
-batch.account_index = 0
-batch.destinations = [
-    MoneroDestination("...destination address 1...", 1000000000),
-    MoneroDestination("...destination address 2...", 2500000000),
-    MoneroDestination("...destination address 3...", 500000000),
-]
-batch.can_split = True      # more transactions, if one is not enough
-batch.relay = True
+batch = MoneroTxConfig(
+    account_index=0,
+    destinations=[
+        MoneroDestination("...destination address 1...", 1000000000),
+        MoneroDestination("...destination address 2...", 2500000000),
+        MoneroDestination("...destination address 3...", 500000000),
+    ],
+    can_split=True,         # more transactions, if one is not enough
+    relay=True,
+)
 txs = wallet.create_txs(batch)
 ```
 

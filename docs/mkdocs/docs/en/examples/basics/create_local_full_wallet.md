@@ -12,11 +12,12 @@ how it works.
 ```python
 from monero import MoneroNetworkType, MoneroRpcConnection, MoneroWalletConfig, MoneroWalletFull
 
-config = MoneroWalletConfig()
-config.path = "test_wallet_full"                    # test_wallet_full and test_wallet_full.keys
-config.password = "supersecretpassword123"
-config.network_type = MoneroNetworkType.TESTNET
-config.server = MoneroRpcConnection("http://localhost:28081")
+config = MoneroWalletConfig(
+    path="test_wallet_full",                        # test_wallet_full and test_wallet_full.keys
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.TESTNET,
+    server=MoneroRpcConnection("http://localhost:28081"),
+)
 
 wallet = MoneroWalletFull.create_wallet(config)
 print(wallet.get_seed())                            # write it down: it is the wallet
@@ -27,13 +28,14 @@ print(wallet.get_seed())                            # write it down: it is the w
 ```python
 from monero import MoneroNetworkType, MoneroRpcConnection, MoneroWalletConfig, MoneroWalletFull
 
-config = MoneroWalletConfig()
-config.path = "restored_wallet"
-config.password = "supersecretpassword123"
-config.network_type = MoneroNetworkType.TESTNET
-config.server = MoneroRpcConnection("http://localhost:28081")
-config.seed = "...the 25 words..."
-config.restore_height = 2500000                     # a height before the first payment to the wallet
+config = MoneroWalletConfig(
+    path="restored_wallet",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.TESTNET,
+    server=MoneroRpcConnection("http://localhost:28081"),
+    seed="...the 25 words...",
+    restore_height=2500000,                         # a height before the first payment to the wallet
+)
 
 wallet = MoneroWalletFull.create_wallet(config)
 wallet.sync()
@@ -72,9 +74,10 @@ A wallet with no `path` is not written to disk: its data are taken with
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletFull
 
-config = MoneroWalletConfig()
-config.password = "supersecretpassword123"
-config.network_type = MoneroNetworkType.TESTNET
+config = MoneroWalletConfig(
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.TESTNET,
+)
 wallet = MoneroWalletFull.create_wallet(config)
 
 keys_data: bytes = wallet.get_keys_file_buffer("supersecretpassword123", False)

@@ -35,11 +35,12 @@ def new_order(wallet: MoneroWallet, order_id: str, price_xmr: float) -> tuple[Or
     order = Order(order_id, MoneroUtils.xmr_to_atomic_units(price_xmr), subaddress.index, subaddress.address)
 
     # monero:<address>?tx_amount=...&recipient_name=...&tx_description=...
-    request = MoneroTxConfig()
-    request.address = order.address
-    request.amount = order.amount
-    request.recipient_name = "The Shop"
-    request.note = f"order {order_id}"
+    request = MoneroTxConfig(
+        address=order.address,
+        amount=order.amount,
+        recipient_name="The Shop",
+        note=f"order {order_id}",
+    )
     return order, wallet.get_payment_uri(request)
 ```
 
@@ -104,9 +105,7 @@ class Paid:
 
 def amount_paid(wallet: MoneroWallet, order: Order) -> Paid:
     """What the order received, by state."""
-    query = MoneroTransferQuery()
-    query.account_index = ACCOUNT
-    query.subaddress_index = order.subaddress_index
+    query = MoneroTransferQuery(account_index=ACCOUNT, subaddress_index=order.subaddress_index)
     transfers: list[MoneroIncomingTransfer] = wallet.get_incoming_transfers(query)
 
     paid = Paid()

@@ -70,9 +70,7 @@ def send(participants: list[MoneroWallet], m: int, address: str, amount: int) ->
     share_multisig_info(participants)
 
     # one participant creates the transaction, which is not signed enough to be relayed
-    config = MoneroTxConfig()
-    config.address = address
-    config.amount = amount
+    config = MoneroTxConfig(address=address, amount=amount)
     tx = participants[0].create_tx(config)
     assert tx.tx_set is not None and tx.tx_set.multisig_tx_hex is not None
     tx_hex: str = tx.tx_set.multisig_tx_hex

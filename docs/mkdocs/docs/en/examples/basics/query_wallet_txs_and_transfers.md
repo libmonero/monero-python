@@ -25,18 +25,16 @@ wallet = MoneroWalletRpc("http://wallet_rpc_uri:18083")
 wallet.open_wallet("wallet_name", "wallet_password")
 
 # create and setup a new tx query to filter txs with
-query = MoneroTxQuery()
-
-# fetch only outgoing txs
-query.is_incoming = False
-query.is_outgoing = True
-
-# include outputs in tx data
-query.include_outputs = True
-
-# filter tx by height range
-query.min_height = 150000
-query.max_height = 300000
+query = MoneroTxQuery(
+    # fetch only outgoing txs
+    is_incoming=False,
+    is_outgoing=True,
+    # include outputs in tx data
+    include_outputs=True,
+    # filter tx by height range
+    min_height=150000,
+    max_height=300000,
+)
 
 # fetch the txs that match the query
 txs: list[MoneroTxWallet] = wallet.get_txs(query)
@@ -59,14 +57,13 @@ wallet = MoneroWalletRpc("http://wallet_rpc_uri:18083")
 wallet.open_wallet("wallet_name", "wallet_password")
 
 # create and setup a new transfer query
-query = MoneroTransferQuery()
-
-# fetch only incoming transfers
-query.incoming = True
-
-# filter by account and subaddress index
-query.account_index = 1
-query.subaddress_indices = [0, 1, 2, 3]
+query = MoneroTransferQuery(
+    # fetch only incoming transfers
+    incoming=True,
+    # filter by account and subaddress index
+    account_index=1,
+    subaddress_indices=[0, 1, 2, 3],
+)
 
 # fetch the transfers that match the query
 transfers: list[MoneroTransfer] = wallet.get_transfers(query)
@@ -81,10 +78,11 @@ Example of fetching the outputs of the wallet with a `MoneroOutputQuery`, the on
 ```python
 from monero import MoneroOutputQuery, MoneroOutputWallet, MoneroUtils
 
-query = MoneroOutputQuery()
-query.is_spent = False
-query.is_frozen = False
-query.account_index = 0
+query = MoneroOutputQuery(
+    is_spent=False,
+    is_frozen=False,
+    account_index=0,
+)
 
 outputs: list[MoneroOutputWallet] = wallet.get_outputs(query)
 for output in outputs:

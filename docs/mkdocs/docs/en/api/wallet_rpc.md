@@ -35,10 +35,11 @@ wallet = MoneroWalletRpc("http://localhost:38083", "rpc_user", "abc123")
 wallet.open_wallet("main", "supersecretpassword123")
 
 # or a new one, there: the config is the one of a full wallet, its path is the name of the wallet in the folder
-config = MoneroWalletConfig()
-config.path = "other"
-config.password = "supersecretpassword123"
-config.network_type = MoneroNetworkType.STAGENET
+config = MoneroWalletConfig(
+    path="other",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.STAGENET,
+)
 wallet.create_wallet(config)
 ```
 

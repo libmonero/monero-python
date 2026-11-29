@@ -13,9 +13,10 @@ A new wallet, with a random seed:
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.TESTNET
-config.language = "English"                 # the language of the words of the seed
+config = MoneroWalletConfig(
+    network_type=MoneroNetworkType.TESTNET,
+    language="English",                     # the language of the words of the seed
+)
 
 wallet = MoneroWalletKeys.create_wallet_random(config)
 print(wallet.get_seed())
@@ -26,9 +27,7 @@ The same wallet, restored from its seed:
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.TESTNET
-config.seed = "...wallet seed..."
+config = MoneroWalletConfig(network_type=MoneroNetworkType.TESTNET, seed="...wallet seed...")
 
 wallet = MoneroWalletKeys.create_wallet_from_seed(config)
 ```
@@ -38,10 +37,11 @@ Or from its keys: with the view key and no spend key it is a view-only wallet:
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.TESTNET
-config.primary_address = "...wallet primary address..."
-config.private_view_key = "...wallet private view key..."
+config = MoneroWalletConfig(
+    network_type=MoneroNetworkType.TESTNET,
+    primary_address="...wallet primary address...",
+    private_view_key="...wallet private view key...",
+)
 
 wallet = MoneroWalletKeys.create_wallet_from_keys(config)
 print(wallet.is_view_only())                # True
@@ -52,8 +52,7 @@ print(wallet.is_view_only())                # True
 ```python
 from monero import MoneroNetworkType, MoneroWalletConfig, MoneroWalletKeys
 
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.TESTNET
+config = MoneroWalletConfig(network_type=MoneroNetworkType.TESTNET)
 wallet = MoneroWalletKeys.create_wallet_random(config)
 
 print(wallet.get_primary_address())

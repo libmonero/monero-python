@@ -22,13 +22,14 @@ and how depends on what the config has:
 ```python
 from monero import MoneroNetworkType, MoneroRpcConnection, MoneroWalletConfig, MoneroWalletFull
 
-config = MoneroWalletConfig()
-config.path = "wallets/main"
-config.password = "supersecretpassword123"
-config.network_type = MoneroNetworkType.STAGENET
-config.server = MoneroRpcConnection("http://localhost:38081")
-config.seed = "hefty value scenic..."
-config.restore_height = 573936    # the height to sync from: without it a restored wallet syncs from the first block
+config = MoneroWalletConfig(
+    path="wallets/main",
+    password="supersecretpassword123",
+    network_type=MoneroNetworkType.STAGENET,
+    server=MoneroRpcConnection("http://localhost:38081"),
+    seed="hefty value scenic...",
+    restore_height=573936,        # the height to sync from: without it a restored wallet syncs from the first block
+)
 
 wallet = MoneroWalletFull.create_wallet(config)
 ```

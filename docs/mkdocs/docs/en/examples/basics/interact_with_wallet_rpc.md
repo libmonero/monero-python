@@ -33,9 +33,10 @@ A new wallet, in the `--wallet-dir` of the server:
 from monero import MoneroWalletConfig
 
 # build wallet configuration
-config = MoneroWalletConfig()
-config.path = "wallet_name"         # the name of its file, in the folder of the server
-config.password = "wallet_password"
+config = MoneroWalletConfig(
+    path="wallet_name",             # the name of its file, in the folder of the server
+    password="wallet_password",
+)
 
 # create new wallet file in rpc server
 wallet.create_wallet(config)

@@ -31,8 +31,7 @@ except MoneroError as e:
     print(f"it failed: {e}")
 
 # a method that a wallet does not support raises a MoneroError that says so
-config = MoneroWalletConfig()
-config.network_type = MoneroNetworkType.MAINNET
+config = MoneroWalletConfig(network_type=MoneroNetworkType.MAINNET)
 keys = MoneroWalletKeys.create_wallet_random(config)
 try:
     keys.get_height()
