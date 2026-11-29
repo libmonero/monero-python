@@ -23,7 +23,12 @@ class TestMoneroWalletInterface(BaseTestClass):
     @classmethod
     def wallet(cls) -> MoneroWallet:
         """Test wallet instance."""
-        return MoneroWallet()
+
+        # only the instances of a subclass go through the trampoline, which calls MoneroWallet for what they do not override
+        class DefaultWallet(MoneroWallet):
+            pass
+
+        return DefaultWallet()
 
     #region Tests
 

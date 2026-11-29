@@ -18,7 +18,12 @@ class TestMoneroDaemonInterface(BaseTestClass):
     @classmethod
     def daemon(cls) -> MoneroDaemon:
         """Test daemon interface instance."""
-        return MoneroDaemon()
+
+        # only the instances of a subclass go through the trampoline, which calls MoneroDaemon for what they do not override
+        class DefaultDaemon(MoneroDaemon):
+            pass
+
+        return DefaultDaemon()
 
     #region Tests
 

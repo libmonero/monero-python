@@ -6,10 +6,13 @@ import pytest
 from monero import (
     IncomingTransferComparator,
     MoneroDestination,
+    MoneroError,
     MoneroIncomingTransfer,
     MoneroOutgoingTransfer,
+    MoneroTransfer,
     MoneroTxWallet,
 )
+from typing_extensions import override
 
 from utils import AssertUtils, BaseTestClass, TestUtils
 
@@ -175,3 +178,22 @@ class TestMoneroWalletModelTransfers(BaseTestClass):
         with pytest.raises(RuntimeError) as exc_info:
             a.merge(b)
         assert str(exc_info.value) == "Destination vectors are different"
+
+    # the C++ code gets the direction of a python subclass of MoneroTransfer from its override, through the trampoline
+    @pytest.mark.parametrize("incoming", [True, False, None])
+    def test_transfer_is_incoming_override(self, incoming: bool | None) -> None:
+        class DirectedTransfer(MoneroTransfer):
+            @override
+            def is_incoming(self) -> bool | None:
+                return incoming
+
+        transfer: MoneroTransfer = DirectedTransfer()
+
+        # the method of the base class and is_outgoing() are the ones of C++, which call the override
+        assert MoneroTransfer.is_incoming(transfer) is incoming
+        assert transfer.is_outgoing() is (None if incoming is None else not incoming)
+
+    # MoneroTransfer does not know its direction, which its subclasses have to implement
+    def test_transfer_is_incoming_without_override_raises(self) -> None:
+        with pytest.raises(MoneroError, match="pure virtual"):
+            MoneroTransfer().is_incoming()
