@@ -37,20 +37,10 @@ class MoneroOutgoingTransfer(MoneroTransfer):
         """
         ...
 
-    @typing.overload
-    def merge(self, other: MoneroOutgoingTransfer) -> None:
+    def merge(self, other: MoneroOutgoingTransfer) -> None: # type: ignore[override]
         """
         Merge current outgoing transfer with another one.
 
         :param MoneroOutgoingTransfer other: other outgoing transfer to merge with.
-        """
-        ...
-
-    @typing.overload
-    def merge(self, other: MoneroTransfer) -> None:
-        """
-        Merge current outgoing transfer with another transfer.
-
-        :param MoneroOutgoingTransfer other: other transfer to merge with.
         """
         ...

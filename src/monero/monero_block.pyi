@@ -39,22 +39,11 @@ class MoneroBlock(MoneroBlockHeader):
         """
         ...
 
-    @typing.overload
-    def merge(self, other: MoneroBlock) -> None:
+    def merge(self, other: MoneroBlock) -> None: # type: ignore[override]
         """
         Merge current block with another one.
 
         :param MoneroBlock other: other block to merge with.
-        :raises Exception: on reconciliation error.
-        """
-        ...
-
-    @typing.overload
-    def merge(self, other: MoneroBlockHeader) -> None:
-        """
-        Merge current block with another block header.
-
-        :param MoneroBlockHeader other: block header to merge with.
         :raises Exception: on reconciliation error.
         """
         ...

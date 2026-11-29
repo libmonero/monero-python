@@ -39,21 +39,11 @@ class MoneroOutputWallet(MoneroOutput):
         """
         ...
 
-    @typing.overload
-    def merge(self, other: MoneroOutputWallet) -> None:
+    def merge(self, other: MoneroOutputWallet) -> None: # type: ignore[override]
         """
         Merge current output wallet with another one.
 
         :param MoneroOutputWallet other: other output wallet to merge with.
-        """
-        ...
-
-    @typing.overload
-    def merge(self, other: MoneroOutput) -> None:
-        """
-        Merge current output wallet with another output.
-
-        :param MoneroOutput other: other output to merge with.
         """
         ...
 

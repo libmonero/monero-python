@@ -148,19 +148,10 @@ class MoneroTxWallet(MoneroTx):
         :returns int: total amount spent in current wallet tx.
         """
         ...
-    @typing.overload
-    def merge(self, tgt: MoneroTxWallet) -> None:
+    def merge(self, tgt: MoneroTxWallet) -> None: # type: ignore[override]
         """
         Merge current wallet tx with another one.
 
         :param MoneroTxWallet tgt: another wallet tx to merge with.
-        """
-        ...
-    @typing.overload
-    def merge(self, tgt: MoneroTx) -> None: # type: ignore
-        """
-        Merge current wallet tx with another tx.
-
-        :param MoneroTx tgt: another tx to merge with.
         """
         ...
