@@ -130,6 +130,32 @@ static auto call_without_gil(const Call& call) -> decltype(call()) {
   return call();
 }
 
+// the setters of the keywords of the queries, which refer back to the query that has them as their properties do
+static void set_transferquery_outgoing(const std::shared_ptr<monero_transfer_query>& query, const bool& outgoing) {
+  if (query->m_is_incoming != boost::none && query->m_is_incoming.get() == outgoing) throw monero_error("Transfer query contradicts itself: incoming and outgoing");
+  query->m_is_incoming = !outgoing;
+}
+
+static void set_transferquery_tx_query(const std::shared_ptr<monero_transfer_query>& query, const std::shared_ptr<monero_tx_query>& tx_query) {
+  query->m_tx_query = tx_query;
+  tx_query->m_transfer_query = query;
+}
+
+static void set_txquery_transfer_query(const std::shared_ptr<monero_tx_query>& query, const std::shared_ptr<monero_transfer_query>& transfer_query) {
+  query->m_transfer_query = transfer_query;
+  transfer_query->m_tx_query = query;
+}
+
+static void set_txquery_input_query(const std::shared_ptr<monero_tx_query>& query, const std::shared_ptr<monero_output_query>& input_query) {
+  query->m_input_query = input_query;
+  input_query->m_tx_query = query;
+}
+
+static void set_txquery_output_query(const std::shared_ptr<monero_tx_query>& query, const std::shared_ptr<monero_output_query>& output_query) {
+  query->m_output_query = output_query;
+  output_query->m_tx_query = query;
+}
+
 void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
   // monero_wallet_config
   def_copy_keyword_init(t.py_monero_wallet_config,
@@ -260,8 +286,8 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_transfer
+  def_keyword_init<PyMoneroTransfer>(t.py_monero_transfer, monero_transfer_keywords());
   t.py_monero_transfer
-    .def(py::init<>())
     .def_readwrite("tx", &monero_transfer::m_tx)
     .def_readwrite("account_index", &monero_transfer::m_account_index)
     .def_readwrite("amount", &monero_transfer::m_amount)
@@ -280,8 +306,11 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_incoming_transfer
+  def_keyword_init(t.py_monero_incoming_transfer, std::tuple_cat(monero_transfer_keywords(), std::make_tuple(
+    keyword("address", &monero_incoming_transfer::m_address),
+    keyword("subaddress_index", &monero_incoming_transfer::m_subaddress_index),
+    keyword("num_suggested_confirmations", &monero_incoming_transfer::m_num_suggested_confirmations))));
   t.py_monero_incoming_transfer
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_incoming_transfer::deserialize(json));
     }, py::arg("json"))
@@ -301,8 +330,11 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_outgoing_transfer
+  def_keyword_init(t.py_monero_outgoing_transfer, std::tuple_cat(monero_transfer_keywords(), std::make_tuple(
+    keyword("subaddress_indices", &monero_outgoing_transfer::m_subaddress_indices),
+    keyword("addresses", &monero_outgoing_transfer::m_addresses),
+    keyword("destinations", &monero_outgoing_transfer::m_destinations))));
   t.py_monero_outgoing_transfer
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_outgoing_transfer::deserialize(json));
     }, py::arg("json"))
@@ -318,8 +350,17 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_transfer_query
+  def_keyword_init(t.py_monero_transfer_query, std::tuple_cat(monero_transfer_keywords(), std::make_tuple(
+    keyword("incoming", &monero_transfer_query::m_is_incoming),
+    keyword("address", &monero_transfer_query::m_address),
+    keyword("addresses", &monero_transfer_query::m_addresses),
+    keyword("subaddress_index", &monero_transfer_query::m_subaddress_index),
+    keyword("subaddress_indices", &monero_transfer_query::m_subaddress_indices),
+    keyword("destinations", &monero_transfer_query::m_destinations),
+    keyword("has_destinations", &monero_transfer_query::m_has_destinations),
+    keyword("outgoing", &set_transferquery_outgoing),
+    keyword("tx_query", &set_transferquery_tx_query))));
   t.py_monero_transfer_query
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_transfer_query::deserialize(json));
     }, py::arg("json"))
@@ -363,8 +404,8 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("transfer"), py::arg("query_parent") = true);
 
   // monero_output_wallet
+  def_keyword_init(t.py_monero_output_wallet, monero_output_wallet_keywords());
   t.py_monero_output_wallet
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_output_wallet::deserialize(json));
     }, py::arg("json"))
@@ -385,8 +426,11 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     });
 
   // monero_output_query
+  def_keyword_init(t.py_monero_output_query, std::tuple_cat(monero_output_wallet_keywords(), std::make_tuple(
+    keyword("subaddress_indices", &monero_output_query::m_subaddress_indices),
+    keyword("min_amount", &monero_output_query::m_min_amount),
+    keyword("max_amount", &monero_output_query::m_max_amount))));
   t.py_monero_output_query
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_output_query::deserialize(json));
     }, py::arg("json"))
@@ -421,8 +465,8 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("output"), py::arg("query_parent") = true);
 
   // monero_tx_wallet
+  def_keyword_init(t.py_monero_tx_wallet, monero_tx_wallet_keywords());
   t.py_monero_tx_wallet
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_tx_wallet::deserialize(json));
     }, py::arg("json"))
@@ -480,8 +524,18 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("tgt"));
 
   // monero_tx_query
+  def_keyword_init(t.py_monero_tx_query, std::tuple_cat(monero_tx_wallet_keywords(), std::make_tuple(
+    keyword("hashes", &monero_tx_query::m_hashes),
+    keyword("has_payment_id", &monero_tx_query::m_has_payment_id),
+    keyword("payment_ids", &monero_tx_query::m_payment_ids),
+    keyword("height", &monero_tx_query::m_height),
+    keyword("min_height", &monero_tx_query::m_min_height),
+    keyword("max_height", &monero_tx_query::m_max_height),
+    keyword("include_outputs", &monero_tx_query::m_include_outputs),
+    keyword("transfer_query", &set_txquery_transfer_query),
+    keyword("input_query", &set_txquery_input_query),
+    keyword("output_query", &set_txquery_output_query))));
   t.py_monero_tx_query
-    .def(py::init<>())
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_tx_query::deserialize(json));
     }, py::arg("json"))

@@ -771,13 +771,7 @@ void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
     }, py::arg("other"));
 
   // monero_output
-  def_keyword_init(t.py_monero_output,
-    keyword("key_image", &monero_output::m_key_image),
-    keyword("amount", &monero_output::m_amount),
-    keyword("index", &monero_output::m_index),
-    keyword("stealth_public_key", &monero_output::m_stealth_public_key),
-    keyword("mask", &monero_output::m_mask),
-    keyword("ring_output_indices", &monero_output::m_ring_output_indices));
+  def_keyword_init(t.py_monero_output, monero_output_keywords());
   t.py_monero_output
     .def_static("deserialize", [](const std::string& json) {
       MONERO_CATCH_AND_RETHROW(monero_output::deserialize(json));

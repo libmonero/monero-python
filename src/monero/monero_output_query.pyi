@@ -2,6 +2,7 @@ import typing
 
 from .monero_output_wallet import MoneroOutputWallet
 from .monero_tx_query import MoneroTxQuery
+from .monero_key_image import MoneroKeyImage
 
 
 class MoneroOutputQuery(MoneroOutputWallet):
@@ -45,8 +46,39 @@ class MoneroOutputQuery(MoneroOutputWallet):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero output query."""
+    def __init__(
+        self, *,
+        key_image: MoneroKeyImage | None = None,
+        amount: int | None = None,
+        index: int | None = None,
+        stealth_public_key: str | None = None,
+        mask: str | None = None,
+        ring_output_indices: list[int] | None = None,
+        account_index: int | None = None,
+        subaddress_index: int | None = None,
+        is_spent: bool | None = None,
+        is_frozen: bool | None = None,
+        subaddress_indices: list[int] | None = None,
+        min_amount: int | None = None,
+        max_amount: int | None = None
+    ) -> None:
+        """
+        Initialize a Monero output query. The attributes that are not given keep the values of an empty one.
+
+        :param MoneroKeyImage|None key_image: the key image of the output.
+        :param int|None amount: output amount in atomic-units.
+        :param int|None index: output index.
+        :param str|None stealth_public_key: the public key of the output.
+        :param str|None mask: the output commitment mask (pseudo-out blinding factor) as a hex string.
+        :param list[int]|None ring_output_indices: indices of ring outputs.
+        :param int|None account_index: the index of the account that owns this output.
+        :param int|None subaddress_index: the index of the subaddress that owns this output.
+        :param bool|None is_spent: indicates if the output is spent (`True`) or not (`False`).
+        :param bool|None is_frozen: indicates if the output is frozen (`True`) or not (`False`).
+        :param list[int]|None subaddress_indices: subaddress indices to select (empty for all).
+        :param int|None min_amount: filter outputs below this amount.
+        :param int|None max_amount: filter outputs above this amount.
+        """
         ...
 
     @typing.override

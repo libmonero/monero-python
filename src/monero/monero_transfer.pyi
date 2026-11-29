@@ -12,8 +12,13 @@ class MoneroTransfer(SerializableStruct):
     tx: MoneroTxWallet | None
     """Related wallet transaction."""
 
-    def __init__(self) -> None:
-        """Initialize a Monero transfer."""
+    def __init__(self, *, account_index: int | None = None, amount: int | None = None) -> None:
+        """
+        Initialize a Monero transfer. The attributes that are not given keep the values of an empty one.
+
+        :param int|None account_index: index of the account related to this transfer.
+        :param int|None amount: transfer amount in atomic-units.
+        """
         ...
 
     def copy(self) -> MoneroTransfer:

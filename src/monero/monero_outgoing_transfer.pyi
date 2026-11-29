@@ -24,8 +24,23 @@ class MoneroOutgoingTransfer(MoneroTransfer):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero outgoing transfer."""
+    def __init__(
+        self, *,
+        account_index: int | None = None,
+        amount: int | None = None,
+        subaddress_indices: list[int] | None = None,
+        addresses: list[str] | None = None,
+        destinations: list[MoneroDestination] | None = None
+    ) -> None:
+        """
+        Initialize a Monero outgoing transfer. The attributes that are not given keep the values of an empty one.
+
+        :param int|None account_index: index of the account related to this transfer.
+        :param int|None amount: transfer amount in atomic-units.
+        :param list[int]|None subaddress_indices: subaddresses from which the transfer originated.
+        :param list[str]|None addresses: addresses from which the transfer originated.
+        :param list[MoneroDestination]|None destinations: outgoing transfer destinations.
+        """
         ...
 
     @typing.override

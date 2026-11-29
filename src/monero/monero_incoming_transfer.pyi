@@ -23,8 +23,23 @@ class MoneroIncomingTransfer(MoneroTransfer):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero incoming transfer."""
+    def __init__(
+        self, *,
+        account_index: int | None = None,
+        amount: int | None = None,
+        address: str | None = None,
+        subaddress_index: int | None = None,
+        num_suggested_confirmations: int | None = None
+    ) -> None:
+        """
+        Initialize a Monero incoming transfer. The attributes that are not given keep the values of an empty one.
+
+        :param int|None account_index: index of the account related to this transfer.
+        :param int|None amount: transfer amount in atomic-units.
+        :param str|None address: the address that received funds within this transfer.
+        :param int|None subaddress_index: the subaddress index that received funds within this transfer.
+        :param int|None num_suggested_confirmations: the number of suggested confirmations before moving funds.
+        """
         ...
 
     @typing.override

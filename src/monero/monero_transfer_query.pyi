@@ -51,8 +51,35 @@ class MoneroTransferQuery(MoneroTransfer):
         """
         ...
 
-    def __init__(self) -> None:
-        """Initialize a Monero transfer query."""
+    def __init__(
+        self, *,
+        account_index: int | None = None,
+        amount: int | None = None,
+        incoming: bool | None = None,
+        address: str | None = None,
+        addresses: list[str] | None = None,
+        subaddress_index: int | None = None,
+        subaddress_indices: list[int] | None = None,
+        destinations: list[MoneroDestination] | None = None,
+        has_destinations: bool | None = None,
+        outgoing: bool | None = None,
+        tx_query: MoneroTxQuery | None = None
+    ) -> None:
+        """
+        Initialize a Monero transfer query. The attributes that are not given keep the values of an empty one.
+
+        :param int|None account_index: index of the account related to this transfer.
+        :param int|None amount: transfer amount in atomic-units.
+        :param bool|None incoming: filter incoming or outgoing transfers. `None` for all.
+        :param str|None address: select transfers involving particular address. Empty for all.
+        :param list[str]|None addresses: select transfers involving particular addresses. Empty for all.
+        :param int|None subaddress_index: filter by subaddress index. `None` for all.
+        :param list[int]|None subaddress_indices: select transfers involving particular subaddresses. Empty for all.
+        :param list[MoneroDestination]|None destinations: select transfers involving particular destinations. Empty for all.
+        :param bool|None has_destinations: filter transfers with or without destinations. `None` for all.
+        :param bool|None outgoing: filter incoming or outgoing transfers. `None` for all.
+        :param MoneroTxQuery|None tx_query: related transaction query.
+        """
         ...
 
     @typing.override

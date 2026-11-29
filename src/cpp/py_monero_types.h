@@ -292,6 +292,45 @@ inline auto monero_check_keywords() {
     keyword("is_good", &monero_check::m_is_good));
 }
 
+inline auto monero_output_keywords() {
+  return std::make_tuple(
+    keyword("key_image", &monero_output::m_key_image),
+    keyword("amount", &monero_output::m_amount),
+    keyword("index", &monero_output::m_index),
+    keyword("stealth_public_key", &monero_output::m_stealth_public_key),
+    keyword("mask", &monero_output::m_mask),
+    keyword("ring_output_indices", &monero_output::m_ring_output_indices));
+}
+
+inline auto monero_transfer_keywords() {
+  return std::make_tuple(
+    keyword("account_index", &monero_transfer::m_account_index),
+    keyword("amount", &monero_transfer::m_amount));
+}
+
+inline auto monero_output_wallet_keywords() {
+  return std::tuple_cat(monero_output_keywords(), std::make_tuple(
+    keyword("account_index", &monero_output_wallet::m_account_index),
+    keyword("subaddress_index", &monero_output_wallet::m_subaddress_index),
+    keyword("is_spent", &monero_output_wallet::m_is_spent),
+    keyword("is_frozen", &monero_output_wallet::m_is_frozen)));
+}
+
+inline auto monero_tx_wallet_keywords() {
+  return std::tuple_cat(monero_tx_keywords(), std::make_tuple(
+    keyword("is_incoming", &monero_tx_wallet::m_is_incoming),
+    keyword("is_outgoing", &monero_tx_wallet::m_is_outgoing),
+    keyword("incoming_transfers", &monero_tx_wallet::m_incoming_transfers),
+    keyword("outgoing_transfer", &monero_tx_wallet::m_outgoing_transfer),
+    keyword("note", &monero_tx_wallet::m_note),
+    keyword("input_sum", &monero_tx_wallet::m_input_sum),
+    keyword("output_sum", &monero_tx_wallet::m_output_sum),
+    keyword("change_address", &monero_tx_wallet::m_change_address),
+    keyword("change_amount", &monero_tx_wallet::m_change_amount),
+    keyword("num_dummy_outputs", &monero_tx_wallet::m_num_dummy_outputs),
+    keyword("extra_hex", &monero_tx_wallet::m_extra_hex)));
+}
+
 /**
  * Holds every pybind11 type handle that must be registered before any
  * method is bound, so classes can reference each other (as base classes
