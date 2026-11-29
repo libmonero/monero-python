@@ -3,6 +3,7 @@ import typing
 from .monero_block_header import MoneroBlockHeader
 from .monero_tx import MoneroTx
 
+
 class MoneroBlock(MoneroBlockHeader):
     """Models a Monero block in the blockchain."""
 

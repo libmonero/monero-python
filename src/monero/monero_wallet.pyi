@@ -1,5 +1,6 @@
 import typing
 
+from abc import ABC
 from .monero_wallet_listener import MoneroWalletListener
 from .monero_check_reserve import MoneroCheckReserve
 from .monero_check_tx import MoneroCheckTx
@@ -33,8 +34,7 @@ from .monero_sync_result import MoneroSyncResult
 from .monero_message_signature_result import MoneroMessageSignatureResult
 
 
-
-class MoneroWallet:
+class MoneroWallet(ABC):
     """
     Base wallet with default implementations.
     """

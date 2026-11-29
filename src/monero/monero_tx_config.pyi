@@ -7,6 +7,7 @@ from .monero_tx_priority import MoneroTxPriority
 
 class MoneroTxConfig(SerializableStruct):
     """Configures a transaction to send, sweep, or create a payment URI."""
+
     account_index: int | None
     """Account index to send funds from."""
     address: str | None
@@ -41,6 +42,7 @@ class MoneroTxConfig(SerializableStruct):
     """Subtract fee from outputs."""
     sweep_each_subaddress: bool | None
     """Sweep each wallet subaddress."""
+
     @staticmethod
     def deserialize(config_json: str) -> MoneroTxConfig:
         """
@@ -50,10 +52,12 @@ class MoneroTxConfig(SerializableStruct):
         :returns MoneroTxConfig: deserialized tx config.
         """
         ...
+
     @typing.overload
     def __init__(self) -> None:
         """Initialize a new tx config."""
         ...
+
     @typing.overload
     def __init__(self, config: MoneroTxConfig) -> None:
         """
@@ -62,6 +66,7 @@ class MoneroTxConfig(SerializableStruct):
         :param MoneroTxConfig config: tx config to copy.
         """
         ...
+
     def copy(self) -> MoneroTxConfig:
         """
         Copy current tx config.
@@ -69,6 +74,7 @@ class MoneroTxConfig(SerializableStruct):
         :returns MoneroTxConfig: tx config copy.
         """
         ...
+
     def get_normalized_destinations(self) -> list[MoneroDestination]:
         """
         Get all destinations set in current tx config.
@@ -76,6 +82,7 @@ class MoneroTxConfig(SerializableStruct):
         :returns list[MoneroDestination]: normalized tx config destinations.
         """
         ...
+
     def set_address(self, address: str) -> None:
         """
         Set the address of a single-destination configuration.

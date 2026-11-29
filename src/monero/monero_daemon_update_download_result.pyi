@@ -1,4 +1,5 @@
 import typing
+
 from .monero_daemon_update_check_result import MoneroDaemonUpdateCheckResult
 
 

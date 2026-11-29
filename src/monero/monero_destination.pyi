@@ -1,4 +1,5 @@
 import typing
+
 from .serializable_struct import SerializableStruct
 
 

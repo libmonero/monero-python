@@ -86,6 +86,7 @@ class MoneroTx(SerializableStruct):
     """Transaction version."""
     weight: int | None
     """The weight of this transaction in bytes."""
+
     @staticmethod
     def deserialize(json: str) -> MoneroTx:
         """
@@ -99,6 +100,7 @@ class MoneroTx(SerializableStruct):
     def __init__(self) -> None:
         """Initialize a new Monero transaction."""
         ...
+
     def copy(self) -> MoneroTx:
         """
         Copy current tx.
@@ -106,6 +108,7 @@ class MoneroTx(SerializableStruct):
         :returns MoneroTx: tx copy.
         """
         ...
+
     def get_height(self) -> int | None:
         """
         Get the transaction height.
@@ -113,6 +116,7 @@ class MoneroTx(SerializableStruct):
         :returns int | None: The height of the transaction, if known.
         """
         ...
+
     def merge(self, other: MoneroTx) -> None:
         """
         Merge current tx with another one.
@@ -120,6 +124,7 @@ class MoneroTx(SerializableStruct):
         :param MoneroTx other: other tx to merge with.
         """
         ...
+
     def __lt__(self, other: MoneroTx) -> bool:
         """
         Compare this tx to another by height (see `TxHeightComparator`).

@@ -1,4 +1,5 @@
 import typing
+
 from .monero_rpc_payment_info import MoneroRpcPaymentInfo
 from .monero_tx import MoneroTx
 

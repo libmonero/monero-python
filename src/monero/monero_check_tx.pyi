@@ -1,4 +1,5 @@
 import typing
+
 from .monero_check import MoneroCheck
 
 

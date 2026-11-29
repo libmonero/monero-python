@@ -1,5 +1,7 @@
 import typing
+
 from .monero_rpc_payment_info import MoneroRpcPaymentInfo
+
 
 class MoneroSubmitTxResult(MoneroRpcPaymentInfo):
     """Models the result from submitting a tx to a daemon."""

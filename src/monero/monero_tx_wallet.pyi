@@ -37,6 +37,7 @@ class MoneroTxWallet(MoneroTx):
     """The total output amount sum originated from this transaction."""
     tx_set: MoneroTxSet | None
     """Set of transactions related to current tx."""
+
     @typing.override
     @staticmethod
     def deserialize(json: str) -> MoneroTxWallet:
@@ -51,6 +52,7 @@ class MoneroTxWallet(MoneroTx):
     def __init__(self) -> None:
         """Initialize a new Monero tx wallet."""
         ...
+
     @typing.override
     def copy(self) -> MoneroTxWallet:
         """
@@ -59,6 +61,7 @@ class MoneroTxWallet(MoneroTx):
         :returns MoneroTxWallet: tx wallet copy.
         """
         ...
+
     def filter_inputs_wallet(self, query: MoneroOutputQuery) -> list[MoneroOutputWallet]:
         """
         Filter this tx's inputs in place, keeping only those that meet the query.
@@ -67,6 +70,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroOutputWallet]: inputs that meet all criteria defined in `query`.
         """
         ...
+
     def filter_outputs_wallet(self, query: MoneroOutputQuery) -> list[MoneroOutputWallet]:
         """
         Get outputs filtered by query.
@@ -75,6 +79,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroOutputWallet]: outputs that meets all criteria defined in `query`.
         """
         ...
+
     def filter_transfers(self, query: MoneroTransferQuery) -> list[MoneroTransfer]:
         """
         Get transfers filtered by query.
@@ -83,6 +88,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroTransfer]: transfers that meets all criteria defined in `query`.
         """
         ...
+
     @typing.overload
     def get_outputs_wallet(self) -> list[MoneroOutputWallet]:
         """
@@ -91,6 +97,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroOutputWallet]: wallet outputs defined in current tx.
         """
         ...
+
     @typing.overload
     def get_outputs_wallet(self, query: MoneroOutputQuery) -> list[MoneroOutputWallet]:
         """
@@ -108,6 +115,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroOutputWallet]: wallet inputs defined in current tx.
         """
         ...
+
     @typing.overload
     def get_inputs_wallet(self, query: MoneroOutputQuery) -> list[MoneroOutputWallet]:
         """
@@ -117,6 +125,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroOutputWallet]: wallet inputs filtered by query.
         """
         ...
+
     @typing.overload
     def get_transfers(self) -> list[MoneroTransfer]:
         """
@@ -125,6 +134,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroTransfer]: transfers from tx.
         """
         ...
+
     @typing.overload
     def get_transfers(self, query: MoneroTransferQuery) -> list[MoneroTransfer]:
         """
@@ -134,6 +144,7 @@ class MoneroTxWallet(MoneroTx):
         :returns list[MoneroTransfer]: wallet transfers filtered by query.
         """
         ...
+
     def get_incoming_amount(self) -> int:
         """
         Get total amount received in current tx.
@@ -141,6 +152,7 @@ class MoneroTxWallet(MoneroTx):
         :returns int: total amount received in current wallet tx.
         """
         ...
+
     def get_outgoing_amount(self) -> int:
         """
         Get total amount spent in current tx.
@@ -148,6 +160,7 @@ class MoneroTxWallet(MoneroTx):
         :returns int: total amount spent in current wallet tx.
         """
         ...
+
     def merge(self, tgt: MoneroTxWallet) -> None: # type: ignore[override]
         """
         Merge current wallet tx with another one.

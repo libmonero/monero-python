@@ -11,6 +11,7 @@ class MoneroTxQuery(MoneroTxWallet):
 
     All transactions are returned except those that do not meet the criteria defined in this query.
     """
+
     has_payment_id: bool | None
     """Get transactions that have a payment id."""
     hashes: list[str]
@@ -35,6 +36,20 @@ class MoneroTxQuery(MoneroTxWallet):
     """Get transactions with specific payment ids."""
     transfer_query: MoneroTransferQuery | None
     """Query to apply on transaction wallet transfer."""
+
+    @staticmethod
+    def decontextualize(query: MoneroTxQuery) -> MoneroTxQuery:
+        """
+        Remove query criteria which require looking up other transfers/outputs to fulfill the query.
+
+        Clears `is_incoming`, `is_outgoing`, `transfer_query`, `input_query` and `output_query`.
+        Mutates `query` in place.
+
+        :param MoneroTxQuery query: the query to decontextualize.
+        :returns MoneroTxQuery: a reference to `query`, for convenience.
+        """
+        ...
+
     @staticmethod
     def deserialize_from_block(tx_query_json: str) -> MoneroTxQuery:
         """
@@ -44,6 +59,7 @@ class MoneroTxQuery(MoneroTxWallet):
         :returns MoneroTxQuery: deserialized tx query.
         """
         ...
+
     @typing.override
     @staticmethod
     def deserialize(json: str) -> MoneroTxQuery:
@@ -58,6 +74,7 @@ class MoneroTxQuery(MoneroTxWallet):
     def __init__(self) -> None:
         """Initialize a new Monero transaction query."""
         ...
+
     @typing.override
     def copy(self) -> MoneroTxQuery:
         """
@@ -66,6 +83,7 @@ class MoneroTxQuery(MoneroTxWallet):
         :returns MoneroTxQuery: tx query copy.
         """
         ...
+
     def meets_criteria(self, tx: MoneroTxWallet, query_children: bool = True) -> bool:
         """
         Check if transaction wallet meets all criteria defined in this query.
@@ -73,18 +91,5 @@ class MoneroTxQuery(MoneroTxWallet):
         :param MoneroTxWallet tx: Tx to check if meets criteria defined in this query.
         :param bool query_children: Query child data.
         :returns bool: `True` if `tx` meets all criteria defined in this query, `False` otherwise.
-        """
-        ...
-
-    @staticmethod
-    def decontextualize(query: MoneroTxQuery) -> MoneroTxQuery:
-        """
-        Remove query criteria which require looking up other transfers/outputs to fulfill the query.
-
-        Clears `is_incoming`, `is_outgoing`, `transfer_query`, `input_query` and `output_query`.
-        Mutates `query` in place.
-
-        :param MoneroTxQuery query: the query to decontextualize.
-        :returns MoneroTxQuery: a reference to `query`, for convenience.
         """
         ...

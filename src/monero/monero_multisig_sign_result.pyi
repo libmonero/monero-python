@@ -6,7 +6,6 @@ class MoneroMultisigSignResult(SerializableStruct):
 
     signed_multisig_tx_hex: str | None
     """Multisig transaction in hex format."""
-
     tx_hashes: list[str]
     """List of transaction hash."""
 

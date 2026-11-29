@@ -11,6 +11,7 @@ class MoneroTxSet(SerializableStruct):
     hex string which is needed in order to sign and submit the multisig
     transactions.
     """
+
     multisig_tx_hex: str | None
     """
     Serialized multisig transaction data produced when a multisig wallet creates transactions;
@@ -29,6 +30,7 @@ class MoneroTxSet(SerializableStruct):
     Serialized unsigned transaction data produced by a view-only wallet's `create_tx()` /
     `create_txs()`; transfer it to the offline spend wallet and call `MoneroWallet.sign_txs()`.
     """
+
     @staticmethod
     def deserialize(tx_set_json: str) -> MoneroTxSet:
         """
@@ -38,6 +40,7 @@ class MoneroTxSet(SerializableStruct):
         :returns MoneroTxSet: The deserialized transaction set.
         """
         ...
+
     def __init__(self) -> None:
         """Initialize a Monero transaction set."""
         ...

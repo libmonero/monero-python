@@ -1,6 +1,6 @@
 import typing
 
-from typing import Any
+from abc import ABC
 from .monero_output_wallet import MoneroOutputWallet
 from .monero_block import MoneroBlock
 from .monero_transfer import MoneroTransfer
@@ -11,7 +11,7 @@ from .monero_network_type import MoneroNetworkType
 from .monero_integrated_address import MoneroIntegratedAddress
 
 
-class MoneroUtils:
+class MoneroUtils(ABC):
     """Collection of Monero utilities."""
 
     @staticmethod
@@ -25,7 +25,7 @@ class MoneroUtils:
         ...
 
     @staticmethod
-    def binary_to_dict(bin: bytes) -> dict[Any, Any]:
+    def binary_to_dict(bin: bytes) -> dict[typing.Any, typing.Any]:
         """
         Deserialize a dictionary from binary format.
 
@@ -75,7 +75,7 @@ class MoneroUtils:
         ...
 
     @staticmethod
-    def dict_to_binary(dictionary: dict[Any, Any]) -> bytes:
+    def dict_to_binary(dictionary: dict[typing.Any, typing.Any]) -> bytes:
         """
         Converts a dictionary into binary format.
 

@@ -7,7 +7,7 @@ class MoneroPruneResult(SerializableStruct):
     is_pruned: bool | None
     """Indicates if blockchain is pruned."""
     pruning_seed: int | None
-    """Blockheight at which pruning began."""
+    """Block height at which pruning began."""
 
     @staticmethod
     def deserialize(json: str) -> MoneroPruneResult:

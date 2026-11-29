@@ -1,4 +1,5 @@
 import typing
+
 from .monero_peer import MoneroPeer
 from .monero_rpc_payment_info import MoneroRpcPaymentInfo
 from .monero_connection_span import MoneroConnectionSpan
