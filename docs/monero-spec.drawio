@@ -2189,7 +2189,7 @@
         <mxCell id="QYUe6zCbC_x82nWfNGpH-65" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;fontStyle=0" value="get_output_histogram(amounts: list[int], min_count: Optional[int], max_count: Optional[int], is_unlocked: Optional[bool],&#10;    recent_cutoff: Optional[int]) -&gt; list[MoneroOutputHistogramEntry]" vertex="1">
           <mxGeometry height="38" width="814" y="122" as="geometry" />
         </mxCell>
-        <mxCell id="QYUe6zCbC_x82nWfNGpH-143" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="start_mining(address: str, num_threads: int, is_background: bool, ignore_battery: bool) -&gt; None" vertex="1">
+        <mxCell id="QYUe6zCbC_x82nWfNGpH-143" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="start_mining(address: str, num_threads: Optional[int], is_background: Optional[bool], ignore_battery: Optional[bool]) -&gt; None" vertex="1">
           <mxGeometry height="26" width="814" y="160" as="geometry" />
         </mxCell>
         <mxCell id="QYUe6zCbC_x82nWfNGpH-144" parent="sync-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Verdana;" value="stop_mining() -&gt; None" vertex="1">

@@ -755,14 +755,14 @@ class MoneroDaemon:
         """
         ...
 
-    def start_mining(self, address: str, num_threads: int, is_background: bool, ignore_battery: bool) -> None:
+    def start_mining(self, address: str, num_threads: int | None, is_background: bool | None, ignore_battery: bool | None) -> None:
         """
         Start mining.
 
         :param str address: is the address given miner rewards if the daemon mines a block.
-        :param int num_threads: is the number of mining threads to run.
-        :param bool is_background: specifies if the miner should run in the background or not.
-        :param bool ignore_battery: specifies if the battery state (e.g. on laptop) should be ignored or not.
+        :param int|None num_threads: is the number of mining threads to run.
+        :param bool|None is_background: specifies if the miner should run in the background or not.
+        :param bool|None ignore_battery: specifies if the battery state (e.g. on laptop) should be ignored or not.
         """
         ...
 
