@@ -45,8 +45,15 @@ endif()
 
 if(ENABLE_COVERAGE)
   message(STATUS "Coverage enabled")
-  add_compile_options(--coverage -O0 -g -fprofile-update=atomic)
+  add_compile_options(--coverage -O0 -g)
   add_link_options(--coverage)
+  # ccache 4.9 does not know -fprofile-update and does not cache a file compiled with it, unless it is told to pass it on as it is.
+  # Only ccache itself has the option, not a launcher such as sccache
+  if(CMAKE_CXX_COMPILER_LAUNCHER MATCHES "(^|/)ccache(\\.exe)?$")
+    add_compile_options("SHELL:--ccache-skip -fprofile-update=atomic")
+  else()
+    add_compile_options(-fprofile-update=atomic)
+  endif()
   # pybind11 leaves LTO off when this is defined: with -O0 it only makes the link slow
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
