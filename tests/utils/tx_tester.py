@@ -228,8 +228,3 @@ class TxTester:
         self._test_pruning()
 
         # TODO test failed tx
-
-        # TODO implement extra copy
-        # test deep copy
-        #if ctx.do_not_test_copy is not True:
-        #    cls.test_tx_copy(tx, ctx)

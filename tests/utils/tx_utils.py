@@ -35,13 +35,15 @@ class TxUtils(ABC):
         AssertUtils.assert_equals(tx, copy)
         assert copy is not tx
 
-        # test different input references
-        if len(copy.inputs) == 0:
-            assert len(tx.inputs) == 0
-        else:
-            assert copy.inputs != tx.inputs
-            for i, output in enumerate(copy.outputs):
-                assert tx.outputs[i].amount == output.amount
+        # test different input and output references: the vectors compare by value, so the references of their elements
+        assert len(copy.inputs) == len(tx.inputs)
+        assert len(copy.outputs) == len(tx.outputs)
+        for original, copied in zip([*tx.inputs, *tx.outputs], [*copy.inputs, *copy.outputs]):
+            assert copied is not original
+            assert copied.amount == original.amount
+            assert copied.tx is copy
+            if original.key_image is not None:
+                assert copied.key_image is not original.key_image
 
         # test copied tx
         ctx: TestContext = TestContext(context)
@@ -69,6 +71,10 @@ class TxUtils(ABC):
         logger.debug(f"Testing tx: {tx.serialize()}. Context: {ctx.serialize()}")
         tester: TxTester = TxTester(tx, ctx)
         tester.run()
+
+        # test deep copy
+        if ctx.do_not_test_copy is not True:
+            cls.test_tx_copy(tx, ctx)
 
     @classmethod
     def test_miner_tx(cls, miner_tx: Optional[MoneroTx]) -> None:

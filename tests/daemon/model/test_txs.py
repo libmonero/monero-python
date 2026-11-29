@@ -182,6 +182,59 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         assert copy.inputs[0].amount == 1234
         assert copy.inputs[0].tx is copy
 
+    # The copy of a tx equals it and shares nothing with it, so changing the copy leaves the tx as it was
+    def test_tx_copy_is_deep(self) -> None:
+        tx_input: MoneroOutput = MoneroOutput(
+            amount=1, key_image=MoneroKeyImage(hex="1" * 64, signature="signature"), ring_output_indices=[2, 3]
+        )
+        tx_output: MoneroOutput = MoneroOutput(amount=4, index=5, stealth_public_key="2" * 64, mask="3" * 64)
+        tx: MoneroTx = MoneroTx(
+            hash="a" * 64, fee=7500000, inputs=[tx_input], outputs=[tx_output], output_indices=[6, 7], extra=[8, 9],
+            signatures=["signature"]
+        )
+        tx_input.tx = tx
+        tx_output.tx = tx
+        tx.block = MoneroBlock(height=10, txs=[tx])
+        original: str = tx.serialize()
+
+        tx_copy: MoneroTx = tx.copy()
+
+        # the copy is equal and not in a block
+        assert tx_copy is not tx
+        assert tx_copy == tx
+        assert tx_copy.block is None
+
+        # its inputs and outputs are copies too, which are in the copy
+        assert tx_copy.inputs[0] is not tx_input
+        assert tx_copy.outputs[0] is not tx_output
+        assert tx_copy.inputs[0].tx is tx_copy
+        assert tx_copy.outputs[0].tx is tx_copy
+        assert tx_input.tx is tx
+        assert tx_output.tx is tx
+
+        # change the copy, also its lists and its nested objects
+        key_image_copy: MoneroKeyImage | None = tx_copy.inputs[0].key_image
+        assert key_image_copy is not None
+        key_image_copy.hex = "b" * 64
+        tx_copy.inputs[0].ring_output_indices.append(100)
+        tx_copy.outputs[0].amount = 100
+        tx_copy.outputs.append(MoneroOutput())
+        tx_copy.output_indices.append(100)
+        tx_copy.extra.append(100)
+        tx_copy.signatures.append("other")
+        assert list(tx_copy.extra) == [8, 9, 100]
+
+        # the tx is as it was
+        assert tx_input.key_image is not None
+        assert tx_input.key_image.hex == "1" * 64
+        assert list(tx_input.ring_output_indices) == [2, 3]
+        assert tx_output.amount == 4
+        assert len(tx.outputs) == 1
+        assert list(tx.output_indices) == [6, 7]
+        assert list(tx.extra) == [8, 9]
+        assert list(tx.signatures) == ["signature"]
+        assert tx.serialize() == original
+
     def test_tx_merge(self) -> None:
         a: MoneroTx = MoneroTx()
         a.hash = "a" * 64
