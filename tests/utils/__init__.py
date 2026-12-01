@@ -39,6 +39,7 @@ from .daemon_notification_collector import DaemonNotificationCollector
 from .fake_daemon_rpc_server import FakeDaemonRpcServer
 from .fake_wallet_rpc_server import FakeWalletRpcServer
 from .fake_raw_rpc_server import FakeRawRpcServer
+from .malicious_server import MaliciousCallResult, MaliciousDaemonServer, MaliciousRpcServer, MaliciousWalletRpcServer, Verdict
 from .wallet_notification_collector import WalletNotificationCollector
 from .wallet_notifications_tester import WalletNotificationsTester
 from .submit_then_relay_tx_tester import SubmitThenRelayTxTester
@@ -113,5 +114,10 @@ __all__ = [
     'DaemonNotificationCollector',
     'FakeDaemonRpcServer',
     'FakeWalletRpcServer',
-    'FakeRawRpcServer'
+    'FakeRawRpcServer',
+    'MaliciousCallResult',
+    'MaliciousDaemonServer',
+    'MaliciousRpcServer',
+    'MaliciousWalletRpcServer',
+    'Verdict'
 ]
