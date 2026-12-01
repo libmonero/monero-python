@@ -288,6 +288,13 @@ class TestMoneroWalletFullKeysAndAddresses(FullWalletSupport, BaseTestMoneroWall
     """Full wallet keys and addresses integration tests."""
 
 
+_NO_PUBLIC_KEY_QUERY: str = (
+    "TODO monero-cpp: the query_key method of monero-wallet-rpc only knows the mnemonic, view_key and spend_key key types, and answers "
+    "'key_type ... not found' for public_view_key and public_spend_key, which monero-cpp asks for. "
+    "It could derive them from the primary address"
+)
+
+
 @pytest.mark.integration
 class TestMoneroWalletRpcKeysAndAddresses(RpcWalletSupport, BaseTestMoneroWalletKeysAndAddresses):
     """Rpc wallet keys and addresses integration tests."""
@@ -306,12 +313,12 @@ class TestMoneroWalletRpcKeysAndAddresses(RpcWalletSupport, BaseTestMoneroWallet
     def test_get_seed_language(self, wallet: MoneroWallet) -> None:
         return super().test_get_seed_language(wallet)
 
-    @pytest.mark.xfail(reason="TODO monero-project")
+    @pytest.mark.xfail(reason=_NO_PUBLIC_KEY_QUERY)
     @override
     def test_get_public_view_key(self, wallet: MoneroWallet) -> None:
         return super().test_get_public_view_key(wallet)
 
-    @pytest.mark.xfail(reason="TODO monero-project")
+    @pytest.mark.xfail(reason=_NO_PUBLIC_KEY_QUERY)
     @override
     def test_get_public_spend_key(self, wallet: MoneroWallet) -> None:
         return super().test_get_public_spend_key(wallet)
