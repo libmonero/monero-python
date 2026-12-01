@@ -377,14 +377,10 @@ class TestUtils(ABC):
         :param MoneroRpcConnection daemon_connection: rpc daemon connection.
         :returns MoneroWalletConfig: full wallet test configuration.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = cls.WALLET_FULL_PATH
-        config.password = cls.WALLET_PASSWORD
-        config.network_type = cls.NETWORK_TYPE
-        config.seed = cls.SEED
-        config.server = daemon_connection
-        config.restore_height = cls.FIRST_RECEIVE_HEIGHT
-        config.regtest = cls.REGTEST
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path=cls.WALLET_FULL_PATH, password=cls.WALLET_PASSWORD, network_type=cls.NETWORK_TYPE, seed=cls.SEED,
+            server=daemon_connection, restore_height=cls.FIRST_RECEIVE_HEIGHT, regtest=cls.REGTEST
+        )
 
         return config
 
@@ -443,10 +439,7 @@ class TestUtils(ABC):
         :returns MoneroWalletFull: disconnected full test wallet.
         """
         if cls._WALLET_FULL_OFFLINE is None or cls._WALLET_FULL_OFFLINE.is_closed():
-            config: MoneroWalletConfig = MoneroWalletConfig()
-            config.path = ""
-            config.password = cls.WALLET_PASSWORD
-            config.network_type = cls.NETWORK_TYPE
+            config: MoneroWalletConfig = MoneroWalletConfig(path="", password=cls.WALLET_PASSWORD, network_type=cls.NETWORK_TYPE)
             cls._WALLET_FULL_OFFLINE = MoneroWalletFull.create_wallet(config)
         return cls._WALLET_FULL_OFFLINE
 
@@ -533,11 +526,10 @@ class TestUtils(ABC):
                 # -1 returned when wallet does not exist or fails to open e.g. it's already open by another application
                 if e.code == -1:
                     # create wallet
-                    config = MoneroWalletConfig()
-                    config.path = cls.WALLET_NAME
-                    config.password = cls.WALLET_PASSWORD
-                    config.seed = cls.SEED
-                    config.restore_height = cls.FIRST_RECEIVE_HEIGHT
+                    config = MoneroWalletConfig(
+                        path=cls.WALLET_NAME, password=cls.WALLET_PASSWORD, seed=cls.SEED,
+                        restore_height=cls.FIRST_RECEIVE_HEIGHT
+                    )
                     cls._WALLET_RPC.create_wallet(config)
                 else:
                     raise
@@ -627,14 +619,10 @@ class TestUtils(ABC):
         # create ground truth wallet
         daemon_connection: MoneroRpcConnection = MoneroRpcConnection(cls.DAEMON_RPC_URI, cls.DAEMON_RPC_USERNAME, cls.DAEMON_RPC_PASSWORD)
         path: str = cls.TEST_WALLETS_DIR + "/gt_wallet_" + GenUtils.current_timestamp_str()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.password = cls.WALLET_PASSWORD
-        config.network_type = network_type
-        config.seed = seed
-        config.server = daemon_connection
-        config.restore_height = restore_height
-        config.regtest = cls.REGTEST
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path=path, password=cls.WALLET_PASSWORD, network_type=network_type, seed=seed, server=daemon_connection,
+            restore_height=restore_height, regtest=cls.REGTEST
+        )
 
         if start_height is None:
             start_height = 0 if restore_height is None else restore_height

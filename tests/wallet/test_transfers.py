@@ -41,9 +41,9 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
             # get transfers by subaddress index
             subaddress_transfers: list[MoneroTransfer] = []
             for subaddress in account.subaddresses:
-                subaddress_query: MoneroTransferQuery = MoneroTransferQuery()
-                subaddress_query.account_index = subaddress.account_index
-                subaddress_query.subaddress_index = subaddress.index
+                subaddress_query: MoneroTransferQuery = MoneroTransferQuery(
+                    account_index=subaddress.account_index, subaddress_index=subaddress.index
+                )
                 transfers: list[MoneroTransfer] = WalletTransfersUtils.get_and_test_transfers(wallet, subaddress_query, None, None)
 
                 for transfer in transfers:
@@ -236,10 +236,9 @@ class BaseTestMoneroWalletTransfers(BaseTestMoneroWallet):
         subaddress_idx: int | None = in_transfers[0].subaddress_index
         assert account_idx is not None
         assert subaddress_idx is not None
-        query: MoneroTransferQuery = MoneroTransferQuery()
-        query.amount = amount
-        query.account_index = account_idx
-        query.subaddress_index = subaddress_idx
+        query: MoneroTransferQuery = MoneroTransferQuery(
+            amount=amount, account_index=account_idx, subaddress_index=subaddress_idx
+        )
         query.tx_query = MoneroTxQuery()
         query.tx_query.is_confirmed = True
         in_transfers = wallet.get_incoming_transfers(query)

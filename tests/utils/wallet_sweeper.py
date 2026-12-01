@@ -71,10 +71,9 @@ class WalletSweeper:
 
         # sweep funds
         destination: str = self._wallet.get_primary_address()
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = destination
-        config.sweep_each_subaddress = self._sweep_each_subaddress
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            address=destination, sweep_each_subaddress=self._sweep_each_subaddress, relay=True
+        )
         copy: MoneroTxConfig = config.copy()
         txs: list[MoneroTxWallet] = self._wallet.sweep_unlocked(config)
         # config is unchanged
@@ -89,11 +88,10 @@ class WalletSweeper:
         assert len(txs) > 0
         for tx in txs:
             assert tx.outgoing_transfer is not None
-            config = MoneroTxConfig()
-            config.address = destination
-            config.account_index = tx.outgoing_transfer.account_index
-            config.sweep_each_subaddress = self._sweep_each_subaddress
-            config.relay = True
+            config = MoneroTxConfig(
+                address=destination, account_index=tx.outgoing_transfer.account_index,
+                sweep_each_subaddress=self._sweep_each_subaddress, relay=True
+            )
 
             ctx: TxContext = TxContext()
             ctx.wallet = self._wallet

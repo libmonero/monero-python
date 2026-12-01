@@ -22,12 +22,9 @@ class BaseTestMoneroWalletUpdateLocked(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NOTIFICATIONS is False, reason="TEST_NOTIFICATIONS disabled")
     @pytest.mark.flaky(reruns=5, reruns_delay=10, only_rerun=["Daemon is busy", r"Cannot reconcile integrals:.*m_is_incoming"])
     def test_update_locked_same_account(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE
-        config.account_index = 0
-        config.can_split = False
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE, account_index=0, can_split=False, relay=True
+        )
         WalletSendUtils.test_send_and_update_txs(daemon, wallet, config)
 
     # Can update split locked txs sent from/to the same account as blocks are added to the chain
@@ -36,12 +33,9 @@ class BaseTestMoneroWalletUpdateLocked(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.LITE_MODE, reason="LITE_MODE enabled")
     @pytest.mark.flaky(reruns=5, reruns_delay=10, only_rerun=["Daemon is busy", r"Cannot reconcile integrals:.*m_is_incoming"])
     def test_update_locked_same_account_split(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE
-        config.account_index = 0
-        config.can_split = True
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE, account_index=0, can_split=True, relay=True
+        )
         WalletSendUtils.test_send_and_update_txs(daemon, wallet, config)
 
     # TODO on wallet full is flaky due to `Cannot reconcile integrals:  0 vs  1. tx wallet m_is_incoming` error
@@ -51,12 +45,10 @@ class BaseTestMoneroWalletUpdateLocked(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.LITE_MODE, reason="LITE_MODE enabled")
     @pytest.mark.flaky(reruns=5, reruns_delay=10, only_rerun=["Daemon is busy", r"Cannot reconcile integrals:.*m_is_incoming"])
     def test_update_locked_different_accounts(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = wallet.get_subaddress(1, 0).address
-        config.amount = TxWalletUtils.MAX_FEE
-        config.account_index = 0
-        config.can_split = False
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            address=wallet.get_subaddress(1, 0).address, amount=TxWalletUtils.MAX_FEE, account_index=0, can_split=False,
+            relay=True
+        )
         WalletSendUtils.test_send_and_update_txs(daemon, wallet, config)
 
     # Can update locked, split txs sent from/to different accounts as blocks are added to the chain
@@ -65,12 +57,10 @@ class BaseTestMoneroWalletUpdateLocked(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.LITE_MODE, reason="LITE_MODE enabled")
     @pytest.mark.flaky(reruns=5, reruns_delay=10, only_rerun=["Daemon is busy", r"Cannot reconcile integrals:.*m_is_incoming"])
     def test_update_locked_different_accounts_split(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = wallet.get_subaddress(1, 0).address
-        config.amount = TxWalletUtils.MAX_FEE
-        config.account_index = 0
-        config.can_split = True
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            address=wallet.get_subaddress(1, 0).address, amount=TxWalletUtils.MAX_FEE, account_index=0, can_split=True,
+            relay=True
+        )
         WalletSendUtils.test_send_and_update_txs(daemon, wallet, config)
 
 

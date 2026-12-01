@@ -55,10 +55,9 @@ class TestMoneroWalletFullOffline(BaseTestClass):
 
     # Can be moved
     def test_move_to(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = ""
-        config.password = Utils.WALLET_PASSWORD
-        config.network_type = MoneroNetworkType.MAINNET
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path="", password=Utils.WALLET_PASSWORD, network_type=MoneroNetworkType.MAINNET
+        )
         wallet: MoneroWalletFull = MoneroWalletFull.create_wallet(config)
         try:
             seed: str = wallet.get_seed()
@@ -95,10 +94,9 @@ class TestMoneroWalletFullOffline(BaseTestClass):
 
     # Can export and import wallet files
     def test_export_and_import_wallet_files(self) -> None:
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = ""
-        config.password = Utils.WALLET_PASSWORD
-        config.network_type = MoneroNetworkType.MAINNET
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path="", password=Utils.WALLET_PASSWORD, network_type=MoneroNetworkType.MAINNET
+        )
         wallet: MoneroWalletFull = MoneroWalletFull.create_wallet(config)
         from_keys: MoneroWalletFull | None = None
         from_both: MoneroWalletFull | None = None

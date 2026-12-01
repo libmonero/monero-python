@@ -59,11 +59,9 @@ class BaseTestMoneroWalletListeners(BaseTestMoneroWallet):
             TestUtils.WALLET_TX_TRACKER.wait_for_unlocked_balance(wallet, 0, None, TxWalletUtils.MAX_FEE)
 
             # send funds to the receiver
-            tx_config: MoneroTxConfig = MoneroTxConfig()
-            tx_config.account_index = 0
-            tx_config.address = receiver.get_primary_address()
-            tx_config.amount = TxWalletUtils.MAX_FEE
-            tx_config.relay = True
+            tx_config: MoneroTxConfig = MoneroTxConfig(
+                account_index=0, address=receiver.get_primary_address(), amount=TxWalletUtils.MAX_FEE, relay=True
+            )
             sent_tx: MoneroTxWallet = wallet.create_tx(tx_config)
             assert sent_tx.hash is not None
 

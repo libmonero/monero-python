@@ -90,11 +90,10 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
 
         # create txs to send funds from a subaddress in the multisig wallet
         logger.info("Sending")
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.address = wallet.get_address(account_idx, 0)
-        config.amount = TxWalletUtils.MAX_FEE
-        config.account_index = account_idx
-        config.subaddress_indices = [0]
+        config: MoneroTxConfig = MoneroTxConfig(
+            address=wallet.get_address(account_idx, 0), amount=TxWalletUtils.MAX_FEE, account_index=account_idx,
+            subaddress_indices=[0]
+        )
         txs: list[MoneroTxWallet] = participant.create_txs(config)
         assert len(txs) > 0
         tx_set: MoneroTxSet | None = txs[0].tx_set
@@ -124,10 +123,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
         assert len(outputs) > 0
         assert outputs[0].is_spent is False
         assert outputs[0].key_image is not None
-        sweep_config: MoneroTxConfig = MoneroTxConfig()
-        sweep_config.address = return_address
-        sweep_config.key_image = outputs[0].key_image.hex
-        sweep_config.relay = True
+        sweep_config: MoneroTxConfig = MoneroTxConfig(address=return_address, key_image=outputs[0].key_image.hex, relay=True)
         tx_set = participant.sweep_output(sweep_config).tx_set
         assert tx_set is not None
         self._test_multisig_tx_set(tx_set)
@@ -262,10 +258,7 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
 
         # restore participant from multisig seed
         self._close_wallet(participant)
-        restore_config: MoneroWalletConfig = MoneroWalletConfig()
-        restore_config.restore_height = daemon.get_height()
-        restore_config.seed = seed
-        restore_config.is_multisig = True
+        restore_config: MoneroWalletConfig = MoneroWalletConfig(restore_height=daemon.get_height(), seed=seed, is_multisig=True)
         participant = self._create_wallet(restore_config)
         participants[0] = participant
         MoneroUtils.validate_address(participant.get_primary_address(), Utils.NETWORK_TYPE)
@@ -354,10 +347,9 @@ class BaseTestMoneroWalletMultisig(BaseTestMoneroWallet):
 
         # attempt creating and relaying transaction without synchronizing with participants
         return_address: str = wallet.get_primary_address()  # funds will be returned to this address from the multisig wallet
-        unsynced_config: MoneroTxConfig = MoneroTxConfig()
-        unsynced_config.account_index = account_idx
-        unsynced_config.address = return_address
-        unsynced_config.amount = TxWalletUtils.MAX_FEE * 3
+        unsynced_config: MoneroTxConfig = MoneroTxConfig(
+            account_index=account_idx, address=return_address, amount=TxWalletUtils.MAX_FEE * 3
+        )
         with pytest.raises(Exception) as exc_info:
             participant.create_txs(unsynced_config)
         assert str(exc_info.value) == "No transaction created"

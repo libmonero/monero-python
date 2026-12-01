@@ -37,8 +37,7 @@ class BaseTestMoneroWalletProofs(BaseTestMoneroWallet):
         # get random txs that are confirmed and have outgoing destinations
         txs: list[MoneroTxWallet] = []
         try:
-            query: MoneroTxQuery = MoneroTxQuery()
-            query.is_confirmed = True
+            query: MoneroTxQuery = MoneroTxQuery(is_confirmed=True)
             query.transfer_query = MoneroTransferQuery()
             query.transfer_query.has_destinations = True
             txs = WalletTxsUtils.get_random_transactions(wallet, query, 1, WalletUtils.MAX_TX_PROOFS)

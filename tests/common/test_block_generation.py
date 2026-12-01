@@ -20,10 +20,10 @@ class _Daemon:
     def get_info(self) -> MoneroDaemonInfo:
         if self._fails:
             raise RuntimeError("no node")
-        info: MoneroDaemonInfo = MoneroDaemonInfo()
-        info.difficulty_low = self._difficulty & ((1 << 64) - 1)
-        info.difficulty_high = self._difficulty >> 64
-        info.is_regtest = self._is_regtest
+        info: MoneroDaemonInfo = MoneroDaemonInfo(
+            difficulty_low=self._difficulty & ((1 << 64) - 1), difficulty_high=self._difficulty >> 64,
+            is_regtest=self._is_regtest
+        )
         return info
 
 

@@ -37,10 +37,9 @@ class TestMoneroWalletSupport(BaseTestClass):
     def wallets(cls) -> dict[str, MoneroWallet]:
         """A wallet of each type, of its own: the calls change and close them. None of them reaches the network: the full one has no
         daemon and the rpc one has no server, so their calls fail at once when they are implemented."""
-        full_config: MoneroWalletConfig = MoneroWalletConfig()
-        full_config.path = ""
-        full_config.password = Utils.WALLET_PASSWORD
-        full_config.network_type = Utils.NETWORK_TYPE
+        full_config: MoneroWalletConfig = MoneroWalletConfig(
+            path="", password=Utils.WALLET_PASSWORD, network_type=Utils.NETWORK_TYPE
+        )
         keys_config: MoneroWalletConfig = MoneroWalletConfig(network_type=Utils.NETWORK_TYPE)
         return {
             "full": MoneroWalletFull.create_wallet(full_config),

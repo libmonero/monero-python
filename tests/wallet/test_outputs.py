@@ -57,9 +57,9 @@ class BaseTestMoneroWalletOutputs(BaseTestMoneroWallet):
             # get outputs by subaddress index
             subaddress_outputs: list[MoneroOutputWallet] = []
             for subaddress in account.subaddresses:
-                subaddr_query: MoneroOutputQuery = MoneroOutputQuery()
-                subaddr_query.account_index = account.index
-                subaddr_query.subaddress_index = subaddress.index
+                subaddr_query: MoneroOutputQuery = MoneroOutputQuery(
+                    account_index=account.index, subaddress_index=subaddress.index
+                )
                 outputs: list[MoneroOutputWallet] = OutputUtils.get_and_test_outputs(wallet, subaddr_query, subaddress.is_used)
                 for output in outputs:
                     assert subaddress.account_index == output.account_index

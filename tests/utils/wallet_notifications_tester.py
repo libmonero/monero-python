@@ -177,10 +177,9 @@ class WalletNotificationsTester:
         if self.sweep_output:
             ctx.is_sweep_response = True
             ctx.is_sweep_output_response = True
-            output_query: MoneroOutputQuery = MoneroOutputQuery()
-            output_query.is_spent = False
-            output_query.account_index = 0
-            output_query.min_amount = TxWalletUtils.MAX_FEE * 5
+            output_query: MoneroOutputQuery = MoneroOutputQuery(
+                is_spent=False, account_index=0, min_amount=TxWalletUtils.MAX_FEE * 5
+            )
             unlocked_query: MoneroTxQuery = MoneroTxQuery(is_locked=False)
             output_query.set_tx_query(unlocked_query, True)
             outputs: list[MoneroOutputWallet] = sender.get_outputs(output_query)
@@ -530,10 +529,9 @@ class WalletNotificationsTester:
 
     @staticmethod
     def _output(amount: int, account_index: int, subaddress_index: int) -> MoneroOutputWallet:
-        output: MoneroOutputWallet = MoneroOutputWallet()
-        output.amount = amount
-        output.account_index = account_index
-        output.subaddress_index = subaddress_index
+        output: MoneroOutputWallet = MoneroOutputWallet(
+            amount=amount, account_index=account_index, subaddress_index=subaddress_index
+        )
         return output
 
     @staticmethod

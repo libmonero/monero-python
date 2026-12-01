@@ -128,10 +128,7 @@ class ViewOnlyAndOfflineWalletTester:
         assert self._wallet.get_balance() == self._view_only_wallet.get_balance()
 
         # create unsigned tx using view-only wallet
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.account_index = 0
-        tx_config.address = primary_address
-        tx_config.amount = TxWalletUtils.MAX_FEE * 3
+        tx_config: MoneroTxConfig = MoneroTxConfig(account_index=0, address=primary_address, amount=TxWalletUtils.MAX_FEE * 3)
         unsigned_tx: MoneroTxWallet = self._view_only_wallet.create_tx(tx_config)
         assert unsigned_tx.tx_set is not None
         assert unsigned_tx.tx_set.unsigned_tx_hex is not None

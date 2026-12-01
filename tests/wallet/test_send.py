@@ -34,10 +34,7 @@ class BaseTestMoneroWalletSend(BaseTestMoneroWallet):
     @pytest.mark.flaky(reruns=5, reruns_delay=5, only_rerun=[])
     def test_validate_inputs_sending_funds(self, wallet: MoneroWallet) -> None:
         # try sending with invalid address
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.address = "my invalid address"
-        tx_config.account_index = 0
-        tx_config.amount = TxWalletUtils.MAX_FEE
+        tx_config: MoneroTxConfig = MoneroTxConfig(address="my invalid address", account_index=0, amount=TxWalletUtils.MAX_FEE)
         with pytest.raises(Exception) as exc_info:
             wallet.create_tx(tx_config)
         assert str(exc_info.value) == "Invalid destination address"
@@ -69,11 +66,9 @@ class BaseTestMoneroWalletSend(BaseTestMoneroWallet):
             wallet.create_tx(tx_config)
 
         # send funds to self
-        tx_config = MoneroTxConfig()
-        tx_config.account_index = 0
-        tx_config.address = wallet.get_integrated_address().integrated_address
-        tx_config.amount = amount
-        tx_config.relay = True
+        tx_config = MoneroTxConfig(
+            account_index=0, address=wallet.get_integrated_address().integrated_address, amount=amount, relay=True
+        )
 
         tx: MoneroTxWallet = wallet.create_tx(tx_config)
 
@@ -104,11 +99,11 @@ class BaseTestMoneroWalletSend(BaseTestMoneroWallet):
             unlocked_balance1: int = wallet.get_unlocked_balance()
 
             # send funds to recipient
-            tx_config: MoneroTxConfig = MoneroTxConfig()
-            tx_config.account_index = 0
-            tx_config.address = wallet.get_integrated_address(recipient.get_primary_address(), "54491f3bb3572a37").integrated_address
-            tx_config.amount = amount
-            tx_config.relay = True
+            tx_config: MoneroTxConfig = MoneroTxConfig(
+                account_index=0,
+                address=wallet.get_integrated_address(recipient.get_primary_address(), "54491f3bb3572a37").integrated_address,
+                amount=amount, relay=True
+            )
             tx: MoneroTxWallet = wallet.create_tx(tx_config)
 
             # test sender balances after

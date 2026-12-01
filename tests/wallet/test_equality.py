@@ -106,10 +106,7 @@ class BaseTestMoneroWalletEquality(BaseTestMoneroWallet):
             # subaddress balances are sum of their unspent outputs
             for subaddress in account.subaddresses:
                 subaddress_sum: int = 0
-                output_query = MoneroOutputQuery()
-                output_query.account_index = account.index
-                output_query.subaddress_index = subaddress.index
-                output_query.is_spent = False
+                output_query = MoneroOutputQuery(account_index=account.index, subaddress_index=subaddress.index, is_spent=False)
                 subaddress_outputs: list[MoneroOutputWallet] = wallet.get_outputs(output_query)
                 for output in subaddress_outputs:
                     assert output.amount is not None

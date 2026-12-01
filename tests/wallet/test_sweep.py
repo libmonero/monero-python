@@ -264,10 +264,9 @@ class BaseTestMoneroWalletSweep(BaseTestMoneroWallet):
             # sweep unlocked account
             unlocked_account: MoneroAccount = accounts_unlocked[i]
             assert unlocked_account.index is not None
-            config: MoneroTxConfig = MoneroTxConfig()
-            config.address = wallet.get_primary_address()
-            config.account_index = unlocked_account.index
-            config.relay = True
+            config: MoneroTxConfig = MoneroTxConfig(
+                address=wallet.get_primary_address(), account_index=unlocked_account.index, relay=True
+            )
             txs: list[MoneroTxWallet] = wallet.sweep_unlocked(config)
 
             # test transactions

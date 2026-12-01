@@ -237,11 +237,9 @@ class WalletUtils(ABC):
         :param str address: destination address for the tx configuration.
         :returns MoneroTxConfig: sample tx configuration for payment URI tests.
         """
-        tx_config: MoneroTxConfig = MoneroTxConfig()
-        tx_config.address = address
-        tx_config.amount = 250000000000
-        tx_config.recipient_name = "John Doe"
-        tx_config.note = "My transfer to wallet"
+        tx_config: MoneroTxConfig = MoneroTxConfig(
+            address=address, amount=250000000000, recipient_name="John Doe", note="My transfer to wallet"
+        )
 
         return tx_config
 

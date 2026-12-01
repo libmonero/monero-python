@@ -150,11 +150,9 @@ class ToMultipleTxSender:
         :param list[str] destination_addresses: addresses to send funds to.
         :returns MoneroTxConfig: transaction configuration.
         """
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = src_account.index
-        config.relay = True
-        config.can_split = self._can_split
-        config.priority = MoneroTxPriority.NORMAL
+        config: MoneroTxConfig = MoneroTxConfig(
+            account_index=src_account.index, relay=True, can_split=self._can_split, priority=MoneroTxPriority.NORMAL
+        )
 
         subtract_fee_from: list[int] = []
         for i, address in enumerate(destination_addresses):

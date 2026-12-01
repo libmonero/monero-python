@@ -225,12 +225,10 @@ class TestMoneroWalletFullSync(FullWalletSupport, BaseTestMoneroWalletSync):
     def test_sync_wallet_from_keys(self, daemon: MoneroDaemonRpc, wallet: MoneroWalletFull) -> None:
         # recreate test wallet from keys
         path: str = Utils.get_random_wallet_path()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.primary_address = wallet.get_primary_address()
-        config.private_view_key = wallet.get_private_view_key()
-        config.private_spend_key = wallet.get_private_spend_key()
-        config.restore_height = Utils.FIRST_RECEIVE_HEIGHT
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path=path, primary_address=wallet.get_primary_address(), private_view_key=wallet.get_private_view_key(),
+            private_spend_key=wallet.get_private_spend_key(), restore_height=Utils.FIRST_RECEIVE_HEIGHT
+        )
         wallet_keys: MoneroWalletFull = self._create_wallet(config, False)
 
         # create ground truth wallet for comparison
@@ -280,9 +278,9 @@ class TestMoneroWalletFullSync(FullWalletSupport, BaseTestMoneroWalletSync):
     @pytest.mark.skipif(Utils.LITE_MODE, reason="LITE_MODE enabled")
     def test_start_stop_syncing(self, daemon: MoneroDaemonRpc) -> None:
         # test unconnected wallet
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
-        config.path = Utils.get_random_wallet_path()
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI), path=Utils.get_random_wallet_path()
+        )
         wallet: MoneroWalletFull = self._create_wallet(config)
         try:
             assert len(wallet.get_seed()) > 0
@@ -293,9 +291,7 @@ class TestMoneroWalletFullSync(FullWalletSupport, BaseTestMoneroWalletSync):
             wallet.close()
 
         # test connecting wallet
-        config = MoneroWalletConfig()
-        config.path = Utils.get_random_wallet_path()
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        config = MoneroWalletConfig(path=Utils.get_random_wallet_path(), server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI))
         wallet = self._create_wallet(config)
         try:
             assert len(wallet.get_seed()) > 0

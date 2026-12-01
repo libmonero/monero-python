@@ -20,11 +20,9 @@ class BaseTestMoneroWalletPool(BaseTestMoneroWallet):
     # TODO this test fails because wallet does not recognize pool tx sent from/to same account
     @pytest.mark.skipif(TestUtils.TEST_RELAYS is False, reason="TEST_RELAYS disabled")
     def test_sync_with_pool_same_accounts(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = 0
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE * 5
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            account_index=0, address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE * 5, relay=True
+        )
         WalletSendUtils.test_sync_with_pool_submit(daemon, wallet, config)
 
     # Can sync with txs submitted and flushed from the pool
@@ -33,22 +31,18 @@ class BaseTestMoneroWalletPool(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.CI, reason="CI is too slow to catchup failed txs (see wallet2::process_unconfirmed_transfer)")
     def test_sync_with_pool_submit_and_flush(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
         logger.warning("This test takes at least 500 seconds (~8 minutes) to catchup failed txs (see wallet2::process_unconfirmed_transfer).")
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = 2
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE * 5
-        config.relay = False
+        config: MoneroTxConfig = MoneroTxConfig(
+            account_index=2, address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE * 5, relay=False
+        )
         WalletSendUtils.test_sync_with_pool_submit(daemon, wallet, config)
 
     # Can sync with txs submitted and relayed from the pool
     @pytest.mark.skipif(TestUtils.TEST_RELAYS is False, reason="TEST_RELAYS disabled")
     @pytest.mark.skipif(TestUtils.LITE_MODE, reason="LITE_MODE enabled")
     def test_sync_with_pool_submit_and_relay(self, daemon: MoneroDaemonRpc, wallet: MoneroWallet) -> None:
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = 2
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE * 5
-        config.relay = True
+        config: MoneroTxConfig = MoneroTxConfig(
+            account_index=2, address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE * 5, relay=True
+        )
         WalletSendUtils.test_sync_with_pool_submit(daemon, wallet, config)
 
     # can sync with txs relayed to the pool
@@ -63,10 +57,9 @@ class BaseTestMoneroWalletPool(BaseTestMoneroWallet):
         unlocked_balance_before: int = wallet.get_unlocked_balance()
 
         # create config
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = 2
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE * 5
+        config: MoneroTxConfig = MoneroTxConfig(
+            account_index=2, address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE * 5
+        )
 
         # create tx to relay
         tx: MoneroTxWallet = wallet.create_tx(config)

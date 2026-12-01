@@ -95,10 +95,9 @@ class WalletTxsUtils(ABC):
         """
         # TODO monero-project
         assert account_idx > 0, "Txs sent from/to same account are not properly synced from the pool"
-        config: MoneroTxConfig = MoneroTxConfig()
-        config.account_index = account_idx
-        config.address = wallet.get_primary_address()
-        config.amount = TxWalletUtils.MAX_FEE
+        config: MoneroTxConfig = MoneroTxConfig(
+            account_index=account_idx, address=wallet.get_primary_address(), amount=TxWalletUtils.MAX_FEE
+        )
 
         tx: MoneroTxWallet = wallet.create_tx(config)
         assert (tx.full_hex is None or tx.full_hex == "") is False

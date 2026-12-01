@@ -84,9 +84,7 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         private_spend_key: str = wallet.get_private_spend_key()
 
         # recreate test wallet from seed
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = TestUtils.SEED
-        config.restore_height = TestUtils.FIRST_RECEIVE_HEIGHT
+        config: MoneroWalletConfig = MoneroWalletConfig(seed=TestUtils.SEED, restore_height=TestUtils.FIRST_RECEIVE_HEIGHT)
 
         w: MoneroWallet = self._create_wallet(config)
         path: str = w.get_path()
@@ -116,10 +114,9 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False, reason="TEST_NON_RELAYS disabled")
     def test_create_wallet_from_seed_with_offset(self) -> None:
         # create test wallet with offset
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.seed = TestUtils.SEED
-        config.restore_height = TestUtils.FIRST_RECEIVE_HEIGHT
-        config.seed_offset = "my secret offset!"
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            seed=TestUtils.SEED, restore_height=TestUtils.FIRST_RECEIVE_HEIGHT, seed_offset="my secret offset!"
+        )
         wallet: MoneroWallet = self._create_wallet(config)
         try:
             MoneroUtils.validate_mnemonic(wallet.get_seed())
@@ -141,11 +138,10 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
         private_spend_key: str = wallet.get_private_spend_key()
 
         # recreate test wallet from keys
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.primary_address = primary_address
-        config.private_view_key = private_view_key
-        config.private_spend_key = private_spend_key
-        config.restore_height = daemon.get_height()
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            primary_address=primary_address, private_view_key=private_view_key, private_spend_key=private_spend_key,
+            restore_height=daemon.get_height()
+        )
         w: MoneroWallet = self._create_wallet(config)
         path: str = w.get_path()
 
@@ -324,18 +320,17 @@ class BaseTestMoneroWalletCreation(BaseTestMoneroWallet):
     @pytest.mark.skipif(TestUtils.TEST_NON_RELAYS is False and TestUtils.TEST_RELAYS is False, reason="TEST_NON_RELAYS and TEST_RELAYS disabled")
     def test_view_only_and_offline_wallets(self, wallet: MoneroWallet) -> None:
         # create view-only and offline wallets
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.primary_address = wallet.get_primary_address()
-        config.private_view_key = wallet.get_private_view_key()
-        config.restore_height = TestUtils.FIRST_RECEIVE_HEIGHT
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            primary_address=wallet.get_primary_address(), private_view_key=wallet.get_private_view_key(),
+            restore_height=TestUtils.FIRST_RECEIVE_HEIGHT
+        )
         view_only_wallet: MoneroWallet = self._create_wallet(config)
 
-        config = MoneroWalletConfig()
-        config.primary_address = wallet.get_primary_address()
-        config.private_view_key = wallet.get_private_view_key()
-        config.private_spend_key = wallet.get_private_spend_key()
-        config.server = MoneroRpcConnection(TestUtils.OFFLINE_SERVER_URI)
-        config.restore_height = 0
+        config = MoneroWalletConfig(
+            primary_address=wallet.get_primary_address(), private_view_key=wallet.get_private_view_key(),
+            private_spend_key=wallet.get_private_spend_key(), server=MoneroRpcConnection(TestUtils.OFFLINE_SERVER_URI),
+            restore_height=0
+        )
         offline_wallet: MoneroWallet = self._create_wallet(config)
         assert offline_wallet.is_connected_to_daemon() is False
         view_only_wallet.sync()
@@ -377,10 +372,9 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
     def test_create_wallet_random_full(self, daemon: MoneroDaemonRpc) -> None:
         # create random wallet with defaults
         path: str = Utils.get_random_wallet_path()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.network_type = MoneroNetworkType.MAINNET
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path=path, network_type=MoneroNetworkType.MAINNET, server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        )
         wallet: MoneroWalletFull = self._create_wallet(config)
         MoneroUtils.validate_mnemonic(wallet.get_seed())
         MoneroUtils.validate_address(wallet.get_primary_address(), MoneroNetworkType.MAINNET)
@@ -434,10 +428,9 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
     def test_create_wallet_from_seed_full(self, daemon: MoneroDaemonRpc) -> None:
         # create unconnected wallet with seed
         path: str = Utils.get_random_wallet_path()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.seed = Utils.SEED
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path=path, seed=Utils.SEED, server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        )
         wallet: MoneroWalletFull = self._create_wallet(config)
         assert wallet.get_seed() == Utils.SEED
         assert wallet.get_primary_address() == Utils.ADDRESS
@@ -475,11 +468,9 @@ class TestMoneroWalletFullCreation(FullWalletSupport, BaseTestMoneroWalletCreati
         # create wallet with seed, no connection, and restore height
         restore_height: int = 10000
         path = Utils.get_random_wallet_path()
-        config = MoneroWalletConfig()
-        config.path = path
-        config.seed = Utils.SEED
-        config.restore_height = restore_height
-        config.server = MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        config = MoneroWalletConfig(
+            path=path, seed=Utils.SEED, restore_height=restore_height, server=MoneroRpcConnection(Utils.OFFLINE_SERVER_URI)
+        )
         wallet = self._create_wallet(config)
         assert wallet.get_seed() == Utils.SEED
         assert wallet.get_primary_address() == Utils.ADDRESS
@@ -668,10 +659,7 @@ class TestMoneroWalletRpcCreation(RpcWalletSupport, BaseTestMoneroWalletCreation
     def test_create_wallet_from_seed_rpc(self, daemon: MoneroDaemonRpc) -> None:
         # create wallet with seed and defaults
         path: str = StringUtils.get_random_string()
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.path = path
-        config.seed = Utils.SEED
-        config.restore_height = Utils.FIRST_RECEIVE_HEIGHT
+        config: MoneroWalletConfig = MoneroWalletConfig(path=path, seed=Utils.SEED, restore_height=Utils.FIRST_RECEIVE_HEIGHT)
         wallet: MoneroWalletRpc = self._create_wallet(config)
 
         # validate wallet
@@ -908,10 +896,9 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         private_spend_key: str = wallet.get_private_spend_key()
 
         # recreate test wallet from keys
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.primary_address = primary_address
-        config.private_view_key = private_view_key
-        config.private_spend_key = private_spend_key
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            primary_address=primary_address, private_view_key=private_view_key, private_spend_key=private_spend_key
+        )
         w: MoneroWallet = self._create_wallet(config)
         WalletUtils.test_wallet_keys(primary_address, private_view_key, private_spend_key, w)
         assert w.get_network_type() == Utils.NETWORK_TYPE
@@ -954,9 +941,9 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         """
         create_wallet_from_keys() must fail to parse a malformed private spend key.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
-        config.private_spend_key = "not-a-valid-hex-secret-key"
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            network_type=Utils.NETWORK_TYPE, private_spend_key="not-a-valid-hex-secret-key"
+        )
         with pytest.raises(RuntimeError, match="failed to parse secret spend key"):
             MoneroWalletKeys.create_wallet_from_keys(config)
 
@@ -965,10 +952,9 @@ class TestMoneroWalletKeysCreation(KeysWalletSupport, BaseTestMoneroWalletCreati
         """
         create_wallet_from_keys() must fail to parse a malformed private view key.
         """
-        config: MoneroWalletConfig = MoneroWalletConfig()
-        config.network_type = Utils.NETWORK_TYPE
-        config.primary_address = Utils.ADDRESS
-        config.private_view_key = "not-a-valid-hex-secret-key"
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            network_type=Utils.NETWORK_TYPE, primary_address=Utils.ADDRESS, private_view_key="not-a-valid-hex-secret-key"
+        )
         with pytest.raises(RuntimeError, match="failed to parse secret view key"):
             MoneroWalletKeys.create_wallet_from_keys(config)
 
