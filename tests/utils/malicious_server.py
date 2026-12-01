@@ -53,6 +53,21 @@ class MaliciousCallResult:
     `OK` and `TIMED_OUT`."""
 
 
+def limit_memory(memory_limit_mb: int) -> None:
+    """Limits the address space of this process, where the platform takes the limit. One that refuses it (macOS may) leaves the
+    process as it is, and the call that it runs is still bound by the timeout of `MaliciousRpcServer.run`.
+
+    :param int memory_limit_mb: limit on the address space of this process, in MB.
+    """
+    if sys.platform == "win32":
+        return
+    limit: int = memory_limit_mb * 1024 * 1024
+    try:
+        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+    except (ValueError, OSError):
+        pass
+
+
 def _run_call(
     call: Callable[[str], None], uri: str, memory_limit_mb: int, outcome: "multiprocessing.Queue[tuple[Verdict, Optional[str]]]"
 ) -> None:
@@ -61,12 +76,11 @@ def _run_call(
 
     :param Callable[[str], None] call: a function at module level, that makes one client of the server and does one call with it.
     :param str uri: uri of the malicious server, given to `call`.
-    :param int memory_limit_mb: limit on the address space of this process, in MB; not enforced on Windows.
+    :param int memory_limit_mb: limit on the address space of this process, in MB; not enforced on Windows, nor where the platform
+    refuses it.
     :param multiprocessing.Queue outcome: where the verdict and its detail are put.
     """
-    if sys.platform != "win32":
-        limit: int = memory_limit_mb * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+    limit_memory(memory_limit_mb)
     # imported here: the parent process, which only starts this one, does not need the bindings
     from monero import MoneroError
 
@@ -112,7 +126,8 @@ class MaliciousRpcServer(FakeRawRpcServer):
         :param Callable[[str], None] call: a function at module level (`multiprocessing` has to pickle it to start the process with
         it, so a lambda, a closure or a local function do not work): makes one client of the server and does one call with it.
         :param float timeout: seconds to wait for the call before killing its process and reporting it as timed out.
-        :param int memory_limit_mb: limit on the address space of the process that runs the call, in MB; not enforced on Windows.
+        :param int memory_limit_mb: limit on the address space of the process that runs the call, in MB; not enforced on Windows,
+        nor where the platform refuses it.
         :returns MaliciousCallResult: what happened.
         """
         outcome: "multiprocessing.Queue[tuple[Verdict, Optional[str]]]" = _CONTEXT.Queue()

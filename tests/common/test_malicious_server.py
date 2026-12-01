@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import time
 
 import pytest
 from monero import MoneroDaemonRpc, MoneroWalletRpc
 
 from utils import BaseTestClass, MaliciousDaemonServer, MaliciousWalletRpcServer, Verdict
+from utils.malicious_server import limit_memory
 
 logger: logging.Logger = logging.getLogger("TestMaliciousServer")
 
@@ -25,6 +27,11 @@ def _get_balance(uri: str) -> None:
 def _exit_without_reporting(uri: str) -> None:
     """Does not call any client: ends the process the way a crash would, before it can report an outcome."""
     os._exit(1)
+
+
+def _allocate_500_mb(uri: str) -> None:
+    """Does not call any client: asks for more memory than the limit that the tests give to `run`."""
+    bytearray(500 * 1024 * 1024)
 
 
 @pytest.mark.unit
@@ -69,3 +76,21 @@ class TestMaliciousServer(BaseTestClass):
         with MaliciousDaemonServer() as server:
             result = server.run(_exit_without_reporting)
         assert result.verdict is Verdict.CRASHED, result.detail
+
+    # A call that asks for more memory than its limit fails, instead of taking the memory of the machine
+    @pytest.mark.skipif(sys.platform != "linux", reason="the limit on the address space is enforced on Linux")
+    def test_memory_limit_is_enforced(self) -> None:
+        with MaliciousDaemonServer() as server:
+            result = server.run(_allocate_500_mb, memory_limit_mb=300)
+        assert result.verdict is Verdict.OTHER_EXCEPTION, result.detail
+        assert result.detail is not None and result.detail.startswith("MemoryError"), result.detail
+
+    # A platform that refuses the limit (macOS may) does not stop the call: it runs without it, bound by the timeout
+    @pytest.mark.skipif(sys.platform == "win32", reason="the limit is not set on Windows")
+    @pytest.mark.parametrize("error", [ValueError("current limit exceeds maximum limit"), OSError("operation not permitted")])
+    def test_refused_memory_limit_is_ignored(self, monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
+        def refuse(which: int, limits: tuple[int, int]) -> None:
+            raise error
+
+        monkeypatch.setattr("utils.malicious_server.resource.setrlimit", refuse)
+        limit_memory(300)
