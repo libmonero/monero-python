@@ -77,10 +77,11 @@ class TxUtils(ABC):
             cls.test_tx_copy(tx, ctx)
 
     @classmethod
-    def test_miner_tx(cls, miner_tx: Optional[MoneroTx]) -> None:
+    def test_miner_tx(cls, miner_tx: Optional[MoneroTx], is_binary: bool) -> None:
         """Test monero miner tx.
 
         :param MoneroTx | None miner_tx: miner transaction to test.
+        :param bool is_binary: whether the transaction comes from a binary block request.
         """
         assert miner_tx is not None
         assert miner_tx.is_miner_tx is not None
@@ -91,16 +92,13 @@ class TxUtils(ABC):
         assert miner_tx.unlock_time is not None
         assert miner_tx.unlock_time >= 0
         assert miner_tx.is_confirmed
-        # TODO binary blocks doesn't have depth?
-        # assert miner_tx.num_confirmations is not None
-        # assert miner_tx.num_confirmations > 0
 
-        # TODO: miner tx does not have hashes in binary requests so this will fail, need to derive using prunable data
-        # ctx = new TestContext()
-        # ctx.has_json = false
-        # ctx.is_pruned = true
-        # ctx.is_full = false
-        # ctx.is_confirmed = true
-        # ctx.is_miner = true
-        # ctx.from_get_tx_pool = true
-        # cls.test_tx(miner_tx, ctx)
+        # the number of confirmations is derived from the block depth, which binary blocks don't have
+        if is_binary:
+            assert miner_tx.num_confirmations is None
+        else:
+            assert miner_tx.num_confirmations is not None
+            assert miner_tx.num_confirmations > 0
+
+        # TODO monero-cpp: can't call cls.test_tx() on miner txs. Neither JSON nor binary requests set their hash,
+        # `in_tx_pool`, `is_double_spend_seen` and `fee`, and they are not listed in `block.txs`

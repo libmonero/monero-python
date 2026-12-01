@@ -112,8 +112,7 @@ class BlockUtils(ABC):
 
         # test required fields
         assert block.miner_tx is not None, "Expected block miner tx"
-        # TODO: miner tx doesn't have as much stuff, can't call TxUtils.test_tx?
-        TxUtils.test_miner_tx(block.miner_tx)
+        TxUtils.test_miner_tx(block.miner_tx, ctx.from_binary_block is True)
         cls.test_block_header(block, ctx.header_is_full, False)
 
         if ctx.has_hex:
