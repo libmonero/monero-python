@@ -42,7 +42,7 @@ jobs:
           python -m pip install -r requirements-build.txt
 
       # unbound is not here: the mingw64 repo dropped it, and the one that the module links comes pinned with OpenSSL, below
-      - name: Install MSYS2 and its MINGW64 packages (openssl, zeromq, libsodium and protobuf at the version of the repo)
+      - name: Install MSYS2 and its MINGW64 packages (openssl and protobuf at the version of the repo)
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
           msystem: MINGW64
@@ -50,8 +50,6 @@ jobs:
           install: >-
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-openssl
-            mingw-w64-x86_64-zeromq
-            mingw-w64-x86_64-libsodium
             mingw-w64-x86_64-protobuf
             mingw-w64-x86_64-ntldd
             mingw-w64-x86_64-ccache
@@ -72,6 +70,10 @@ jobs:
             fi
           done
           bin/install_msys2_pins.sh toolchain
+
+      # dropped from the msys2 mingw64 repo, install the archived packages. They need the runtime of the pinned gcc, which provides cc-libs
+      - name: Install zeromq 4.3.5 and libsodium 1.0.22 (pinned)
+        run: bin/install_msys2_pins.sh zeromq
 
       - name: Install ICU 78.3 (pinned)
         run: bin/install_msys2_pins.sh icu
