@@ -9,7 +9,7 @@ import pytest
 from monero import MoneroDaemonRpc, MoneroWalletRpc
 
 from utils import BaseTestClass, MaliciousDaemonServer, MaliciousWalletRpcServer, Verdict
-from utils.malicious_server import limit_memory
+from utils.malicious_server import debugger_attached, limit_memory
 
 logger: logging.Logger = logging.getLogger("TestMaliciousServer")
 
@@ -79,6 +79,7 @@ class TestMaliciousServer(BaseTestClass):
 
     # A call that asks for more memory than its limit fails, instead of taking the memory of the machine
     @pytest.mark.skipif(sys.platform != "linux", reason="the limit on the address space is enforced on Linux")
+    @pytest.mark.skipif(debugger_attached(), reason="the limit is not set under a debugger")
     def test_memory_limit_is_enforced(self) -> None:
         with MaliciousDaemonServer() as server:
             result = server.run(_allocate_500_mb, memory_limit_mb=300)
@@ -92,5 +93,6 @@ class TestMaliciousServer(BaseTestClass):
         def refuse(which: int, limits: tuple[int, int]) -> None:
             raise error
 
+        monkeypatch.setattr("utils.malicious_server.debugger_attached", lambda: False)
         monkeypatch.setattr("utils.malicious_server.resource.setrlimit", refuse)
         limit_memory(300)

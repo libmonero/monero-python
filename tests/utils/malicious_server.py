@@ -53,13 +53,20 @@ class MaliciousCallResult:
     `OK` and `TIMED_OUT`."""
 
 
+def debugger_attached() -> bool:
+    """Whether this process runs under a debugger: debugpy, which VS Code attaches to the processes that a test starts, or pydevd."""
+    return "pydevd" in sys.modules or "debugpy" in sys.modules
+
+
 def limit_memory(memory_limit_mb: int) -> None:
     """Limits the address space of this process, where the platform takes the limit. One that refuses it (macOS may) leaves the
-    process as it is, and the call that it runs is still bound by the timeout of `MaliciousRpcServer.run`.
+    process as it is, and the call that it runs is still bound by the timeout of `MaliciousRpcServer.run`. So does a debugger: its
+    threads and its modules need more address space than a limit of a few hundred MB leaves, and the process would fail before
+    it makes the call.
 
     :param int memory_limit_mb: limit on the address space of this process, in MB.
     """
-    if sys.platform == "win32":
+    if sys.platform == "win32" or debugger_attached():
         return
     limit: int = memory_limit_mb * 1024 * 1024
     try:
