@@ -32,12 +32,17 @@ if ! brew tap | grep -qx "$tap"; then
 fi
 tap_dir="$(brew --repository "$tap")/Formula"
 mkdir -p "$tap_dir"
-# The deprecate! and disable! lines are taken out, and the bottles are said to be where homebrew-core has them: the default root of
-# the bottles of a formula in another tap is the ghcr.io of that tap, which has none. The dependencies and the checksums of the
-# formula stay as they are.
-sed -e '/^[[:space:]]*\(deprecate\|disable\)!/d' \
-    -e 's|^\([[:space:]]*\)bottle do$|\1bottle do\n\1  root_url "https://ghcr.io/v2/homebrew/core"|' \
-    "$work/boost@1.85.rb" > "$tap_dir/boost@1.85.rb"
+# The deprecate! and disable! lines are taken out, and so are manifest_sha256 and allow_network_access!, which the brew of the Intel
+# runner image does not know (it stops at "undefined method"): the second one is for the build of the formula, which is not run. The bottles are said to be where homebrew-core has them: the default root of the bottles of a
+# formula in another tap is the ghcr.io of that tap, which has none. The dependencies and the checksums of the formula stay as they
+# are. awk, as the sed of macOS does not have the alternation of the one of GNU, nor \n in a replacement.
+awk '
+    /^[[:space:]]*(deprecate|disable)!/ { next }
+    /^[[:space:]]*manifest_sha256/ { next }
+    /^[[:space:]]*allow_network_access!/ { next }
+    { print }
+    /^[[:space:]]*bottle do$/ { print "    root_url \"https://ghcr.io/v2/homebrew/core\"" }
+' "$work/boost@1.85.rb" > "$tap_dir/boost@1.85.rb"
 
 # only a bottle: without one, brew would build boost, which takes much more than the rest of the job
 HOMEBREW_NO_AUTO_UPDATE=1 brew install --force-bottle "$formula"
