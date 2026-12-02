@@ -185,7 +185,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
                 wallet.is_view_only()
         assert exc_info.value.code == -13
 
-    # Can get an attribute that the wallet has, an empty one for one that it does not have, and raise the other errors
+    # Can get an attribute that the wallet has, none for one that it does not have, and raise the other errors
     def test_get_attribute(self) -> None:
         with FakeMethodRpcServer() as server:
             wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
@@ -194,7 +194,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
             assert wallet.get_attribute("key") == "stored"
 
             server.set_method_error("get_attribute", CODE_ATTRIBUTE_NOT_FOUND, "Attribute not found")
-            assert wallet.get_attribute("key") == ""
+            assert wallet.get_attribute("key") is None
 
             server.set_method_error("get_attribute", CODE_UNKNOWN_ERROR, "Failed")
             with pytest.raises(MoneroRpcError) as exc_info:
