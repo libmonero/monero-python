@@ -269,9 +269,9 @@ class TestMoneroWalletRpcClient(BaseTestClass):
             server.set_method("get_height", {"height": 100})
             server.set_method("get_transfers", {})
             server.set_method("incoming_transfers", {})
-            # a balance that is another at each request
+            # a balance that is another at each request, and enough of them for all the requests that the poller makes while the test waits
             results: list[dict[str, Any]] = []
-            for balance in range(10, 40):
+            for balance in range(10, 6010):
                 result: dict[str, Any] = _accounts(0)
                 result["total_balance"] = result["total_unlocked_balance"] = balance
                 result["subaddress_accounts"][0]["balance"] = result["subaddress_accounts"][0]["unlocked_balance"] = balance
