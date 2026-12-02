@@ -37,13 +37,15 @@ jobs:
 
     - name: Install brew formulae (boost@1.85, openssl@3 and the other libraries)
       run: |
-        HOMEBREW_NO_AUTO_UPDATE=1 brew install python boost@1.85 hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
-        # the image of the runner can have another boost linked, which gets in the way of boost@1.85. They are touched only when
-        # they are there, brew prints an error for a formula that is not installed (the annotations of the run show it as one)
+        HOMEBREW_NO_AUTO_UPDATE=1 brew install python hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
+        # boost@1.85 is disabled in homebrew-core, and a recent brew refuses to install it: the script installs it from a tap of its own
+        bin/install_boost_macos.sh
+        # the image of the runner can have another boost linked, which gets in the way of boost@1.85. It is touched only when
+        # it is there, brew prints an error for a formula that is not installed (the annotations of the run show it as one)
         if brew list --versions boost > /dev/null 2>&1; then
           brew unlink boost
-          brew link boost@1.85 --force
         fi
+        brew link boost@1.85 --force
         # brew links openssl@4 into /opt/homebrew, and the -I/opt/homebrew/include of boost and zeromq comes
         # before the one of openssl@3, so its headers win over the ones of OPENSSL_ROOT_DIR
         if brew list --versions openssl@4 > /dev/null 2>&1; then
