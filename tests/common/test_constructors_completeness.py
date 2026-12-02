@@ -51,14 +51,17 @@ def _sample(type_name: str) -> Any:
     """A value of a type of a signature, other than the one of an empty struct."""
     name: str = type_name.removeprefix("monero.")
     simple: dict[str, Any] = {"int": 1, "str": "a", "bool": True, "float": 1.5}
+    # pybind11 3 writes the numbers that it accepts as typing.SupportsInt and typing.SupportsFloat
+    name = {"typing.SupportsInt": "int", "typing.SupportsFloat": "float"}.get(name, name)
     if name in simple:
         return simple[name]
-    # a list or a map that pybind11 converts, which is not one that the module binds: pybind11 2.11 writes List and Dict,
-    # the later versions list and dict
+    # a list or a map that pybind11 converts, which is not one that the module binds: pybind11 2.11 writes List and Dict, the
+    # later versions list and dict, and pybind11 3 collections.abc.Sequence and collections.abc.Mapping
     outer, _, inner = name.removesuffix("]").partition("[")
-    if outer.lower() == "list":
+    outer = outer.removeprefix("collections.abc.")
+    if outer.lower() in ("list", "sequence"):
         return [_sample(inner)]
-    if outer.lower() == "dict":
+    if outer.lower() in ("dict", "mapping"):
         key, value = inner.split(", ")
         return {_sample(key): _sample(value)}
     if name.startswith("Vector"):
