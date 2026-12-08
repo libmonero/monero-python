@@ -93,7 +93,10 @@ jobs:
           # the image is not in the matrix: an include entry of a release left out by exclude
           # would be a job of its own
           docker-image: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.name] }}
-          extra-docker-args: --platform ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || format('linux/{0}', matrix.arch) }}
+          # the action keeps the container up with `tail -f /dev/null`, and the one of resolute on armhf stops as soon as it starts with
+          # the tail of uutils, the coreutils in rust. Its entrypoint is the GNU tail, which the image has too: it takes `tail` as a file
+          # that is not there, says so in the logs of the container and goes on following /dev/null
+          extra-docker-args: --platform ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || format('linux/{0}', matrix.arch) }} ${{ matrix.name == 'resolute' && matrix.arch == 'armhf' && '--entrypoint=/usr/bin/gnutail' || '' }}
           before-build-hook: sh debian/set-version.sh ${{ matrix.name }} ${{ steps.version.outputs.snapshot }}
           buildpackage-opts: --build=binary --no-sign --jobs=auto
 
