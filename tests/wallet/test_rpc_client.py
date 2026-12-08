@@ -104,6 +104,14 @@ class _RaisingListener(MoneroWalletListener):
         raise RuntimeError("listener failed")
 
 
+def _sync_with_listener(wallet: MoneroWalletRpc, listener: MoneroWalletListener) -> None:
+    """Sync every 20 ms and tell the listener, in the order that has the poller use that period from its first poll."""
+    # TODO monero-cpp: a new period does not wake a poller that is waiting. add_listener() starts it with the default one of 20 s, and when
+    # its first poll ends before start_syncing() has set the new one, the next poll is 20 s later. Fixed there, the order does not matter
+    wallet.start_syncing(20)
+    wallet.add_listener(listener)
+
+
 @pytest.mark.unit
 class TestMoneroWalletRpcClient(BaseTestClass):
     """Wallet rpc client unit tests, on a local rpc server that answers with the responses that the tests set: the ones that a wallet rpc
@@ -250,8 +258,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
         listener: _RaisingListener = _RaisingListener()
         with FakeWalletRpcServer() as server:
             wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
-            wallet.add_listener(listener)
-            wallet.start_syncing(20)
+            _sync_with_listener(wallet, listener)
             try:
                 deadline: float = monotonic() + 10
                 while listener.blocks < 3 and monotonic() < deadline:
@@ -278,8 +285,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
                 results.append(result)
             server.set_method_sequence("get_accounts", results)
             wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
-            wallet.add_listener(listener)
-            wallet.start_syncing(20)
+            _sync_with_listener(wallet, listener)
             try:
                 deadline: float = monotonic() + 10
                 while listener.balances < 3 and monotonic() < deadline:
@@ -302,8 +308,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
             nothing: dict[str, Any] = {}
             server.set_method_sequence("get_transfers", [nothing] * 8 + [appears])
             wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
-            wallet.add_listener(listener)
-            wallet.start_syncing(20)
+            _sync_with_listener(wallet, listener)
             try:
                 deadline: float = monotonic() + 10
                 while (listener.received < 1 or listener.spent < 1) and monotonic() < deadline:
