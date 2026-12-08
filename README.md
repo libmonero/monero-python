@@ -115,7 +115,7 @@ wallet_full.close(True)
 
 Every [release](https://github.com/libmonero/monero-python/releases) has prebuilt packages attached:
 
-* Debian and Ubuntu: `python3-monero_<version>-1<distro>1_<arch>.deb` for `bookworm`, `trixie`, `jammy` and `noble` on `amd64`, `arm64` and `armhf`, installed for the system Python 3:
+* Debian and Ubuntu: `python3-monero_<version>-1<distro>1_<arch>.deb` for `bookworm`, `trixie`, `jammy`, `noble` and `resolute` on `amd64`, `arm64` and `armhf`, installed for the system Python 3:
     ```bash
     sudo apt install ./python3-monero_0.9.13-1noble1_amd64.deb
     ```
@@ -168,7 +168,7 @@ On anything else, build it from source.
 
 <!-- --8<-- [start:build-debian] -->
 
-The package is built from [debian/](https://github.com/libmonero/monero-python/tree/main/debian) with `dpkg-buildpackage`, the way CI does it. It installs the build dependencies and some static libraries system wide, so build it in a container of the release you want it for (`ubuntu:24.04`, `ubuntu:22.04`, `debian:trixie` or `debian:bookworm`).
+The package is built from [debian/](https://github.com/libmonero/monero-python/tree/main/debian) with `dpkg-buildpackage`, the way CI does it. It installs the build dependencies and some static libraries system wide, so build it in a container of the release you want it for (`ubuntu:26.04`, `ubuntu:24.04`, `ubuntu:22.04`, `debian:trixie` or `debian:bookworm`).
 
 1. Install [Docker](https://docs.docker.com/engine/install/)
 2. Clone the repository

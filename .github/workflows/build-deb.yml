@@ -1,7 +1,7 @@
 name: Build Debian Packages
 
 # Builds the package from debian/ with dpkg-buildpackage in a container of each release.
-# Pull requests build noble, jammy and trixie, main, the release (called by release.yml) and the
+# Pull requests build resolute, noble, jammy and trixie, main, the release (called by release.yml) and the
 # manual runs build bookworm too. Each one on amd64, arm64 and armhf. arm64 and armhf are built natively on arm runners, which run 32 bit
 # arm containers.
 on:
@@ -33,14 +33,14 @@ permissions:
 
 jobs:
   build:
-    name: ${{ contains('noble jammy', matrix.name) && 'ubuntu' || 'debian' }} ${{ matrix.name }} (${{ matrix.arch }})
+    name: ${{ contains('resolute noble jammy', matrix.name) && 'ubuntu' || 'debian' }} ${{ matrix.name }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 360
 
     strategy:
       fail-fast: false
       matrix:
-        name: [noble, jammy, trixie, bookworm]
+        name: [resolute, noble, jammy, trixie, bookworm]
         arch: [amd64, arm64, armhf]
         # pull requests leave out bookworm, everything else (main, tags, manual runs) builds all of them. Every
         # architecture is built each time: a flag of the compiler that only one of them rejects was found at a release
@@ -92,7 +92,7 @@ jobs:
         with:
           # the image is not in the matrix: an include entry of a release left out by exclude
           # would be a job of its own
-          docker-image: ${{ fromJSON('{"noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.name] }}
+          docker-image: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.name] }}
           extra-docker-args: --platform ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || format('linux/{0}', matrix.arch) }}
           before-build-hook: sh debian/set-version.sh ${{ matrix.name }} ${{ steps.version.outputs.snapshot }}
           buildpackage-opts: --build=binary --no-sign --jobs=auto

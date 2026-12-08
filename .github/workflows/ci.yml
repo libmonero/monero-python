@@ -100,7 +100,7 @@ jobs:
           python -m pytest -m unit
 
   test-macos:
-    name: unit tests / ${{ matrix.arch }}
+    name: unit tests / ${{ matrix.os }}
     needs: build-macos
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -108,11 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-15
-            arch: mac-arm64
-          - os: macos-15-intel
-            arch: mac-x86_64
+        os: [macos-15, macos-15-intel, macos-26, macos-26-intel]
 
     steps:
       - name: Checkout repository
@@ -120,10 +116,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download the macOS wheel (${{ matrix.arch }})
+      - name: Download the macOS wheel (${{ matrix.os }})
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: wheel-${{ matrix.arch }}
+          name: wheel-${{ matrix.os }}
           path: wheelhouse
 
       # the python that the build used, the wheel is for its version

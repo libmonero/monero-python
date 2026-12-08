@@ -12,8 +12,8 @@
 
 | Platform | File |
 | --- | --- |
-| Debian (`bookworm`, `trixie`) and Ubuntu (`jammy`, `noble`) on `amd64`, `arm64`, `armhf` | `python3-monero_<version>-1<distro>1_<arch>.deb`, installed with `sudo apt install ./<file>` |
-| macOS (Apple silicon and Intel) | `monero-<version>-<python>-macosx_*.whl` |
+| Debian (`bookworm`, `trixie`) and Ubuntu (`jammy`, `noble`, `resolute`) on `amd64`, `arm64`, `armhf` | `python3-monero_<version>-1<distro>1_<arch>.deb`, installed with `sudo apt install ./<file>` |
+| macOS (Apple silicon and Intel) | `monero-<version>-<python>-macosx_26_0_*.whl` on macOS 26 and later, `macosx_15_0_*` on macOS 15 |
 | Windows (x86_64) | `monero-<version>-<python>-win_amd64.whl` |
 | Anything else | `monero-python-<version>.tar.gz`, the source with its submodules (the "Source code" archives of GitHub have none of them) |
 

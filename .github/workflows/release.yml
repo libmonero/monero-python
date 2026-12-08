@@ -106,7 +106,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ needs.check.outputs.build_run_id }}
-          pattern: wheel-mac-*
+          pattern: wheel-macos-*
           path: release-assets
           merge-multiple: true
 
