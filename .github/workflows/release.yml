@@ -13,7 +13,7 @@ jobs:
   # the macos and windows builds, the tests and the coverage are those of the CI run of main, the deb ones are built here
   check:
     name: Check the tag and the builds of main
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       build_run_id: ${{ steps.find_run.outputs.build_run_id }}
@@ -63,7 +63,7 @@ jobs:
   release:
     name: Publish draft release
     needs: [check, deb]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write

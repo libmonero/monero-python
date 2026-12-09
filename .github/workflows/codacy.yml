@@ -20,7 +20,7 @@ jobs:
     # Forks don't have the secrets. Don't match on owner/name here, that silently
     # skipped every run once the repository moved to libmonero.
     if: github.event.repository.fork == false && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Download coverage report
