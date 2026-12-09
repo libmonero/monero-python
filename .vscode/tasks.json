@@ -17,7 +17,8 @@
             "problemMatcher": []
         },
         {
-            // monero-project and monero-cpp, once and after an update of the submodules.
+            // monero-project and monero-cpp, which the builds of the module run first: it builds only what changed, as after an update of
+            // the submodules. Without the coverage, and with the type of build that "monero-cpp with debug info" left in the cache, if run
             // The builds run MONERO_JOBS compilers at once, 3 by default because one of monero takes up to 1.5 GB of memory, and at a
             // low priority (nice), so the machine stays usable. On Windows, where these commands are not, they are the plain ones
             "label": "build: monero-cpp",
@@ -27,11 +28,22 @@
             "problemMatcher": ["$gcc"]
         },
         {
-            // with the precompiled header of the bindings (USE_PCH in CMakeLists.txt): a source compiles 26 to 41% faster, and ccache does
-            // not cache the ones that use it. It takes about 0.9 GB in build/. On Windows, where it is not tried, it is the plain build
+            // monero-cpp with the coverage of gcov, as CI builds it, which the build of the module with the coverage runs first. It is the
+            // folder of the other build: the next one without the coverage builds monero-cpp again
+            "label": "build: monero-cpp (coverage)",
+            "type": "shell",
+            "command": "COVERAGE=ON JOBS=\"$(printenv MONERO_JOBS | grep . || echo 3)\" nice -n 19 ./bin/build_monero_cpp.sh",
+            "windows": { "command": "COVERAGE=ON ./bin/build_monero_cpp.sh" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            // after monero-cpp (build: monero-cpp), which builds only what changed. With the precompiled header of the bindings (USE_PCH
+            // in CMakeLists.txt): a source compiles 26 to 41% faster, and ccache does not cache the ones that use it. It takes about
+            // 0.9 GB in build/. On Windows, where it is not tried, it is the plain build
             "label": "build: monero-python",
             "detail": "build monero-python",
             "type": "shell",
+            "dependsOn": ["build: monero-cpp"],
             "command": "cmake -B build -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
             "windows": { "command": "cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
             "group": { "kind": "build", "isDefault": true },
@@ -43,17 +55,18 @@
             // precompiled header of the bindings, which takes about 1 GB there (2.6 GB of memory to make it), and not on Windows
             "label": "build: monero-python module (debug)",
             "type": "shell",
+            "dependsOn": ["build: monero-cpp"],
             "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
             "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
-            // as CI builds it on Linux (ENABLE_COVERAGE in CMakeLists.txt), in a folder of its own so that build/ stays as it is. It links
-            // the monero-cpp that is built, so it measures the bindings: for monero-cpp too, build that with COVERAGE=ON first. The tests
-            // use it with PYTHONPATH=build-coverage, see "Local Coverage" in the docs. With one job it took 18 minutes, a compile took up to
-            // 3.5 GB of memory, and the folder is 0.4 GB
+            // as CI builds it on Linux (ENABLE_COVERAGE in CMakeLists.txt), after monero-cpp with the coverage, in a folder of its own so
+            // that build/ stays as it is. The tests use it with PYTHONPATH=build-coverage, see "Local Coverage" in the docs. With one job
+            // the module took 18 minutes, a compile took up to 3.5 GB of memory, and the folder is 0.4 GB
             "label": "build: monero-python module (coverage)",
             "type": "shell",
+            "dependsOn": ["build: monero-cpp (coverage)"],
             "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
             "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
             "problemMatcher": ["$gcc"]

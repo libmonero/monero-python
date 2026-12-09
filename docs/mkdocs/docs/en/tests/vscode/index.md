@@ -30,7 +30,7 @@ The buttons of the status bar are of an extension of the repository, `.vscode/ex
 
 | Button | What it shows |
 | --- | --- |
-| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)`, `build: monero-python module (coverage)`, `build: monero-cpp` or `build: monero-cpp with debug info`; a spinning icon with the name of the build while one runs |
+| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)` or `build: monero-python module (coverage)`, each after the build of monero-cpp, which is not in the menu (**Terminal → Run Task** has it); a spinning icon with the name of the build while one runs |
 | Docker | **Setup Docker** when the network of the integration tests is down and **Stop Docker** when it is up, also when `docker compose` is run from a terminal; a warning icon, with their names in the tooltip, when some of its services do not run |
 | Docs | **Build Docs**, which runs `docs: serve`; a spinning icon while the site is built and **Stop Docs** once it is served |
 | Lint | a menu that runs `lint: links`, `lint: spelling`, `lint: workflows`, `lint: types` or `lint: examples` |
@@ -57,16 +57,18 @@ From **Terminal → Run Task**:
 1. `setup: system dependencies`: the packages of apt that the build needs (`bin/install_dependencies_linux.sh`).
 2. `setup: venv`: the virtual environment `.venv`, with the tools of the build, of the tests and of the docs
    (`bin/setup_venv.sh`). VS Code uses it as the interpreter of the folder on its own.
-3. `build: monero-cpp`: monero-project and monero-cpp, once and after an update of the submodules.
-4. `build: monero-python`: the module in `build/`, the default build task (**Ctrl+Shift+B**).
+3. `build: monero-python`: monero-project and monero-cpp, then the module in `build/`; the default build task (**Ctrl+Shift+B**). The
+   first time it builds monero-project and monero-cpp from scratch, which takes long: after that it builds only what changed.
 
 ## Tasks
 
 | Task | What it does |
 | --- | --- |
-| `build: monero-python` | builds the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there |
-| `build: monero-python module (debug)` | builds it with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
-| `build: monero-python module (coverage)` | builds it with the coverage of gcov, as CI does on Linux, in `build-coverage/`: [Local Coverage](running/coverage.md) says how to run the tests on it |
+| `build: monero-python` | builds monero-cpp first, then the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there |
+| `build: monero-python module (debug)` | builds monero-cpp first, then the module with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
+| `build: monero-python module (coverage)` | builds monero-cpp with the coverage first (`build: monero-cpp (coverage)`), then the module the same way, as CI does on Linux, in `build-coverage/`: [Local Coverage](running/coverage.md) says how to run the tests on it |
+| `build: monero-cpp` | monero-project and monero-cpp: the builds of the module run it first, and it builds only what changed |
+| `build: monero-cpp (coverage)` | monero-cpp with the coverage of gcov: the build of the module with the coverage runs it first |
 | `build: monero-cpp with debug info` | monero-cpp with its symbols, to step into it |
 | `tests: setup docker` | starts the network of the integration tests |
 | `tests: build and setup docker` | builds the module, then starts the network |

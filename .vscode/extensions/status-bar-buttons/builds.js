@@ -1,6 +1,6 @@
-// The button "Build", whose menu runs one of the builds of .vscode/tasks.json, and their end: a popup with the result and the time of the
-// ones that failed or that were long, and the tests of the Testing panel read again after a build of the module, which they can not
-// import while it is linked.
+// The button "Build", whose menu runs one of the builds of the module of .vscode/tasks.json, and the end of every build: a popup with the
+// result and the time of the ones that failed or that were long, and the tests of the Testing panel read again after a build of the
+// module, which they can not import while it is linked.
 
 const vscode = require('vscode');
 const { createButton } = require('./button');
@@ -9,32 +9,29 @@ const running = require('./running');
 const BUILD = /^build: /;
 // the build of the module that the tests import
 const MODULE = 'build: monero-python';
-// the builds of the menu, the first is the one of the tests
+// The builds of the button, the first is the one of the tests. Each build of the module runs one of monero-cpp first, which is not in
+// the menu ("hidden"): it is here so that the button shows it while it runs, and does not wait for it, and so that no second build starts
 const BUILDS = [
-    { task: MODULE, name: 'Module', icon: 'gear', description: 'the module that the tests import, in build/' },
+    { task: MODULE, name: 'Module', icon: 'gear', description: 'monero-cpp, then the module that the tests import, in build/' },
     {
         task: 'build: monero-python module (debug)',
         name: 'Module (debug)',
         icon: 'bug',
-        description: 'with the symbols and no optimization, in build-debug/',
+        description: 'monero-cpp, then the module with the symbols and no optimization, in build-debug/',
     },
     {
         task: 'build: monero-python module (coverage)',
         name: 'Module (coverage)',
         icon: 'graph',
-        description: 'with gcov, in build-coverage/, for the coverage of the bindings',
+        description: 'monero-cpp and the module with gcov, in build-coverage/, for the coverage',
     },
-    {
-        task: 'build: monero-cpp',
-        name: 'monero-cpp',
-        icon: 'package',
-        description: 'monero-project and monero-cpp, once and after an update of the submodules',
-    },
+    { task: 'build: monero-cpp', name: 'monero-cpp', description: 'monero-project and monero-cpp', hidden: true },
+    { task: 'build: monero-cpp (coverage)', name: 'monero-cpp (coverage)', description: 'monero-cpp with gcov', hidden: true },
     {
         task: 'build: monero-cpp with debug info',
         name: 'monero-cpp (debug info)',
-        icon: 'bug',
-        description: 'monero-cpp again, optimized and with the symbols',
+        description: 'monero-cpp optimized and with the symbols',
+        hidden: true,
     },
 ];
 const COMMAND = 'moneroPython.build';
@@ -49,7 +46,7 @@ function formatTime(milliseconds) {
 const runTask = task => vscode.commands.executeCommand('workbench.action.tasks.runTask', task);
 
 async function choose() {
-    const items = BUILDS.map(build => ({ label: `$(${build.icon}) ${build.name}`, description: build.description, task: build.task }));
+    const items = BUILDS.filter(build => !build.hidden).map(build => ({ label: `$(${build.icon}) ${build.name}`, description: build.description, task: build.task }));
     const choice = await vscode.window.showQuickPick(items, { placeHolder: 'What to build' });
     if (!choice) {
         return;
@@ -69,7 +66,7 @@ function createBuildButton(context) {
         const busy = BUILDS.find(build => running.isRunning(build.task));
         show({
             text: busy ? `$(sync~spin) Build ${busy.name}` : '$(gear) Build',
-            tooltip: busy ? busy.description : 'build the module, the module for the debugger or monero-cpp',
+            tooltip: busy ? busy.description : 'build monero-cpp and the module, the module for the debugger or the module with the coverage',
             // while one runs, as the other buttons: VS Code asks whether to stop it
             command: busy ? { title: 'Build', command: 'workbench.action.tasks.runTask', arguments: [busy.task] } : COMMAND,
             waitsFor: busy ? undefined : running.blocker(BUILDS.map(build => build.task)),

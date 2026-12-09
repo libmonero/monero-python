@@ -4,7 +4,8 @@
 # see .github/workflows/build-windows.yml.
 #
 #   JOBS      parallel jobs for monero-project and monero-cpp, 3 by default
-#   COVERAGE  ON builds monero-cpp with coverage
+#   COVERAGE  ON builds monero-cpp with coverage, anything else without it. The build folder is kept between runs, so each run says it:
+#             the value of the last one would stay in its cache
 #   OPENSSL_ROOT_DIR  the openssl both projects are built with, they look for brew's otherwise on macOS
 set -euo pipefail
 
@@ -50,6 +51,8 @@ if command -v ccache > /dev/null 2>&1; then
 fi
 if [ "${COVERAGE:-OFF}" = ON ]; then
     cmake_args+=(-DENABLE_COVERAGE=ON)
+else
+    cmake_args+=(-DENABLE_COVERAGE=OFF)
 fi
 cmake .. ${cmake_args[@]+"${cmake_args[@]}"}
 # the static library only, which is the one that the module links
