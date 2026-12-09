@@ -16,11 +16,15 @@ The prebuilt packages of a release, for the system or a Python environment.
 | Ubuntu 22.04 (jammy) | `python3-monero_<version>-1jammy1_<arch>.deb` | the Python 3 of the system, 3.10 |
 | Ubuntu 24.04 (noble) | `python3-monero_<version>-1noble1_<arch>.deb` | the Python 3 of the system, 3.12 |
 | Ubuntu 26.04 (resolute) | `python3-monero_<version>-1resolute1_<arch>.deb` | the Python 3 of the system, 3.14 |
+| Fedora 45 | `python3-monero-<version>-1.fc45.<arch>.rpm` | the Python 3 of the system, 3.15 |
+| Fedora 44 | `python3-monero-<version>-1.fc44.<arch>.rpm` | the Python 3 of the system, 3.14 |
+| RHEL, AlmaLinux, Rocky Linux 10 | `python3-monero-<version>-1.el10.<arch>.rpm` | the Python 3 of the system, 3.12 |
 | macOS on Apple silicon | `monero-<version>-cp<python>-cp<python>-macosx_<macos>_arm64.whl` | the one of the name: `cp314` is Python 3.14 |
 | macOS on Intel | `monero-<version>-cp<python>-cp<python>-macosx_<macos>_x86_64.whl` | the one of the name |
 | Windows | `monero-<version>-cp<python>-cp<python>-win_amd64.whl` | the one of the name: `cp313` is Python 3.13 |
 
-`<arch>` is the one that `dpkg --print-architecture` prints: `amd64`, `arm64` or `armhf`.
+`<arch>` of a deb package is the one that `dpkg --print-architecture` prints: `amd64`, `arm64` or `armhf`. Of an rpm package it is the one
+that `uname -m` prints: `x86_64` or `aarch64`.
 
 A wheel is built for one version of Python, and `pip` refuses it on any other: *is not a supported wheel on this platform*. Install it with
 the Python of its name, in a virtual environment of that Python:
@@ -33,7 +37,13 @@ pip install monero-0.9.14-cp314-cp314-macosx_15_0_arm64.whl
 
 The `<macos>` of a wheel is the oldest version of macOS that it runs on: a release has wheels for macOS 15 (`15_0`) and 26 (`26_0`).
 The libraries that the module needs are in the wheel, and the deb package depends on the ones of the system, which `apt` installs with
-it: install it with `apt install ./<file>`, not with `dpkg -i`.
+it: install it with `apt install ./<file>`, not with `dpkg -i`. The same for an rpm package, which `dnf install ./<file>` installs with its
+libraries, not `rpm -i`; on RHEL, AlmaLinux and Rocky Linux enable [EPEL](https://docs.fedoraproject.org/en-US/epel/) first with
+`dnf install epel-release`, which has some of them.
+
+The Fedora 45 package depends on `openssl3-libs`, the OpenSSL 3 that Fedora keeps next to its OpenSSL 4: monero does not build with
+OpenSSL 4. It also has no support for Trezor hardware wallets, as monero checks that the protobuf of the system compiles as C++11, and the
+protobuf 6 of Fedora 45 does not.
 
 For a version of Python, a system or an architecture that has no package, [build it from source](build_linux_macos.md).
 

@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 jobs:
-  # the macos and windows builds, the tests and the coverage are those of the CI run of main, the deb ones are built here
+  # the macos and windows builds, the tests and the coverage are those of the CI run of main, the deb and rpm ones are built here
   check:
     name: Check the tag and the builds of main
     runs-on: ubuntu-24.04
@@ -60,9 +60,18 @@ jobs:
       contents: read
       actions: write # build-deb.yml replaces its ccache entries
 
+  # every release of Fedora and of Enterprise Linux and every architecture, built again for the tag
+  rpm:
+    name: Build rpm packages
+    needs: check
+    uses: ./.github/workflows/build-rpm.yml
+    permissions:
+      contents: read
+      actions: write # build-rpm.yml replaces its ccache entries
+
   release:
     name: Publish draft release
-    needs: [check, deb]
+    needs: [check, deb, rpm]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -101,6 +110,13 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Download rpm packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: python3-monero-*
+          path: release-assets
+          merge-multiple: true
+
       - name: Download macos wheels
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -136,7 +152,7 @@ jobs:
       # to check a download against what the workflow published: sha256sum -c SHA256SUMS
       - name: Checksum the assets
         working-directory: release-assets
-        run: sha256sum -- *.deb *.whl *.zip *.tar.gz > SHA256SUMS
+        run: sha256sum -- *.deb *.rpm *.whl *.zip *.tar.gz > SHA256SUMS
 
       # lets anyone check an asset against this workflow: gh attestation verify <asset> --repo libmonero/monero-python
       - name: Attest the assets
@@ -155,4 +171,4 @@ jobs:
             --title "$TAG" \
             --notes-file source/.github/release-notes.md \
             --generate-notes \
-            release-assets/*.deb release-assets/*.whl release-assets/*.zip release-assets/*.tar.gz release-assets/SHA256SUMS
+            release-assets/*.deb release-assets/*.rpm release-assets/*.whl release-assets/*.zip release-assets/*.tar.gz release-assets/SHA256SUMS

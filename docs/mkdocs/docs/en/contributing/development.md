@@ -44,5 +44,6 @@ The repository has a configuration for VS Code, with tasks for each of these ste
 | `docs/mkdocs` | this site |
 | `bin` | the scripts of the build, of the tests, of the docs and of CI |
 | `debian` | the packaging of the deb packages |
+| `rpm` | the packaging of the rpm packages |
 | `.github` | the workflows of CI, the configuration of Dependabot, the notes of the releases |
 | `CMakeLists.txt`, `pyproject.toml` | the build of the module, and of its wheel with scikit-build-core |

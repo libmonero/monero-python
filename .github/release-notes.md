@@ -14,6 +14,7 @@
 | Platform | File |
 | --- | --- |
 | Debian (`bookworm`, `trixie`) and Ubuntu (`jammy`, `noble`, `resolute`) on `amd64`, `arm64`, `armhf` | `python3-monero_<version>-1<distro>1_<arch>.deb`, installed with `sudo apt install ./<file>` |
+| Fedora (`fc45`, `fc44`) and Enterprise Linux 10 (`el10`: RHEL, AlmaLinux, Rocky Linux) on `x86_64`, `aarch64` | `python3-monero-<version>-1.<dist>.<arch>.rpm`, installed with `sudo dnf install ./<file>`, after `dnf install epel-release` on Enterprise Linux |
 | macOS (Apple silicon and Intel) | `monero-<version>-<python>-macosx_26_0_*.whl` on macOS 26 and later, `macosx_15_0_*` on macOS 15 |
 | Windows (x86_64) | `monero-<version>-<python>-win_amd64.whl` |
 | Anything else | `monero-python-<version>.tar.gz`, the source with its submodules (the "Source code" archives of GitHub have none of them) |

@@ -5,9 +5,9 @@ The workflows keep a ccache directory (`.ccache` in the workspace) between runs 
 ### How it's wired
 
 - monero-project already uses ccache on its own (`USE_CCACHE`, `FindCcache`). Nothing is passed to it. Don't set `CMAKE_CXX_COMPILER_LAUNCHER` in the environment for that step, it would be wrapped twice.
-- monero-cpp is a submodule and doesn't know about ccache. The workflows and `bin/build_monero_cpp.sh`, which the deb package uses, pass `-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache` when configuring it.
+- monero-cpp is a submodule and doesn't know about ccache. The workflows and `bin/build_monero_cpp.sh`, which the deb and rpm packages use, pass `-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache` when configuring it.
 - monero-python picks ccache up itself if it finds it. `-DUSE_CCACHE=OFF` turns that off. A launcher passed on the command line or in the environment wins.
-- `CCACHE_DIR` is `.ccache`, `CCACHE_MAXSIZE` is 500M per job.
+- `CCACHE_DIR` is `.ccache`, `CCACHE_MAXSIZE` is 500M per job, 300M for the rpm packages.
 
 ### Where the cache lives
 
@@ -28,6 +28,7 @@ The workflows keep a ccache directory (`.ccache` in the workspace) between runs 
 - macOS: `CCACHE_COMPILERCHECK` is `%compiler% -v`. The default hashes mtime and size of `/usr/bin/c++`, which is a shim and stays the same when Xcode updates, so you'd keep getting objects from an old clang. Costs one extra process per compile.
 - Windows: ccache comes from the rolling MSYS2 repo through `setup-msys2`, the toolchain is pinned afterwards with `pacman -U`. Since gcc 16.2.0-4 MSYS2 splits `gcc-libs` into `libgcc`, `libstdc++` and `cc-libs`, which conflict with the pinned `gcc-libs`, so the workflows remove them before the downgrade. ccache keeps working because the pinned `gcc-libs` provides `cc-libs`. `boost-libs` is pinned next to `boost` for the same reason. If ccache stops starting after you touch the pins, look there first. If it keeps being a problem, remove the ccache steps from the two Windows jobs, nothing else depends on them.
 - deb: `build-deb-action` mounts the workspace at `/github/workspace` in the container, and `CCACHE_DIR` is set to `/github/workspace/.ccache` in the env of the step, which reaches the container. Files end up owned by root on the host, the cache action only reads them. The runner has no ccache, so the stats are printed by `debian/rules`. Static expat and unbound go through ccache too (`debian/install-static-deps.sh`).
+- rpm: `build-rpm.yml` runs `rpm/build.sh` in a container with `docker run`, which mounts the workspace at `/workspace` and gets `CCACHE_DIR=/workspace/.ccache` with `--env`. The same ownership by root, and the stats are printed at the end of `%install` of `rpm/python3-monero.spec`.
 
 ### Quota
 
@@ -36,6 +37,8 @@ GitHub gives 10 GB per repo, least recently used goes first, and anything not to
 On 2026-12-09 the repo held about 7 GB: 4.2 GB for the ccache of the deb builds (12 entries of 255 to 430 MB, one for each leg of before resolute), 2 GB of MSYS2 packages (16 entries), 0.9 GB of setup-python (9) and 0.2 GB for the other ccache entries (Linux tests 58 MB, `macos-15` 85 MB, Windows 42 MB). With the entries of resolute and of the other macOS runners it should be near 8.5 GB (estimate).
 
 The deb entries are the large ones, and still under the 500M of `CCACHE_MAXSIZE`. Each name has one entry. When an entry is evicted the job starts cold, a Windows run did exactly that.
+
+The rpm builds add six entries (Fedora 45 and 44, Enterprise Linux 10, each on x86_64 and aarch64), capped at 300M each: up to 1.8 GB more, which with the estimate above is close to the 10 GB (estimate, not measured). After the first run of the rpm builds on `main`, `gh cache list` shows what they take, and `CCACHE_MAXSIZE` of `build-rpm.yml` is what to lower if the older entries start to be evicted.
 
 The caches that a pull request makes (`refs/pull/<number>/merge`) are read by that pull request only, so they are of no use once it is closed. The MSYS2 and pip ones pile up: their keys have a hash of the packages and of the requirements, and each change makes a new entry. `cleanup-caches.yml` deletes them when the pull request is closed or merged. The caches of `main` are not touched, every pull request reads them. To do it by hand, `gh cache list --ref refs/pull/<number>/merge`, then `gh cache delete <id>`.
 

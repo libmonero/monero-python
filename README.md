@@ -3,6 +3,7 @@
 [![CI](https://github.com/libmonero/monero-python/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/libmonero/monero-python/actions/workflows/ci.yml)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/f6129b0bbe314061b34a262a4cb89109)](https://app.codacy.com/gh/libmonero/monero-python/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Codacy Badge](https://app.codacy.com/project/badge/Coverage/f6129b0bbe314061b34a262a4cb89109)](https://app.codacy.com/gh/libmonero/monero-python/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![License](https://img.shields.io/badge/license-MIT-green?logo=data:image/svg%2Bxml;base64,PHN2ZyBmaWxsPSIjZmZmIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNOC43NS43NVYyaC45ODVjLjMwNCAwIC42MDMuMDguODY3LjIzMWwxLjI5LjczNmMuMDM4LjAyMi4wOC4wMzMuMTI0LjAzM2gyLjIzNGEuNzUuNzUgMCAwIDEgMCAxLjVoLS40MjdsMi4xMTEgNC42OTJhLjc1Ljc1IDAgMCAxLS4xNTQuODM4bC0uNTMtLjUzLjUyOS41MzEtLjAwMS4wMDItLjAwMi4wMDItLjAwNi4wMDYtLjAwNi4wMDUtLjAxLjAxLS4wNDUuMDRjLS4yMS4xNzYtLjQ0MS4zMjctLjY4Ni40NUMxNC41NTYgMTAuNzggMTMuODggMTEgMTMgMTFhNC40OTggNC40OTggMCAwIDEtMi4wMjMtLjQ1NCAzLjU0NCAzLjU0NCAwIDAgMS0uNjg2LS40NWwtLjA0NS0uMDQtLjAxNi0uMDE1LS4wMDYtLjAwNi0uMDA0LS4wMDR2LS4wMDFhLjc1Ljc1IDAgMCAxLS4xNTQtLjgzOEwxMi4xNzggNC41aC0uMTYyYy0uMzA1IDAtLjYwNC0uMDc5LS44NjgtLjIzMWwtMS4yOS0uNzM2YS4yNDUuMjQ1IDAgMCAwLS4xMjQtLjAzM0g4Ljc1VjEzaDIuNWEuNzUuNzUgMCAwIDEgMCAxLjVoLTYuNWEuNzUuNzUgMCAwIDEgMC0xLjVoMi41VjMuNWgtLjk4NGEuMjQ1LjI0NSAwIDAgMC0uMTI0LjAzM2wtMS4yODkuNzM3Yy0uMjY1LjE1LS41NjQuMjMtLjg2OS4yM2gtLjE2MmwyLjExMiA0LjY5MmEuNzUuNzUgMCAwIDEtLjE1NC44MzhsLS41My0uNTMuNTI5LjUzMS0uMDAxLjAwMi0uMDAyLjAwMi0uMDA2LjAwNi0uMDE2LjAxNS0uMDQ1LjA0Yy0uMjEuMTc2LS40NDEuMzI3LS42ODYuNDVDNC41NTYgMTAuNzggMy44OCAxMSAzIDExYTQuNDk4IDQuNDk4IDAgMCAxLTIuMDIzLS40NTQgMy41NDQgMy41NDQgMCAwIDEtLjY4Ni0uNDVsLS4wNDUtLjA0LS4wMTYtLjAxNS0uMDA2LS4wMDYtLjAwNC0uMDA0di0uMDAxYS43NS43NSAwIDAgMS0uMTU0LS44MzhMMi4xNzggNC41SDEuNzVhLjc1Ljc1IDAgMCAxIDAtMS41aDIuMjM0YS4yNDkuMjQ5IDAgMCAwIC4xMjUtLjAzM2wxLjI4OC0uNzM3Yy4yNjUtLjE1LjU2NC0uMjMuODY5LS4yM2guOTg0Vi43NWEuNzUuNzUgMCAwIDEgMS41IDBabTIuOTQ1IDguNDc3Yy4yODUuMTM1LjcxOC4yNzMgMS4zMDUuMjczczEuMDItLjEzOCAxLjMwNS0uMjczTDEzIDYuMzI3Wm0tMTAgMGMuMjg1LjEzNS43MTguMjczIDEuMzA1LjI3M3MxLjAyLS4xMzggMS4zMDUtLjI3M0wzIDYuMzI3WiIvPjwvc3ZnPg%3D%3D)](https://github.com/libmonero/monero-python/blob/main/LICENSE)
 
 [![Pybind](https://img.shields.io/badge/pybind-v2-blue?logo=python&logoColor=white)](https://github.com/pybind/pybind11)
 [![Python](https://img.shields.io/badge/python-3.10_%7C_3.11_%7C_3.12_%7C_3.13_%7C_3.14-blue?logo=python&logoColor=white)](https://github.com/libmonero/monero-python#monero-python-library)
@@ -119,6 +120,10 @@ Every [release](https://github.com/libmonero/monero-python/releases) has prebuil
     ```bash
     sudo apt install ./python3-monero_0.9.14-1noble1_amd64.deb
     ```
+* Fedora and Enterprise Linux (RHEL, AlmaLinux, Rocky Linux): `python3-monero-<version>-1.<dist>.<arch>.rpm` for Fedora 45 (`fc45`), Fedora 44 (`fc44`) and Enterprise Linux 10 (`el10`) on `x86_64` and `aarch64`, installed for the system Python 3. On Enterprise Linux enable [EPEL](https://docs.fedoraproject.org/en-US/epel/) first, it has some of the libraries that the module needs:
+    ```bash
+    sudo dnf install ./python3-monero-0.9.14-1.fc45.x86_64.rpm
+    ```
 * macOS and Windows: one wheel per Python version, `monero-<version>-<python>-<platform>.whl`:
     ```bash
     pip3 install monero-0.9.14-cp313-cp313-win_amd64.whl
@@ -192,6 +197,30 @@ The package is built from [debian/](https://github.com/libmonero/monero-python/t
 4. The package is placed in `monero-python/debian/artifacts`
 
 <!-- --8<-- [end:build-debian] -->
+
+### RPM package
+
+<!-- --8<-- [start:build-rpm] -->
+
+The package is built from [rpm/](https://github.com/libmonero/monero-python/tree/main/rpm) with `rpmbuild`, the way CI does it. It installs the build dependencies and some static libraries system wide, so build it in a container of the release you want it for (`fedora:45`, `fedora:44` or `almalinux:10`).
+
+1. Install [Docker](https://docs.docker.com/engine/install/)
+2. Clone the repository
+    ```sh
+    git clone --recursive https://github.com/libmonero/monero-python.git
+    ```
+3. Build, replacing `fedora:45` with the release you want
+    ```sh
+    docker run --rm -it -v <MONERO_PYTHON_DIR_FULL_PATH>:/monero-python -w /monero-python fedora:45 sh rpm/build.sh
+    ```
+
+    * `MONERO_PYTHON_DIR_FULL_PATH` - full path to `monero-python` directory
+    * `rpm/build.sh` installs the build requirements of `rpm/python3-monero.spec` and runs `rpmbuild` on the working tree, with its submodules. The version is the one of `pyproject.toml`
+    * the build uses all the cpus: add `-e JOBS=2` to `docker run` to use less, each compiler needs up to 3 GB of memory
+
+4. The package is placed in `monero-python/rpm/artifacts`
+
+<!-- --8<-- [end:build-rpm] -->
 
 ### Windows
 

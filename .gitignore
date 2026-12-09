@@ -37,6 +37,7 @@ monero_tests_*.log
 .ccache
 # left by dpkg-buildpackage
 debian/artifacts
+rpm/artifacts
 debian/python3-monero
 debian/.debhelper
 debian/debhelper-build-stamp

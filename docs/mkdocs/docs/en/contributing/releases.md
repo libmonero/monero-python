@@ -4,11 +4,11 @@ title: Releases
 # Releases
 
 A release is built from a commit of `main` that CI built and tested: its wheels and its coverage are the ones of that run of CI,
-and only the deb packages are built again, for every release of Debian and Ubuntu.
+and only the deb and rpm packages are built again, for every release of Debian, Ubuntu, Fedora and Enterprise Linux.
 
 ## Making a release
 
-1. **The version.** It is written in one place, `version` in `pyproject.toml`: `CMakeLists.txt`, `debian/set-version.sh` and the
+1. **The version.** It is written in one place, `version` in `pyproject.toml`: `CMakeLists.txt`, `debian/set-version.sh`, `rpm/build.sh` and the
    release workflow read it from there. The commit that changes it is `version: bump to vX.Y.Z`, merged to `main`.
 2. **CI.** The run of CI of that commit on `main` has to succeed, every build and every test.
 3. **The tag.** A tag `vX.Y.Z` on that commit, pushed:
@@ -19,7 +19,7 @@ and only the deb packages are built again, for every release of Debian and Ubunt
 4. **The workflow.** `release.yml` runs on the tag:
     - checks that the tag is the version of `pyproject.toml`, and finds the successful run of CI on `main` of its commit; it stops
       when there is none;
-    - builds the deb packages of every release and architecture;
+    - builds the deb and rpm packages of every release and architecture;
     - packs the source with its submodules, `monero-python-X.Y.Z.tar.gz` (the archives of GitHub have none of them);
     - takes the wheels of macOS and Windows and the coverage report from the run of CI;
     - lists the sums of the files in `SHA256SUMS`, and attests that the workflow built them;

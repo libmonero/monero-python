@@ -14,6 +14,7 @@ in its comments, what it does and why.
 | Build Linux, Build macOS, Build Windows | called by CI | the module of each platform: on Linux with the coverage, and the lint of the bindings; on macOS and Windows, the wheels |
 | Docs (`docs.yml`) | the pull requests that change the docs, the stubs or the README; called by CI on `main` | checks the code of the examples, builds the site with `--strict`; on `main`, publishes it with the coverage reports |
 | Build Debian Packages (`build-deb.yml`) | every push to `main`, the pull requests that change the packaging; called by Release | the deb packages, in a container of each release of Debian and Ubuntu, on amd64, arm64 and armhf |
+| Build RPM Packages (`build-rpm.yml`) | every push to `main`, the pull requests that change the packaging; called by Release | the rpm packages, in a container of each release of Fedora and of Enterprise Linux, on x86_64 and aarch64 |
 | Lint workflows (`lint-workflows.yml`) | the pushes and pull requests that change `.github` | actionlint and zizmor on the workflows |
 | Spelling (`spelling.yml`) | every push to `main` and every pull request | codespell on the files of git |
 | Types (`types.yml`) | every push to `main` and every pull request | pyright in strict mode on the tests, the scripts and the stubs |
