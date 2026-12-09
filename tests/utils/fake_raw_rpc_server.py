@@ -1,4 +1,5 @@
 import json
+import sys
 import threading
 
 from time import sleep
@@ -97,6 +98,14 @@ class FakeRawRpcServer(ThreadingHTTPServer):
         """
         with self._lock:
             self._requests.append((path, body))
+
+    @override
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        """Ignore a client that closed the connection before the response, as the requests that time out do, and report any
+        other error."""
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
 
     @override
     def __enter__(self) -> "FakeRawRpcServer":
