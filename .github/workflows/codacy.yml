@@ -22,6 +22,9 @@ jobs:
     if: github.event.repository.fork == false && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # CODACY_PROJECT_TOKEN is a secret of this environment, to be limited to main in the settings of the repository:
+    # a run started by workflow_run is a run of main
+    environment: codacy
     steps:
       - name: Download coverage report
         id: download
