@@ -3,7 +3,7 @@ name: Build Debian Packages
 # Builds the package from debian/ with dpkg-buildpackage in a container of each release.
 # Pull requests build resolute, noble, jammy and trixie, main, the release (called by release.yml) and the
 # manual runs build bookworm too. Each one on amd64, arm64 and armhf. arm64 and armhf are built natively on arm runners, which run 32 bit
-# arm containers.
+# arm containers. Not all of those can: on the ones that can not, armhf is built with qemu.
 on:
   push:
     branches: [ main ]
@@ -46,6 +46,11 @@ jobs:
         # architecture is built each time: a flag of the compiler that only one of them rejects was found at a release
         exclude: ${{ fromJSON(github.event_name == 'pull_request' && '[{"name":"bookworm"}]' || '[]') }}
 
+    env:
+      # the image of the build container. It is not in the matrix: an include entry of a release left out by exclude
+      # would be a job of its own
+      DOCKER_IMAGE: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.name] }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,6 +86,24 @@ jobs:
         with:
           key: ccache-deb-${{ matrix.name }}-${{ matrix.arch }}
 
+      # Some runners of ubuntu-24.04-arm have a cpu that can not run 32 bit arm, such as Neoverse V3, and the armhf container of the action
+      # dies there as soon as it starts, with "docker-image is not a Debian-based Docker image". On those qemu runs the 32 bit code: much
+      # slower, but the job does not fail by the runner that it gets. Where the cpu can, nothing is registered and the build is native.
+      # The image is pulled first, so that a pull that fails is not taken for a cpu that can not
+      - name: Use qemu for armhf if the cpu of the runner can not run it
+        if: matrix.arch == 'armhf'
+        run: |
+          lscpu | grep -E '^(Model name|CPU op-mode)' || true
+          docker pull --quiet --platform linux/arm/v7 "$DOCKER_IMAGE"
+          run_armhf() { docker run --rm --platform linux/arm/v7 "$DOCKER_IMAGE" true; }
+          if run_armhf; then
+            echo "the cpu runs 32 bit arm, the build is native"
+          else
+            echo "::notice::The cpu of this runner can not run 32 bit arm, armhf is built with qemu"
+            docker run --rm --privileged docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm
+            run_armhf
+          fi
+
       # Installs the Build-Depends of debian/control in the container, sets the version of
       # debian/changelog from pyproject.toml and runs dpkg-buildpackage. The workspace is
       # mounted at /github/workspace in the container.
@@ -90,13 +113,8 @@ jobs:
           CCACHE_DIR: /github/workspace/.ccache
           CCACHE_MAXSIZE: 500M
         with:
-          # the image is not in the matrix: an include entry of a release left out by exclude
-          # would be a job of its own
-          docker-image: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.name] }}
-          # the action keeps the container up with `tail -f /dev/null`, and the one of resolute on armhf stops as soon as it starts with
-          # the tail of uutils, the coreutils in rust. Its entrypoint is the GNU tail, which the image has too: it takes `tail` as a file
-          # that is not there, says so in the logs of the container and goes on following /dev/null
-          extra-docker-args: --platform ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || format('linux/{0}', matrix.arch) }} ${{ matrix.name == 'resolute' && matrix.arch == 'armhf' && '--entrypoint=/usr/bin/gnutail' || '' }}
+          docker-image: ${{ env.DOCKER_IMAGE }}
+          extra-docker-args: --platform ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || format('linux/{0}', matrix.arch) }}
           before-build-hook: sh debian/set-version.sh ${{ matrix.name }} ${{ steps.version.outputs.snapshot }}
           buildpackage-opts: --build=binary --no-sign --jobs=auto
 
