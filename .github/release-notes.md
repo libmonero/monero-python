@@ -6,6 +6,7 @@
 - **`MoneroWallet.get_attribute()` returns `None` for a key that the wallet does not have**, instead of an empty string, which is the value of an attribute set to it. An override of it in a subclass takes the key only and returns the value or `None`.
 - **`MoneroWallet.get_transfers()` takes `account_idx` and `subaddress_idx`**, the names of the stubs and of the other methods, instead of `account_index` and `subaddress_index`.
 - **`set_daemon_connection()` takes `proxy_uri`**, the name of the stubs, instead of `proxy`.
+- **The macOS wheels are for Python 3.14**, on Apple silicon too, where the wheel of 0.9.13 was for Python 3.15.
 - **Type annotations:** `get_listeners()` of a wallet and of a daemon returns a `set`, `MoneroWallet.get_attribute()` can return `None`, and `merge()` of `MoneroBlock`, `MoneroTxWallet`, `MoneroOutputWallet` and of the transfers takes its own class only, as the module does: a type checker can report new errors.
 
 ## Which file to download
