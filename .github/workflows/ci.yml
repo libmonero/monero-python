@@ -123,16 +123,18 @@ jobs:
           path: wheelhouse
 
       # the python that the build used, the wheel is for its version
-      - name: Install Python (brew)
+      - name: Install Python (brew, the version of .github/python-version-macos)
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install python
-          brew list --versions python
+          python_version=$(cat .github/python-version-macos)
+          echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install "python@$python_version"
+          brew list --versions "python@$python_version"
 
       # a virtual environment, as in the build: the python of brew has packages that pip can not replace, and the
       # versions of the requirements file are pinned
       - name: Install the test requirements and the wheel in a virtual environment
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
+          "$(brew --prefix "python@$PYTHON_VERSION")/bin/python$PYTHON_VERSION" -m venv "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt wheelhouse/*.whl
 

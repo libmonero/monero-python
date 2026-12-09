@@ -33,7 +33,11 @@ jobs:
 
     - name: Install brew formulae (boost@1.85, openssl@3 and the other libraries)
       run: |
-        HOMEBREW_NO_AUTO_UPDATE=1 brew install python hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
+        # the python of .github/python-version-macos: the `python` formula of brew is not the same one on the two architectures,
+        # and it changes with the images of the runners
+        python_version=$(cat .github/python-version-macos)
+        echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
+        HOMEBREW_NO_AUTO_UPDATE=1 brew install "python@$python_version" hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
         # boost@1.85 is disabled in homebrew-core, and a recent brew refuses to install it: the script installs it from a tap of its own
         bin/install_boost_macos.sh
         # the image of the runner can have another boost linked, which gets in the way of boost@1.85. It is touched only when
@@ -55,7 +59,7 @@ jobs:
     - name: Show the versions of the brew formulae
       run: |
         {
-          brew list --versions python boost@1.85 hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
+          brew list --versions "python@$PYTHON_VERSION" boost@1.85 hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
           cmake --version | head -n 1
           clang --version | head -n 1
         } | bin/job_summary.sh "brew formulae"
@@ -64,7 +68,8 @@ jobs:
       run: |
         # a virtual environment: the python of brew has packages that pip can not replace, such as wheel and typing_extensions on the
         # Intel runner (they have no RECORD file), and the versions of the requirements files are pinned. The next steps find it first in the PATH
-        python3 -m venv "$RUNNER_TEMP/venv"
+        # by its path: the python3 in the PATH can be the one of another version
+        "$(brew --prefix "python@$PYTHON_VERSION")/bin/python$PYTHON_VERSION" -m venv "$RUNNER_TEMP/venv"
         echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
         "$RUNNER_TEMP/venv/bin/pip" install -r requirements-build.txt
 
