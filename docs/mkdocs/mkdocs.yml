@@ -109,6 +109,7 @@ nav:
     - Results and Logs: 'tests/running/results.md'
     - Debugging: 'tests/running/debugging.md'
     - Local Coverage: 'tests/running/coverage.md'
+    - Thread Sanitizer: 'tests/running/thread-sanitizer.md'
   - Test Files:
     - 'tests/files/index.md'
     - tests/common: 'tests/files/common.md'

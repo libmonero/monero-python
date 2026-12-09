@@ -72,6 +72,27 @@
             "problemMatcher": ["$gcc"]
         },
         {
+            // monero-cpp with ThreadSanitizer, which the build of the module with it runs first: it is where the threads of the wallets
+            // are. In a folder of its own, build-tsan-monero-cpp/, so the other builds are not touched; monero-project is the same as for them.
+            // On Windows there is no sanitizer of this kind in the toolchain of the build
+            "label": "build: monero-cpp (thread sanitizer)",
+            "type": "shell",
+            "command": "SANITIZE=thread JOBS=\"$(printenv MONERO_JOBS | grep . || echo 3)\" nice -n 19 ./bin/build_monero_cpp.sh",
+            "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            // the module with ThreadSanitizer (ENABLE_TSAN in CMakeLists.txt), after monero-cpp with it, in a folder of its own. Python
+            // does not load it as it is: bin/pytest_tsan.sh runs the tests on it, see "Thread Sanitizer" in the docs. With one job it took
+            // 15 minutes, and a compile up to 3.6 GB of memory (2.4 GB for monero-cpp, 11 minutes)
+            "label": "build: monero-python module (thread sanitizer)",
+            "type": "shell",
+            "dependsOn": ["build: monero-cpp (thread sanitizer)"],
+            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
             // monero-cpp again, optimized but with the symbols, so the debugger steps into it too; the module links it at the next
             // build. The type stays in the cache of that build, also for bin/build_monero_cpp.sh: -DCMAKE_BUILD_TYPE= goes back
             "label": "build: monero-cpp with debug info",
@@ -104,6 +125,37 @@
             "command": "${command:python.interpreterPath} -m pytest -m unit --cov=tests --cov-report=xml:coverage.xml --cov-report=term:skip-covered",
             "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build" } },
             "group": "test",
+            // each test that fails is an error of Problems, in the counter of the status bar
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            // the unit tests on the module with ThreadSanitizer, built before by "build: monero-python module (thread sanitizer)". It fails
+            // if the sanitizer reported a race, and the reports are in test_logs/tsan.*. Not test_malicious_server.py: it limits the memory
+            // of the process it starts, and the sanitizer, which needs a lot of address space, does not run under a limit
+            "label": "tests: unit (thread sanitizer)",
+            "type": "shell",
+            "command": "PYTHON=${command:python.interpreterPath} ./bin/pytest_tsan.sh -m unit --ignore=tests/common/test_malicious_server.py",
+            "group": "test",
+            // each test that fails is an error of Problems, in the counter of the status bar
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            // the integration tests on it: the wallets sync in their own threads there, which the unit tests hardly reach
+            "label": "tests: integration (thread sanitizer)",
+            "type": "shell",
+            "dependsOn": ["build: monero-python module (thread sanitizer)", "tests: setup docker"],
+            "dependsOrder": "sequence",
+            "command": "PYTHON=${command:python.interpreterPath} ./bin/pytest_tsan.sh -m integration",
             // each test that fails is an error of Problems, in the counter of the status bar
             "problemMatcher": {
                 "owner": "pytest",

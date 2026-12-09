@@ -30,7 +30,7 @@ The buttons of the status bar are of an extension of the repository, `.vscode/ex
 
 | Button | What it shows |
 | --- | --- |
-| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)` or `build: monero-python module (coverage)`, each after the build of monero-cpp, which is not in the menu (**Terminal → Run Task** has it); a spinning icon with the name of the build while one runs |
+| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)`, `build: monero-python module (coverage)` or `build: monero-python module (thread sanitizer)`, each after the build of monero-cpp, which is not in the menu (**Terminal → Run Task** has it); a spinning icon with the name of the build while one runs |
 | Docker | **Setup Docker** when the network of the integration tests is down and **Stop Docker** when it is up, also when `docker compose` is run from a terminal; a warning icon, with their names in the tooltip, when some of its services do not run |
 | Docs | **Build Docs**, which runs `docs: serve`; a spinning icon while the site is built and **Stop Docs** once it is served |
 | Lint | a menu that runs `lint: links`, `lint: spelling`, `lint: workflows`, `lint: types` or `lint: examples` |
@@ -67,14 +67,18 @@ From **Terminal → Run Task**:
 | `build: monero-python` | builds monero-cpp first, then the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there |
 | `build: monero-python module (debug)` | builds monero-cpp first, then the module with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
 | `build: monero-python module (coverage)` | builds monero-cpp with the coverage first (`build: monero-cpp (coverage)`), then the module the same way, as CI does on Linux, in `build-coverage/`: [Local Coverage](running/coverage.md) says how to run the tests on it |
+| `build: monero-python module (thread sanitizer)` | builds monero-cpp with ThreadSanitizer first (`build: monero-cpp (thread sanitizer)`, in `build-tsan-monero-cpp/`), then the module, in `build-tsan/`: [Thread Sanitizer](running/thread-sanitizer.md) says how to run the tests on it |
 | `build: monero-cpp` | monero-project and monero-cpp: the builds of the module run it first, and it builds only what changed |
 | `build: monero-cpp (coverage)` | monero-cpp with the coverage of gcov: the build of the module with the coverage runs it first |
+| `build: monero-cpp (thread sanitizer)` | monero-cpp with ThreadSanitizer, in a folder of its own: the build of the module with it runs it first |
 | `build: monero-cpp with debug info` | monero-cpp with its symbols, to step into it |
 | `tests: setup docker` | starts the network of the integration tests |
 | `tests: build and setup docker` | builds the module, then starts the network |
 | `tests: integration` | builds the module, starts the network, then runs `pytest -m integration` |
 | `tests: stop docker` | stops the network and removes its volumes |
 | `tests: unit` | `pytest -m unit` |
+| `tests: unit (thread sanitizer)` | `pytest -m unit` on the module of `build-tsan/`, which fails if ThreadSanitizer reported a race |
+| `tests: integration (thread sanitizer)` | builds that module, starts the network, then runs `pytest -m integration` on it, under the sanitizer |
 | `tests: unit (coverage)` | `pytest -m unit` with the coverage of the tests in `coverage.xml`, as in CI |
 | `lint: workflows` | actionlint and zizmor on the workflows, with the versions of CI |
 | `lint: links` | lychee on the links to the web of the docs, the stubs and the README, with the version of CI |

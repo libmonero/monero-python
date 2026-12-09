@@ -41,11 +41,15 @@ endif()
 option(USE_PCH "Precompile py_monero_types.h (CMake 3.16 or newer)" OFF)
 
 option(ENABLE_COVERAGE "Enable coverage" OFF)
+# ThreadSanitizer, for the races between the threads of monero-cpp and of Python (see "Thread Sanitizer" in the docs). monero-cpp has to be
+# built with it too, in a folder of its own that MONERO_CPP_BUILD names: SANITIZE=thread ./bin/build_monero_cpp.sh. Python does not load
+# the module unless libtsan is preloaded, which bin/pytest_tsan.sh does
+option(ENABLE_TSAN "Enable ThreadSanitizer" OFF)
 
 # A build without a type is not optimized (no -O3, and asserts on): `cmake ..` is what the README and bin/build_libmonero_python.sh run,
 # while the wheels and the packages are built as Release. Coverage has its own flags below, and a debug build is asked with a type
 get_property(MONERO_PYTHON_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
-if(NOT MONERO_PYTHON_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE AND NOT ENABLE_COVERAGE)
+if(NOT MONERO_PYTHON_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE AND NOT ENABLE_COVERAGE AND NOT ENABLE_TSAN)
   message(STATUS "No CMAKE_BUILD_TYPE given, using Release")
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
@@ -62,6 +66,18 @@ if(ENABLE_COVERAGE)
     add_compile_options(-fprofile-update=atomic)
   endif()
   # pybind11 leaves LTO off when this is defined: with -O0 it only makes the link slow
+  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
+endif()
+
+if(ENABLE_TSAN)
+  if(ENABLE_COVERAGE)
+    message(FATAL_ERROR "ENABLE_TSAN and ENABLE_COVERAGE do not go together: the sanitizer is slow enough on its own")
+  endif()
+  message(STATUS "ThreadSanitizer enabled")
+  # -O1 is what its documentation asks for, and the frame pointers give the stacks of its reports
+  add_compile_options(-fsanitize=thread -fno-omit-frame-pointer -O1 -g)
+  add_link_options(-fsanitize=thread)
+  # LTO would only make the link slow and the reports vaguer
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
 
@@ -102,7 +118,10 @@ endif()
 
 set(MONERO_CPP "${CMAKE_SOURCE_DIR}/external/monero-cpp" CACHE STRING "Monero c++ source directory")
 set(MONERO_CPP_SRC "${MONERO_CPP}/src")
-set(MONERO_CPP_BUILD "${MONERO_CPP}/build")
+# where libmonero-cpp.a is; -DMONERO_CPP_BUILD=... for one built elsewhere, as the one with ThreadSanitizer is
+if(NOT DEFINED MONERO_CPP_BUILD)
+  set(MONERO_CPP_BUILD "${MONERO_CPP}/build")
+endif()
 
 add_library(monero-cpp STATIC IMPORTED)
 set_target_properties(monero-cpp PROPERTIES IMPORTED_LOCATION

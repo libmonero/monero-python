@@ -12,6 +12,7 @@ and logs there. The integration tests also need the network of [Test Environment
 | [Results and Logs](results.md) | what each outcome means, the summaries, the logs, stopping and resuming |
 | [Debugging](debugging.md) | the debugger, the slowest tests, the reruns and the timeouts |
 | [Local Coverage](coverage.md) | the coverage of the tests and of the C++, on your machine |
+| [Thread Sanitizer](thread-sanitizer.md) | the races between the threads of monero-cpp and of Python, on your machine |
 
 ## Set up
 

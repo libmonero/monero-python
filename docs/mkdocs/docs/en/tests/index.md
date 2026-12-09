@@ -10,7 +10,7 @@ about 1200 of them, on the models, the utilities, the daemon and the three walle
 | Page | What it has |
 | --- | --- |
 | [Test Environment](environment/index.md) | the regtest network in docker that the integration tests run on, and the configuration of the tests |
-| [Running the Tests](running/index.md) | the commands: setting up, choosing the tests, reading the results, the logs, debugging, the coverage |
+| [Running the Tests](running/index.md) | the commands: setting up, choosing the tests, reading the results, the logs, debugging, the coverage, the thread sanitizer |
 | [Test Files](files/index.md) | what each file of `tests/` tests |
 | [Writing Tests](writing/index.md) | how a test is made: the base classes, the wallet tests, the markers, the helpers |
 | [VS Code](vscode/index.md) | the tasks, the Testing panel, debugging in Python and in C++ |

@@ -25,8 +25,15 @@ const BUILDS = [
         icon: 'graph',
         description: 'monero-cpp and the module with gcov, in build-coverage/, for the coverage',
     },
+    {
+        task: 'build: monero-python module (thread sanitizer)',
+        name: 'Module (thread sanitizer)',
+        icon: 'pulse',
+        description: 'monero-cpp and the module with ThreadSanitizer, in build-tsan/, for the races between threads',
+    },
     { task: 'build: monero-cpp', name: 'monero-cpp', description: 'monero-project and monero-cpp', hidden: true },
     { task: 'build: monero-cpp (coverage)', name: 'monero-cpp (coverage)', description: 'monero-cpp with gcov', hidden: true },
+    { task: 'build: monero-cpp (thread sanitizer)', name: 'monero-cpp (thread sanitizer)', description: 'monero-cpp with ThreadSanitizer', hidden: true },
     {
         task: 'build: monero-cpp with debug info',
         name: 'monero-cpp (debug info)',
@@ -66,7 +73,7 @@ function createBuildButton(context) {
         const busy = BUILDS.find(build => running.isRunning(build.task));
         show({
             text: busy ? `$(sync~spin) Build ${busy.name}` : '$(gear) Build',
-            tooltip: busy ? busy.description : 'build monero-cpp and the module, the module for the debugger or the module with the coverage',
+            tooltip: busy ? busy.description : 'build monero-cpp and the module, the module for the debugger, with the coverage or with the thread sanitizer',
             // while one runs, as the other buttons: VS Code asks whether to stop it
             command: busy ? { title: 'Build', command: 'workbench.action.tasks.runTask', arguments: [busy.task] } : COMMAND,
             waitsFor: busy ? undefined : running.blocker(BUILDS.map(build => build.task)),
