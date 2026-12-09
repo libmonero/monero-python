@@ -30,7 +30,7 @@ The buttons of the status bar are of an extension of the repository, `.vscode/ex
 
 | Button | What it shows |
 | --- | --- |
-| Build | runs `build: monero-python` |
+| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)`, `build: monero-cpp` or `build: monero-cpp with debug info`; a spinning icon with the name of the build while one runs |
 | Docker | **Setup Docker** when the network of the integration tests is down and **Stop Docker** when it is up, also when `docker compose` is run from a terminal; a warning icon, with their names in the tooltip, when some of its services do not run |
 | Docs | **Build Docs**, which runs `docs: serve`; a spinning icon while the site is built and **Stop Docs** once it is served |
 | Lint | a menu that runs `lint: links`, `lint: spelling`, `lint: workflows`, `lint: types` or `lint: examples` |

@@ -1,11 +1,37 @@
-// The end of the builds of .vscode/tasks.json: a popup with the result and the time of the ones that failed or that were long, and the
-// tests of the Testing panel read again after a build of the module, which they can not import while it is linked.
+// The button "Build", whose menu runs one of the builds of .vscode/tasks.json, and their end: a popup with the result and the time of the
+// ones that failed or that were long, and the tests of the Testing panel read again after a build of the module, which they can not
+// import while it is linked.
 
 const vscode = require('vscode');
+const { createButton } = require('./button');
+const running = require('./running');
 
 const BUILD = /^build: /;
 // the build of the module that the tests import
 const MODULE = 'build: monero-python';
+// the builds of the menu, the first is the one of the tests
+const BUILDS = [
+    { task: MODULE, name: 'Module', icon: 'gear', description: 'the module that the tests import, in build/' },
+    {
+        task: 'build: monero-python module (debug)',
+        name: 'Module (debug)',
+        icon: 'bug',
+        description: 'with the symbols and no optimization, in build-debug/',
+    },
+    {
+        task: 'build: monero-cpp',
+        name: 'monero-cpp',
+        icon: 'package',
+        description: 'monero-project and monero-cpp, once and after an update of the submodules',
+    },
+    {
+        task: 'build: monero-cpp with debug info',
+        name: 'monero-cpp (debug info)',
+        icon: 'bug',
+        description: 'monero-cpp again, optimized and with the symbols',
+    },
+];
+const COMMAND = 'moneroPython.build';
 // a shorter build that succeeds shows no popup, as the ones before each debug session
 const LONG_MS = 30000;
 
@@ -14,7 +40,42 @@ function formatTime(milliseconds) {
     return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
+const runTask = task => vscode.commands.executeCommand('workbench.action.tasks.runTask', task);
+
+async function choose() {
+    const items = BUILDS.map(build => ({ label: `$(${build.icon}) ${build.name}`, description: build.description, task: build.task }));
+    const choice = await vscode.window.showQuickPick(items, { placeHolder: 'What to build' });
+    if (!choice) {
+        return;
+    }
+    // a task may have started while the menu was open, and two builds at once take up the memory of the machine
+    const blocker = running.blocker(BUILDS.map(build => build.task)) ?? BUILDS.find(build => running.isRunning(build.task))?.task;
+    if (blocker) {
+        vscode.window.showWarningMessage(`Build waits for "${blocker}" to end`);
+        return;
+    }
+    runTask(choice.task);
+}
+
+function createBuildButton(context) {
+    const show = createButton(context, 50.4, 'Build');
+    const render = () => {
+        const busy = BUILDS.find(build => running.isRunning(build.task));
+        show({
+            text: busy ? `$(sync~spin) Build ${busy.name}` : '$(gear) Build',
+            tooltip: busy ? busy.description : 'build the module, the module for the debugger or monero-cpp',
+            // while one runs, as the other buttons: VS Code asks whether to stop it
+            command: busy ? { title: 'Build', command: 'workbench.action.tasks.runTask', arguments: [busy.task] } : COMMAND,
+            waitsFor: busy ? undefined : running.blocker(BUILDS.map(build => build.task)),
+        });
+    };
+    running.onChange(render);
+    context.subscriptions.push(vscode.commands.registerCommand(COMMAND, choose));
+    render();
+}
+
 function activate(context) {
+    createBuildButton(context);
     // when each build started, by the name of its task
     const starts = new Map();
 
