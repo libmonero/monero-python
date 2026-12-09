@@ -37,7 +37,7 @@ jobs:
         # and it changes with the images of the runners
         python_version=$(cat .github/python-version-macos)
         echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
-        HOMEBREW_NO_AUTO_UPDATE=1 brew install "python@$python_version" hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
+        HOMEBREW_NO_AUTO_UPDATE=1 brew install "python@$python_version" hidapi openssl@3 zmq libpgm miniupnpc expat protobuf ccache
         # boost@1.85 is disabled in homebrew-core, and a recent brew refuses to install it: the script installs it from a tap of its own
         bin/install_boost_macos.sh
         # the image of the runner can have another boost linked, which gets in the way of boost@1.85. It is touched only when
@@ -59,7 +59,7 @@ jobs:
     - name: Show the versions of the brew formulae
       run: |
         {
-          brew list --versions "python@$PYTHON_VERSION" boost@1.85 hidapi openssl@3 zmq libpgm miniupnpc expat libunwind-headers protobuf ccache
+          brew list --versions "python@$PYTHON_VERSION" boost@1.85 hidapi openssl@3 zmq libpgm miniupnpc expat protobuf ccache
           cmake --version | head -n 1
           clang --version | head -n 1
         } | bin/job_summary.sh "brew formulae"
