@@ -37,6 +37,8 @@ On 2026-12-09 the repo held about 7 GB: 4.2 GB for the ccache of the deb builds 
 
 The deb entries are the large ones, and still under the 500M of `CCACHE_MAXSIZE`. Each name has one entry. When an entry is evicted the job starts cold, a Windows run did exactly that.
 
+The caches that a pull request makes (`refs/pull/<number>/merge`) are read by that pull request only, so they are of no use once it is closed. The MSYS2 and pip ones pile up: their keys have a hash of the packages and of the requirements, and each change makes a new entry. `cleanup-caches.yml` deletes them when the pull request is closed or merged. The caches of `main` are not touched, every pull request reads them. To do it by hand, `gh cache list --ref refs/pull/<number>/merge`, then `gh cache delete <id>`.
+
 ### What it buys
 
 Measured on `build monero` for Windows: about 9 minutes with a cold cache, about 1 minute with a warm one (184 of 184 hits).

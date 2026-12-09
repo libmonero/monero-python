@@ -20,6 +20,7 @@ on:
       - 'docs/**'
       # other workflows, not run by this one
       - '.github/workflows/build-deb.yml'
+      - '.github/workflows/cleanup-caches.yml'
       - '.github/workflows/codacy.yml'
       - '.github/workflows/release.yml'
       - '.github/workflows/lint-workflows.yml'

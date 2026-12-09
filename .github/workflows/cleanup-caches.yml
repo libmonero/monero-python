@@ -1,0 +1,45 @@
+name: Cleanup Caches
+
+# Deletes the caches that a pull request made when it is closed or merged. The caches of a pull request, which have the ref
+# refs/pull/<number>/merge, are read by that pull request only: once it is closed nothing restores them, and they stay in the 10 GB of the
+# repository until they are evicted. The entries of MSYS2 and of pip pile up that way, each change of the packages or of the requirements
+# makes a new one. The caches of main, which every pull request reads, are not touched.
+#
+# pull_request_target and not pull_request: the pull requests come from forks, and the token of a fork can not delete caches. It runs the
+# workflow of main, checks out nothing of the pull request and uses nothing of it but its number.
+on: # zizmor: ignore[dangerous-triggers]
+  pull_request_target:
+    branches:
+      - main
+    types:
+      - closed
+
+permissions: {}
+
+jobs:
+  cleanup:
+    name: Delete the caches of the pull request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # delete the caches
+    steps:
+      - name: Delete the caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CACHE_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          # a failed list stops the step here, and a cache that can not be deleted does not stop the others
+          caches=$(gh cache list --ref "$CACHE_REF" --limit 100 --json id,sizeInBytes,key --jq '.[] | "\(.id) \(.sizeInBytes) \(.key)"')
+          failed=0
+          while read -r id size key; do
+            [ -n "$id" ] || continue
+            if gh cache delete "$id"; then
+              echo "deleted $id ($((size / 1000000)) MB) $key"
+            else
+              echo "::warning::could not delete the cache $id of $key"
+              failed=1
+            fi
+          done <<< "$caches"
+          exit "$failed"

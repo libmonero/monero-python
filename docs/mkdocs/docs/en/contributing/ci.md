@@ -19,6 +19,7 @@ in its comments, what it does and why.
 | Types (`types.yml`) | every push to `main` and every pull request | pyright in strict mode on the tests, the scripts and the stubs |
 | Links (`links.yml`) | every Monday, and the pull requests that change `lychee.toml` or `bin/check_links.sh` | `./bin/check_links.sh`: lychee on the links to the web of the docs, the stubs and the README; a page that moved or went away fails the run (`lychee.toml`) |
 | Codacy Coverage Reporter (`codacy.yml`) | the end of each run of CI | sends the coverage of the run to Codacy |
+| Cleanup Caches (`cleanup-caches.yml`) | a pull request into `main` that is closed or merged | deletes the caches that the pull request made (see the quota, below) |
 | Release (`release.yml`) | a tag `v*` | the draft of a release, with its packages ([Releases](releases.md)) |
 
 A pull request that only changes the docs or the README does not run CI: the Docs workflow checks it.
