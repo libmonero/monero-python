@@ -10,8 +10,9 @@
 # made by bin/generate_typings.sh
 typings
 build/*
-# the module for the debugger of C++, see .vscode/tasks.json
+# the module for the debugger of C++ and the one with the coverage, see .vscode/tasks.json
 build-debug
+build-coverage
 dist
 __pycache__
 .pytest_cache

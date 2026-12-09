@@ -30,7 +30,7 @@ The buttons of the status bar are of an extension of the repository, `.vscode/ex
 
 | Button | What it shows |
 | --- | --- |
-| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)`, `build: monero-cpp` or `build: monero-cpp with debug info`; a spinning icon with the name of the build while one runs |
+| Build | a menu that runs `build: monero-python`, `build: monero-python module (debug)`, `build: monero-python module (coverage)`, `build: monero-cpp` or `build: monero-cpp with debug info`; a spinning icon with the name of the build while one runs |
 | Docker | **Setup Docker** when the network of the integration tests is down and **Stop Docker** when it is up, also when `docker compose` is run from a terminal; a warning icon, with their names in the tooltip, when some of its services do not run |
 | Docs | **Build Docs**, which runs `docs: serve`; a spinning icon while the site is built and **Stop Docs** once it is served |
 | Lint | a menu that runs `lint: links`, `lint: spelling`, `lint: workflows`, `lint: types` or `lint: examples` |
@@ -66,6 +66,7 @@ From **Terminal → Run Task**:
 | --- | --- |
 | `build: monero-python` | builds the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there |
 | `build: monero-python module (debug)` | builds it with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
+| `build: monero-python module (coverage)` | builds it with the coverage of gcov, as CI does on Linux, in `build-coverage/`: [Local Coverage](running/coverage.md) says how to run the tests on it |
 | `build: monero-cpp with debug info` | monero-cpp with its symbols, to step into it |
 | `tests: setup docker` | starts the network of the integration tests |
 | `tests: build and setup docker` | builds the module, then starts the network |

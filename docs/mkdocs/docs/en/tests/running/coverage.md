@@ -22,6 +22,10 @@ cmake --build build
 pytest -m unit
 ```
 
+In VS Code the task `build: monero-python module (coverage)` builds the module with the coverage in `build-coverage/`, which leaves `build/` as it
+is. Run the tests on it with `PYTHONPATH=build-coverage pytest -m unit` and give `lcov` that folder (`--directory build-coverage`). It links the
+monero-cpp that is built, so it measures the bindings: build monero-cpp with `COVERAGE=ON` first to measure it too.
+
 Then the reports, with the commands of CI (`lcov` and `genhtml` are in the `lcov` package of apt). The bindings:
 
 ```bash

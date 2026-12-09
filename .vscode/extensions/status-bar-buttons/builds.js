@@ -19,6 +19,12 @@ const BUILDS = [
         description: 'with the symbols and no optimization, in build-debug/',
     },
     {
+        task: 'build: monero-python module (coverage)',
+        name: 'Module (coverage)',
+        icon: 'graph',
+        description: 'with gcov, in build-coverage/, for the coverage of the bindings',
+    },
+    {
         task: 'build: monero-cpp',
         name: 'monero-cpp',
         icon: 'package',

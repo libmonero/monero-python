@@ -48,6 +48,17 @@
             "problemMatcher": ["$gcc"]
         },
         {
+            // as CI builds it on Linux (ENABLE_COVERAGE in CMakeLists.txt), in a folder of its own so that build/ stays as it is. It links
+            // the monero-cpp that is built, so it measures the bindings: for monero-cpp too, build that with COVERAGE=ON first. The tests
+            // use it with PYTHONPATH=build-coverage, see "Local Coverage" in the docs. With one job it took 18 minutes, a compile took up to
+            // 3.5 GB of memory, and the folder is 0.4 GB
+            "label": "build: monero-python module (coverage)",
+            "type": "shell",
+            "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
             // monero-cpp again, optimized but with the symbols, so the debugger steps into it too; the module links it at the next
             // build. The type stays in the cache of that build, also for bin/build_monero_cpp.sh: -DCMAKE_BUILD_TYPE= goes back
             "label": "build: monero-cpp with debug info",
