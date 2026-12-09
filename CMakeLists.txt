@@ -33,6 +33,13 @@ if(USE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
   endif()
 endif()
 
+# The five sources of the bindings that include py_monero_types.h spend most of their compile in parsing what it includes (pybind11 and
+# monero-cpp). With a precompiled header it is parsed once: a source of the module compiled 26 to 41% faster with GCC 13 (Release, a
+# single source each), at the cost of a file of about 0.9 GB in the build folder. Off by default: not tried with MSVC, clang or MinGW, and
+# ccache can not use a precompiled header as it is ("Could not use precompiled header" in its statistics): it runs the compiler and does
+# not cache those files. Its manual, in "Precompiled headers", has the settings for it, which were not tried.
+option(USE_PCH "Precompile py_monero_types.h (CMake 3.16 or newer)" OFF)
+
 option(ENABLE_COVERAGE "Enable coverage" OFF)
 
 # A build without a type is not optimized (no -O3, and asserts on): `cmake ..` is what the README and bin/build_libmonero_python.sh run,
@@ -354,6 +361,17 @@ set_source_files_properties(src/cpp/utils/py_monero_utils.cpp PROPERTIES
   COMPILE_DEFINITIONS "MONERO_PYTHON_VERSION=\"${PROJECT_VERSION}\"")
 
 pybind11_add_module(monero ${LIBRARY_SRC_FILES})
+
+if(USE_PCH)
+  if(CMAKE_VERSION VERSION_LESS 3.16)
+    message(WARNING "USE_PCH needs CMake 3.16 or newer, it is ignored")
+  else()
+    target_precompile_headers(monero PRIVATE src/cpp/py_monero_types.h)
+    # these two do not include it, and would only parse more
+    set_source_files_properties(src/cpp/common/py_monero_common.cpp src/cpp/utils/py_monero_utils.cpp PROPERTIES
+      SKIP_PRECOMPILE_HEADERS ON)
+  endif()
+endif()
 
 if (WIN32)
   target_compile_options(monero PRIVATE -Wa,-mbig-obj)

@@ -165,7 +165,7 @@ On anything else, build it from source.
 
 > **VS Code:** the repository has tasks to build, test and lint, launch configurations to debug the tests in Python and in C++, and to build and serve the docs: [VS Code](https://libmonero.github.io/monero-python/tests/vscode/).
 
-> **Faster rebuilds:** if [ccache](https://ccache.dev/) is installed it is used automatically for monero and monero-python (pass `-DUSE_CCACHE=OFF` to cmake to disable it). To use it for monero-cpp as well, build that with `-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache`.
+> **Faster rebuilds:** if [ccache](https://ccache.dev/) is installed it is used automatically for monero and monero-python (pass `-DUSE_CCACHE=OFF` to cmake to disable it). To use it for monero-cpp as well, build that with `-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache`. To compile the bindings faster, pass `-DUSE_PCH=ON` (CMake 3.16 or newer): the header that most of them include is precompiled, and a source of the module took 26 to 41% less with GCC 13, with 0.9 GB more in the build folder. ccache does not cache the files that use it.
 
 <!-- --8<-- [end:build-linux-macos] -->
 

@@ -64,8 +64,8 @@ From **Terminal → Run Task**:
 
 | Task | What it does |
 | --- | --- |
-| `build: monero-python` | builds the module in `build/` |
-| `build: monero-python module (debug)` | builds it with the symbols and no optimization, in `build-debug/`, for the debugger of C++ |
+| `build: monero-python` | builds the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there |
+| `build: monero-python module (debug)` | builds it with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
 | `build: monero-cpp with debug info` | monero-cpp with its symbols, to step into it |
 | `tests: setup docker` | starts the network of the integration tests |
 | `tests: build and setup docker` | builds the module, then starts the network |
