@@ -2,11 +2,9 @@
     "recommendations": [
         "ms-vscode.cpptools",
         "ms-vscode.cpp-devtools",
-        "ms-vscode.cpptools-extension-pack",
         "ms-vscode.cpptools-themes",
         "ms-vscode.cmake-tools",
         "ms-python.vscode-python-envs",
-        "ms-python.python",
         "ms-python.debugpy",
         "ms-python.vscode-pylance",
         "ms-azuretools.vscode-containers",
@@ -18,6 +16,12 @@
         "kevinrose.vsc-python-indent",
         "shardulm94.trailing-spaces",
         "tamasfe.even-better-toml",
-        "streetsidesoftware.code-spell-checker"
+        "streetsidesoftware.code-spell-checker",
+        "ms-python.python",
+        "codacy-app.codacy",
+        "davidanson.vscode-markdownlint",
+        "donjayamanne.python-extension-pack",
+        "actboy168.tasks",
+        "redhat.vscode-yaml"
     ]
 }
