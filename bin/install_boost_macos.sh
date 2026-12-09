@@ -3,10 +3,11 @@
 # taken out, in a tap of its own.
 #
 # Homebrew disabled the formula boost@1.85 on 2026-04-05, and a runner image with a recent brew refuses to install it ("has been
-# disabled because it is a versioned formula"), while the image of the Intel runner still has an older brew that only warns. Monero
-# does not build with a newer boost (0.18 uses boost::asio::io_service, which boost 1.87 removed), and boost 1.85 does not build
-# with OpenSSL 4 (see build-macos.yml), hence the formula at its last commit, with the bottles that it names: they are still on
-# ghcr.io, the formula is only taken out of the way of the check.
+# disabled because it is a versioned formula"), while the image of the Intel runner still has an older brew that only warns.
+#
+# macOS stays on 1.85 because a newer boost has not been tried there: monero-project builds with 1.87 on Windows and with 1.90 on
+# Ubuntu 26.04. Boost 1.85 does not build with OpenSSL 4 (see build-macos.yml). The formula is installed as it was at its last
+# commit, with the bottles that it names: they are still on ghcr.io, the formula is only taken out of the way of the check.
 set -euo pipefail
 
 # the last commit of homebrew-core that changed Formula/b/boost@1.85.rb, and the checksum of the file at it
