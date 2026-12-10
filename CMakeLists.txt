@@ -49,6 +49,14 @@ endif()
 # settings for it, which were not tried.
 option(USE_PCH "Precompile py_monero_helpers.h (CMake 3.16 or newer)" OFF)
 
+# The sources of the module are glue between python and monero-cpp, which is compiled apart, with its own flags: most of what -O3 spends its
+# time on there is the inlining of the templates of pybind11 and boost. With -O1 the module took 24% less CPU to compile with GCC 13 (Release,
+# one job, pybind11 2.13.6: the three large sources 17 to 40% less) and the unit tests pass. What the glue costs at run time, in loops that do
+# nothing but cross from python to c++, is 1 to 18% (5% in most), nothing next to a call to a daemon or to a wallet. Off by default, because
+# it changes what is shipped: it is for local builds and for the ones that nobody runs for speed. Not for MSVC (its /O2 is not changed), nor
+# for the builds with coverage or ThreadSanitizer, which set their own.
+option(BINDINGS_O1 "Compile the module with -O1 instead of -O3 (GCC and clang, Release builds)" OFF)
+
 option(ENABLE_COVERAGE "Enable coverage" OFF)
 # ThreadSanitizer, for the races between the threads of monero-cpp and of Python (see "Thread Sanitizer" in the docs). monero-cpp has to be
 # built with it too, in a folder of its own that MONERO_CPP_BUILD names: SANITIZE=thread ./bin/build_monero_cpp.sh. Python does not load
@@ -390,6 +398,15 @@ set_source_files_properties(src/cpp/utils/py_monero_utils.cpp PROPERTIES
   COMPILE_DEFINITIONS "MONERO_PYTHON_VERSION=\"${PROJECT_VERSION}\"")
 
 pybind11_add_module(monero ${LIBRARY_SRC_FILES})
+
+# after the flags of the build type, which have the -O3, so it is the -O that counts. For the whole target, the precompiled header with it
+if(BINDINGS_O1)
+  if(MSVC OR ENABLE_COVERAGE OR ENABLE_TSAN)
+    message(WARNING "BINDINGS_O1 is for the Release builds with GCC and clang, without coverage and without ThreadSanitizer: it is ignored")
+  else()
+    target_compile_options(monero PRIVATE "$<$<CONFIG:Release,RelWithDebInfo>:-O1>")
+  endif()
+endif()
 
 if(USE_PCH)
   if(CMAKE_VERSION VERSION_LESS 3.16)
