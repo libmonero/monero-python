@@ -127,11 +127,17 @@ jobs:
           path: wheelhouse
 
       # the python that the build used, the wheel is for its version
+      # without upgrading what the image has installed and outdated, which on the Intel runners is built from source (see build-macos.yml)
       - name: Install Python (brew, the version of .github/python-version-macos)
+        timeout-minutes: 10
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
           python_version=$(cat .github/python-version-macos)
           echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install "python@$python_version"
+          brew install --force-bottle "python@$python_version"
           brew list --versions "python@$python_version"
 
       # a virtual environment, as in the build: the python of brew has packages that pip can not replace, and the
