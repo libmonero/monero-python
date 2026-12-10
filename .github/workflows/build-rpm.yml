@@ -86,6 +86,16 @@ jobs:
         with:
           key: ccache-rpm-${{ matrix.distro }}-${{ matrix.arch }}
 
+      # expat and unbound, built by debian/install-static-deps.sh, which the spec runs: it installs them in static-deps and copies them to
+      # /usr/local of the container, and with the folder restored it only copies. The key has what they depend on: the script and the
+      # flags of the hardening that it sources, and the release and architecture of the container. A pull request saves it too, the
+      # entry is 3 MB and the key says what is in it, so there is nothing to replace
+      - name: Cache the static expat and unbound
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: static-deps
+          key: static-deps-rpm-${{ matrix.distro }}-${{ matrix.arch }}-${{ hashFiles('debian/install-static-deps.sh', 'bin/hardening_flags.sh') }}
+
       # Installs the BuildRequires of the spec in the container, and runs rpmbuild in place: the tree of the workspace, which has the
       # submodules, is what is built. The container is of the architecture of the runner. The ccache is 300M and not the 500M of the other
       # builds: six more entries of it are in the 10 GB that the repository has for all of them (docs/ci-ccache.md)
@@ -96,6 +106,7 @@ jobs:
           docker run --rm --platform "$PLATFORM" \
             --volume "$PWD:/workspace" --workdir /workspace \
             --env CCACHE_DIR=/workspace/.ccache --env CCACHE_MAXSIZE=300M \
+            --env STATIC_DEPS_DIR=/workspace/static-deps \
             "$DOCKER_IMAGE" sh rpm/build.sh "$SNAPSHOT"
 
       - name: Save ccache
