@@ -189,9 +189,9 @@ jobs:
       - name: Extract the Linux build
         run: tar -xzf linux-build.tar.gz
 
-      # the module is linked to shared libraries of apt, the ones of the build
+      # the module is linked to shared libraries of apt, the ones of the build: the libraries only, not what it takes to build
       - name: Install apt packages
-        run: bin/install_dependencies_linux.sh
+        run: bin/install_dependencies_linux.sh test
 
       - name: Show the versions of the apt libraries
         run: bin/show_versions_linux.sh | bin/job_summary.sh "apt libraries"
