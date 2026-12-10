@@ -92,7 +92,7 @@ From **Terminal → Run Task**:
 
 | Task | What it does |
 | --- | --- |
-| `build: monero-python` | builds monero-cpp first, then the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there |
+| `build: monero-python` | builds monero-cpp first, then the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there, and with `-O1` instead of `-O3` (`BINDINGS_O1`), which makes the module compile in about 25% less CPU time and run its python-to-C++ glue a little slower. The first build after a change of these flags compiles the whole module again |
 | `build: monero-python module (debug)` | builds monero-cpp first, with its symbols (`build: monero-cpp with debug info`), then the module with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
 | `build: monero-python module (coverage)` | builds monero-cpp with the coverage first (`build: monero-cpp (coverage)`), then the module the same way, as CI does on Linux, in `build-coverage/`: [Local Coverage](running/coverage.md) says how to run the tests on it |
 | `build: monero-python module (thread sanitizer)` | builds monero-cpp with ThreadSanitizer first (`build: monero-cpp (thread sanitizer)`, in `build-tsan-monero-cpp/`), then the module, in `build-tsan/`: [Thread Sanitizer](running/thread-sanitizer.md) says how to run the tests on it |

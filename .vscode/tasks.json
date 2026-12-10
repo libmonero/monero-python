@@ -58,14 +58,17 @@
         {
             // after monero-cpp (build: monero-cpp), which builds only what changed. With the precompiled header of the bindings (USE_PCH
             // in CMakeLists.txt): a source compiles 26 to 41% faster, and ccache does not cache the ones that use it. It takes about
-            // 0.9 GB in build/. On Windows, where it is not tried, it is the plain build. Every build of the module asks for ccache
+            // 0.9 GB in build/. And with -O1 instead of -O3 (BINDINGS_O1): the module took 198 s of CPU against 262 s with GCC 13, and
+            // what is slower at run time is the glue between python and C++ (1 to 18%, 3 to 9% in most), nothing next to a call to a daemon or a wallet.
+            // The first build after a change of these flags compiles the whole module again. On Windows, where they are not tried, it is
+            // the plain build. Every build of the module asks for ccache
             // (USE_CCACHE=ON), because the choice stays in the CMakeCache.txt of its folder: a build made once with it off, as to time a
             // compile, would go on without it. The view of ccache of the status bar shows which folders use it
             "label": "build: monero-python",
             "detail": "build monero-python",
             "type": "shell",
             "dependsOn": ["build: monero-cpp"],
-            "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(./bin/monero_jobs.sh)\"",
+            "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DBINDINGS_O1=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(./bin/monero_jobs.sh)\"",
             "windows": { "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
             "group": { "kind": "build", "isDefault": true },
             // its button of the status bar, as the other ones, is of .vscode/extensions/status-bar-buttons
