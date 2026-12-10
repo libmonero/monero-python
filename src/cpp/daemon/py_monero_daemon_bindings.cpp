@@ -51,9 +51,51 @@
  *
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
+#include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
+#include "daemon/py_monero_daemon.h"
+#include "daemon/monero_daemon_rpc.h"
+// monero_tx_height_comparator, for the order of the txs
+#include "wallet/monero_wallet_model.h"
 
-void py_monero_bind_daemon(py::module_& m, PyMoneroTypes& t) {
+namespace {
+  // the classes of the model of the daemon, which the wallet ones derive from, and of the daemon, see registered_class
+  struct PyMoneroDaemonTypes {
+    registered_class<py::class_<monero_version, serializable_struct, std::shared_ptr<monero_version>>> py_monero_version;
+    registered_class<py::class_<monero_block_header, serializable_struct, std::shared_ptr<monero_block_header>>> py_monero_block_header;
+    registered_class<py::class_<monero_block, monero_block_header, std::shared_ptr<monero_block>>> py_monero_block;
+    registered_class<py::class_<monero_tx, serializable_struct, std::shared_ptr<monero_tx>>> py_monero_tx;
+    registered_class<py::class_<monero_key_image, serializable_struct, std::shared_ptr<monero_key_image>>> py_monero_key_image;
+    registered_class<py::class_<monero_output, serializable_struct, std::shared_ptr<monero_output>>> py_monero_output;
+    registered_class<py::class_<monero_daemon_listener, PyMoneroDaemonListener, std::shared_ptr<monero_daemon_listener>>> py_monero_daemon_listener;
+    registered_class<py::class_<monero_daemon, PyMoneroDaemon, std::shared_ptr<monero_daemon>>> py_monero_daemon;
+    registered_class<py::class_<monero_daemon_rpc, monero_daemon, std::shared_ptr<monero_daemon_rpc>>> py_monero_daemon_rpc;
+
+    // the registered classes
+    PyMoneroDaemonTypes() = default;
+
+    // registers them
+    explicit PyMoneroDaemonTypes(py::module_& m) :
+      py_monero_version(m, "MoneroVersion"),
+      py_monero_block_header(m, "MoneroBlockHeader"),
+      py_monero_block(m, "MoneroBlock"),
+      py_monero_tx(m, "MoneroTx"),
+      py_monero_key_image(m, "MoneroKeyImage"),
+      py_monero_output(m, "MoneroOutput"),
+      py_monero_daemon_listener(m, "MoneroDaemonListener"),
+      py_monero_daemon(m, "MoneroDaemon"),
+      py_monero_daemon_rpc(m, "MoneroDaemonRpc")
+    {}
+  };
+}
+
+void py_monero_register_daemon(py::module_& m) {
+  PyMoneroDaemonTypes types(m);
+}
+
+void py_monero_bind_daemon(py::module_& m) {
+  PyMoneroDaemonTypes t;
+
   // monero_fee_estimate
   py::class_<monero_fee_estimate, serializable_struct, std::shared_ptr<monero_fee_estimate>> py_monero_fee_estimate(m, "MoneroFeeEstimate");
   def_keyword_init(py_monero_fee_estimate,

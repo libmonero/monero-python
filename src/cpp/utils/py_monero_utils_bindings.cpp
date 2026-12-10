@@ -51,9 +51,34 @@
  *
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
-#include "py_monero_types.h"
+#include "py_monero_bindings.h"
+#include "py_monero_helpers.h"
+#include "utils/py_monero_utils.h"
 
-void py_monero_bind_utils(py::module_& m, PyMoneroTypes& t) {
+namespace {
+  // the classes of the utilities, see registered_class
+  struct PyMoneroUtilsTypes {
+    registered_class<py::class_<PyMoneroUtils>> py_monero_utils;
+    registered_class<py::class_<PyGenUtils>> py_gen_utils;
+
+    // the registered classes
+    PyMoneroUtilsTypes() = default;
+
+    // registers them
+    explicit PyMoneroUtilsTypes(py::module_& m) :
+      py_monero_utils(m, "MoneroUtils"),
+      py_gen_utils(m, "GenUtils")
+    {}
+  };
+}
+
+void py_monero_register_utils(py::module_& m) {
+  PyMoneroUtilsTypes types(m);
+}
+
+void py_monero_bind_utils(py::module_& m) {
+  PyMoneroUtilsTypes t;
+
   // monero_utils
   t.py_monero_utils
     .def_static("get_version", []() {

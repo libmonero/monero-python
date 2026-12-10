@@ -56,10 +56,14 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <boost/optional.hpp>
+#include <cstdint>
+#include <vector>
 
 #include "common/monero_error.h"
 #include "common/monero_rpc_connection.h"
 #include "daemon/monero_daemon_model.h"
+// the classes of the vectors that are opaque below: they cost nothing, monero_rpc_connection.h has most of what it includes
+#include "wallet/monero_wallet_model.h"
 
 using namespace monero;
 namespace py = pybind11;
@@ -99,11 +103,26 @@ namespace pybind11 { namespace detail {
 
 }}
 
+// Opaque containers, which the bindings of the module bind as VectorInt, VectorMoneroTx, ... They are declared here, all of them and nowhere
+// else, because every source has to see the same ones, and before any code that casts them, the overrides of python in the headers of the daemon
+// and of the wallet included: a source that does not see one casts that vector as a list, and the same type would have two casters in the module
+PYBIND11_MAKE_OPAQUE(std::vector<int>);
+PYBIND11_MAKE_OPAQUE(std::vector<uint8_t>);
+PYBIND11_MAKE_OPAQUE(std::vector<uint32_t>);
+PYBIND11_MAKE_OPAQUE(std::vector<uint64_t>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::string>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_block>>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_block_header>>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_tx>>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_output>>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_tx_wallet>>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_output_wallet>>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_transfer>>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_incoming_transfer>>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_outgoing_transfer>>);
+PYBIND11_MAKE_OPAQUE(std::vector<monero_subaddress>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_destination>>);
+PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_account_tag>>);
 
 /**
  * Collection of python generic utilities.

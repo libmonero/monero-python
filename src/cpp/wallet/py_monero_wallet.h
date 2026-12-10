@@ -151,15 +151,7 @@ private:
   }
 };
 
-
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_tx_wallet>>);
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_output_wallet>>);
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_transfer>>);
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_incoming_transfer>>);
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_outgoing_transfer>>);
-PYBIND11_MAKE_OPAQUE(std::vector<monero_subaddress>);
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_destination>>);
-PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_account_tag>>);
+// the opaque vectors of the wallet are declared with the other ones, in py_monero_common.h
 
 class PyMoneroWallet : public monero_wallet {
 public:

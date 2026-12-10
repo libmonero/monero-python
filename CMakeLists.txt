@@ -41,12 +41,13 @@ if(NOT ENABLE_LTO)
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
 
-# The five sources of the bindings that include py_monero_types.h spend most of their compile in parsing what it includes (pybind11 and
-# monero-cpp). With a precompiled header it is parsed once: a source of the module compiled 26 to 41% faster with GCC 13 (Release, a
-# single source each), at the cost of a file of about 0.9 GB in the build folder. Off by default: not tried with MSVC, clang or MinGW, and
-# ccache can not use a precompiled header as it is ("Could not use precompiled header" in its statistics): it runs the compiler and does
-# not cache those files. Its manual, in "Precompiled headers", has the settings for it, which were not tried.
-option(USE_PCH "Precompile py_monero_types.h (CMake 3.16 or newer)" OFF)
+# The sources of the bindings spend a good part of their compile in parsing what py_monero_helpers.h includes (pybind11 and the headers of
+# monero-cpp that all of them need). With a precompiled header it is parsed once: the whole module took 9% less CPU with GCC 13 (Release,
+# one job, one run) and the front end of a source 27 to 53% less. The file is about 0.5 GB in the build folder and needs 1.1 GB of memory to
+# make. Off by default: not tried with MSVC, clang or MinGW, and ccache can not use a precompiled header as it is ("Could not use
+# precompiled header" in its statistics): it runs the compiler and does not cache those files. Its manual, in "Precompiled headers", has the
+# settings for it, which were not tried.
+option(USE_PCH "Precompile py_monero_helpers.h (CMake 3.16 or newer)" OFF)
 
 option(ENABLE_COVERAGE "Enable coverage" OFF)
 # ThreadSanitizer, for the races between the threads of monero-cpp and of Python (see "Thread Sanitizer" in the docs). monero-cpp has to be
@@ -378,6 +379,7 @@ set(LIBRARY_SRC_FILES
   src/cpp/common/py_monero_common_bindings.cpp
   src/cpp/daemon/py_monero_daemon_bindings.cpp
   src/cpp/wallet/py_monero_wallet_bindings.cpp
+  src/cpp/wallet/py_monero_wallet_full_bindings.cpp
   src/cpp/utils/py_monero_utils.cpp
   src/cpp/utils/py_monero_utils_bindings.cpp
   src/cpp/py_monero.cpp
@@ -393,10 +395,7 @@ if(USE_PCH)
   if(CMAKE_VERSION VERSION_LESS 3.16)
     message(WARNING "USE_PCH needs CMake 3.16 or newer, it is ignored")
   else()
-    target_precompile_headers(monero PRIVATE src/cpp/py_monero_types.h)
-    # these two do not include it, and would only parse more
-    set_source_files_properties(src/cpp/common/py_monero_common.cpp src/cpp/utils/py_monero_utils.cpp PROPERTIES
-      SKIP_PRECOMPILE_HEADERS ON)
+    target_precompile_headers(monero PRIVATE src/cpp/py_monero_helpers.h)
   endif()
 endif()
 

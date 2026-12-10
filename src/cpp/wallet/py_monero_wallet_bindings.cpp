@@ -51,12 +51,136 @@
  *
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
+#include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
+#include "wallet/py_monero_wallet.h"
+#include "wallet/monero_wallet_rpc.h"
+#include "wallet/monero_wallet_keys.h"
+#include "utils/py_monero_utils.h"
 
-// declared in monero-cpp's monero_wallet_full.cpp but not exposed by any header
-namespace monero {
-  std::string get_default_ringdb_path(cryptonote::network_type nettype);
+namespace {
+  // the classes of the model of the wallet, and of the wallets but the full one, see registered_class
+  struct PyMoneroWalletTypes {
+    registered_class<py::class_<monero_wallet_config, serializable_struct, std::shared_ptr<monero_wallet_config>>> py_monero_wallet_config;
+    registered_class<py::class_<monero_subaddress, serializable_struct, std::shared_ptr<monero_subaddress>>> py_monero_subaddress;
+    registered_class<py::class_<monero_sync_result, serializable_struct, std::shared_ptr<monero_sync_result>>> py_monero_sync_result;
+    registered_class<py::class_<monero_account, serializable_struct, std::shared_ptr<monero_account>>> py_monero_account;
+    registered_class<py::class_<monero_account_tag, serializable_struct, std::shared_ptr<monero_account_tag>>> py_monero_account_tag;
+    registered_class<py::class_<monero_destination, serializable_struct, std::shared_ptr<monero_destination>>> py_monero_destination;
+    registered_class<py::class_<monero_transfer, serializable_struct, PyMoneroTransfer, std::shared_ptr<monero_transfer>>> py_monero_transfer;
+    registered_class<py::class_<monero_incoming_transfer, monero_transfer, std::shared_ptr<monero_incoming_transfer>>> py_monero_incoming_transfer;
+    registered_class<py::class_<monero_outgoing_transfer, monero_transfer, std::shared_ptr<monero_outgoing_transfer>>> py_monero_outgoing_transfer;
+    registered_class<py::class_<monero_transfer_query, monero_transfer, std::shared_ptr<monero_transfer_query>>> py_monero_transfer_query;
+    registered_class<py::class_<monero_output_wallet, monero_output, std::shared_ptr<monero_output_wallet>>> py_monero_output_wallet;
+    registered_class<py::class_<monero_output_query, monero_output_wallet, std::shared_ptr<monero_output_query>>> py_monero_output_query;
+    registered_class<py::class_<monero_tx_wallet, monero_tx, std::shared_ptr<monero_tx_wallet>>> py_monero_tx_wallet;
+    registered_class<py::class_<monero_tx_query, monero_tx_wallet, std::shared_ptr<monero_tx_query>>> py_monero_tx_query;
+    registered_class<py::class_<monero_tx_set, serializable_struct, std::shared_ptr<monero_tx_set>>> py_monero_tx_set;
+    registered_class<py::class_<monero_integrated_address,  serializable_struct, std::shared_ptr<monero_integrated_address>>> py_monero_integrated_address;
+    registered_class<py::class_<monero_decoded_address, serializable_struct, std::shared_ptr<monero_decoded_address>>> py_monero_decoded_address;
+    registered_class<py::class_<monero_tx_config, serializable_struct, std::shared_ptr<monero_tx_config>>> py_monero_tx_config;
+    registered_class<py::class_<monero_key_image_export_result, serializable_struct, std::shared_ptr<monero_key_image_export_result>>> py_monero_key_image_export_result;
+    registered_class<py::class_<monero_key_image_import_result, serializable_struct, std::shared_ptr<monero_key_image_import_result>>> py_monero_key_image_import_result;
+    registered_class<py::class_<monero_message_signature_result,  serializable_struct, std::shared_ptr<monero_message_signature_result>>> py_monero_message_signature_result;
+    registered_class<py::class_<monero_check,  serializable_struct, std::shared_ptr<monero_check>>> py_monero_check;
+    registered_class<py::class_<monero_check_tx, monero_check, std::shared_ptr<monero_check_tx>>> py_monero_check_tx;
+    registered_class<py::class_<monero_check_reserve, monero_check, std::shared_ptr<monero_check_reserve>>> py_monero_check_reserve;
+    registered_class<py::class_<monero_multisig_info, serializable_struct, std::shared_ptr<monero_multisig_info>>> py_monero_multisig_info;
+    registered_class<py::class_<monero_multisig_init_result, serializable_struct, std::shared_ptr<monero_multisig_init_result>>> py_monero_multisig_init_result;
+    registered_class<py::class_<monero_multisig_sign_result, serializable_struct, std::shared_ptr<monero_multisig_sign_result>>> py_monero_multisig_sign_result;
+    registered_class<py::class_<monero_address_book_entry, serializable_struct, std::shared_ptr<monero_address_book_entry>>> py_monero_address_book_entry;
+    registered_class<py::class_<monero_wallet_listener, PyMoneroWalletListener, std::shared_ptr<monero_wallet_listener>>> py_monero_wallet_listener;
+    registered_class<py::class_<monero_wallet, PyMoneroWallet, std::shared_ptr<monero_wallet>>> py_monero_wallet;
+    registered_class<py::class_<monero_wallet_keys, monero_wallet, std::shared_ptr<monero_wallet_keys>>> py_monero_wallet_keys;
+    registered_class<py::class_<monero_wallet_rpc, monero_wallet, std::shared_ptr<monero_wallet_rpc>>> py_monero_wallet_rpc;
+    registered_class<py::class_<monero_tx_height_comparator, std::shared_ptr<monero_tx_height_comparator>>> py_tx_height_comparator;
+    registered_class<py::class_<monero_incoming_transfer_comparator, std::shared_ptr<monero_incoming_transfer_comparator>>> py_incoming_transfer_comparator;
+    registered_class<py::class_<monero_output_comparator, std::shared_ptr<monero_output_comparator>>> py_output_comparator;
+
+    // the registered classes
+    PyMoneroWalletTypes() = default;
+
+    // registers them
+    explicit PyMoneroWalletTypes(py::module_& m) :
+      py_monero_wallet_config(m, "MoneroWalletConfig"),
+      py_monero_subaddress(m, "MoneroSubaddress"),
+      py_monero_sync_result(m, "MoneroSyncResult"),
+      py_monero_account(m, "MoneroAccount"),
+      py_monero_account_tag(m, "MoneroAccountTag"),
+      py_monero_destination(m, "MoneroDestination"),
+      py_monero_transfer(m, "MoneroTransfer"),
+      py_monero_incoming_transfer(m, "MoneroIncomingTransfer"),
+      py_monero_outgoing_transfer(m, "MoneroOutgoingTransfer"),
+      py_monero_transfer_query(m, "MoneroTransferQuery"),
+      py_monero_output_wallet(m, "MoneroOutputWallet"),
+      py_monero_output_query(m, "MoneroOutputQuery"),
+      py_monero_tx_wallet(m, "MoneroTxWallet"),
+      py_monero_tx_query(m, "MoneroTxQuery"),
+      py_monero_tx_set(m, "MoneroTxSet"),
+      py_monero_integrated_address(m, "MoneroIntegratedAddress"),
+      py_monero_decoded_address(m, "MoneroDecodedAddress"),
+      py_monero_tx_config(m, "MoneroTxConfig"),
+      py_monero_key_image_export_result(m, "MoneroKeyImageExportResult"),
+      py_monero_key_image_import_result(m, "MoneroKeyImageImportResult"),
+      py_monero_message_signature_result(m, "MoneroMessageSignatureResult"),
+      py_monero_check(m, "MoneroCheck"),
+      py_monero_check_tx(m, "MoneroCheckTx"),
+      py_monero_check_reserve(m, "MoneroCheckReserve"),
+      py_monero_multisig_info(m, "MoneroMultisigInfo"),
+      py_monero_multisig_init_result(m, "MoneroMultisigInitResult"),
+      py_monero_multisig_sign_result(m, "MoneroMultisigSignResult"),
+      py_monero_address_book_entry(m, "MoneroAddressBookEntry"),
+      py_monero_wallet_listener(m, "MoneroWalletListener"),
+      py_monero_wallet(m, "MoneroWallet"),
+      py_monero_wallet_keys(m, "MoneroWalletKeys"),
+      py_monero_wallet_rpc(m, "MoneroWalletRpc"),
+      py_tx_height_comparator(m, "TxHeightComparator"),
+      py_incoming_transfer_comparator(m, "IncomingTransferComparator"),
+      py_output_comparator(m, "OutputComparator")
+    {}
+  };
 }
+
+void py_monero_register_wallet(py::module_& m) {
+  PyMoneroWalletTypes types(m);
+}
+
+// The keywords of the classes of the model of the wallet, which add theirs to the ones of the classes of the daemon that they derive from.
+
+static auto monero_check_keywords() {
+  return std::make_tuple(
+    keyword("is_good", &monero_check::m_is_good));
+}
+
+static auto monero_transfer_keywords() {
+  return std::make_tuple(
+    keyword("account_index", &monero_transfer::m_account_index),
+    keyword("amount", &monero_transfer::m_amount));
+}
+
+static auto monero_output_wallet_keywords() {
+  return std::tuple_cat(monero_output_keywords(), std::make_tuple(
+    keyword("account_index", &monero_output_wallet::m_account_index),
+    keyword("subaddress_index", &monero_output_wallet::m_subaddress_index),
+    keyword("is_spent", &monero_output_wallet::m_is_spent),
+    keyword("is_frozen", &monero_output_wallet::m_is_frozen)));
+}
+
+static auto monero_tx_wallet_keywords() {
+  return std::tuple_cat(monero_tx_keywords(), std::make_tuple(
+    keyword("is_incoming", &monero_tx_wallet::m_is_incoming),
+    keyword("is_outgoing", &monero_tx_wallet::m_is_outgoing),
+    keyword("incoming_transfers", &monero_tx_wallet::m_incoming_transfers),
+    keyword("outgoing_transfer", &monero_tx_wallet::m_outgoing_transfer),
+    keyword("note", &monero_tx_wallet::m_note),
+    keyword("input_sum", &monero_tx_wallet::m_input_sum),
+    keyword("output_sum", &monero_tx_wallet::m_output_sum),
+    keyword("change_address", &monero_tx_wallet::m_change_address),
+    keyword("change_amount", &monero_tx_wallet::m_change_amount),
+    keyword("num_dummy_outputs", &monero_tx_wallet::m_num_dummy_outputs),
+    keyword("extra_hex", &monero_tx_wallet::m_extra_hex)));
+}
+
 
 // like monero-java's MoneroWalletDefault: the transfers of one direction, from a copy of the query with that direction
 static std::vector<std::shared_ptr<monero_incoming_transfer>> get_incoming_transfers(monero_wallet& wallet, const monero_transfer_query& query) {
@@ -123,13 +247,6 @@ static boost::optional<std::string> get_attribute(const monero_wallet& wallet, c
   return value;
 }
 
-// runs a call without the GIL, which is taken again before the caller makes a python object of the result
-template <typename Call>
-static auto call_without_gil(const Call& call) -> decltype(call()) {
-  py::gil_scoped_release release;
-  return call();
-}
-
 // the setters of the keywords of the queries, which refer back to the query that has them as their properties do
 static void set_transferquery_outgoing(const std::shared_ptr<monero_transfer_query>& query, const bool& outgoing) {
   if (query->m_is_incoming != boost::none && query->m_is_incoming.get() == outgoing) throw monero_error("Transfer query contradicts itself: incoming and outgoing");
@@ -156,7 +273,9 @@ static void set_txquery_output_query(const std::shared_ptr<monero_tx_query>& que
   output_query->m_tx_query = query;
 }
 
-void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
+void py_monero_bind_wallet(py::module_& m) {
+  PyMoneroWalletTypes t;
+
   // monero_wallet_config
   def_copy_keyword_init(t.py_monero_wallet_config,
     keyword("path", &monero_wallet_config::m_path),
@@ -1266,34 +1385,6 @@ void py_monero_bind_wallet(py::module_& m, PyMoneroTypes& t) {
     .def_static("get_seed_languages", []() {
       MONERO_CATCH_AND_RETHROW(monero_wallet_keys::get_seed_languages());
     }, py::call_guard<py::gil_scoped_release>());
-
-  // monero_wallet_full
-  t.py_monero_wallet_full
-    .def_static("wallet_exists", [](const std::string& path) {
-      MONERO_CATCH_AND_RETHROW(monero_wallet_full::wallet_exists(path));
-    }, py::arg("path"), py::call_guard<py::gil_scoped_release>())
-    .def_static("open_wallet", [](const std::string& path, const std::string& password, monero_network_type nettype, bool regtest) {
-      MONERO_CATCH_AND_RETHROW(make_gil_free_holder(monero_wallet_full::open_wallet(path, password, nettype, regtest)));
-    }, py::arg("path"), py::arg("password"), py::arg("nettype"), py::arg("regtest") = false, py::call_guard<py::gil_scoped_release>())
-    .def_static("open_wallet_data", [](const std::string& password, monero_network_type nettype, const std::string& keys_data, const std::string& cache_data, const std::shared_ptr<monero_rpc_connection>& daemon_connection, bool regtest) {
-      MONERO_CATCH_AND_RETHROW(make_gil_free_holder(monero_wallet_full::open_wallet_data(password, nettype, keys_data, cache_data, daemon_connection, nullptr, regtest)));
-    }, py::arg("password"), py::arg("nettype"), py::arg("keys_data"), py::arg("cache_data"), py::arg("daemon_connection") = py::none(), py::arg("regtest") = false, py::call_guard<py::gil_scoped_release>())
-    .def_static("create_wallet", [](const monero_wallet_config& config) {
-      MONERO_CATCH_AND_RETHROW(make_gil_free_holder(monero_wallet_full::create_wallet(config)));
-    }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
-    .def_static("get_seed_languages", []() {
-      MONERO_CATCH_AND_RETHROW(monero_wallet_full::get_seed_languages());
-    }, py::call_guard<py::gil_scoped_release>())
-    .def_static("get_default_ringdb_path", [](monero_network_type nettype) {
-      MONERO_CATCH_AND_RETHROW(get_default_ringdb_path(static_cast<cryptonote::network_type>(nettype)));
-    }, py::arg("nettype"))
-    // the buffers wait for the sync, whose thread takes the GIL to notify the python listeners
-    .def("get_keys_file_buffer", [](monero_wallet_full& self, const std::string& password, bool view_only) -> py::bytes {
-      MONERO_CATCH_AND_RETHROW(py::bytes(call_without_gil([&] { return self.get_keys_file_buffer(password, view_only); })));
-    }, py::arg("password"), py::arg("view_only"))
-    .def("get_cache_file_buffer", [](monero_wallet_full& self) -> py::bytes {
-      MONERO_CATCH_AND_RETHROW(py::bytes(call_without_gil([&] { return self.get_cache_file_buffer(); })));
-    });
 
   // monero_wallet_rpc
   def_set_daemon_connection(t.py_monero_wallet_rpc);

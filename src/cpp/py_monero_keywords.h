@@ -53,7 +53,97 @@
  */
 #pragma once
 
-#include "py_monero_types.h"
+#include <tuple>
+#include <type_traits>
+#include "py_monero_helpers.h"
+
+// the argument of a keyword: when it is not given, the member keeps the value that the empty constructor gives it
+template <typename Member>
+struct keyword_value {
+  using type = boost::optional<Member>;
+  static void assign(Member& member, const type& value) {
+    if (value != boost::none) member = *value;
+  }
+};
+
+template <typename Value>
+struct keyword_value<boost::optional<Value>> {
+  using type = boost::optional<Value>;
+  static void assign(boost::optional<Value>& member, const type& value) {
+    // a keyword that is not given keeps the value of the object that is copied
+    if (value != boost::none) member = value;
+  }
+};
+
+// a keyword of the constructor of a data class, and the member that it sets, which can be one of a base class
+template <typename Class, typename Member>
+struct keyword_field {
+  using type = typename keyword_value<Member>::type;
+  const char* name;
+  Member Class::* member;
+
+  template <typename Object>
+  void assign(const std::shared_ptr<Object>& object, const type& value) const {
+    keyword_value<Member>::assign((*object).*member, value);
+  }
+};
+
+// a keyword of an attribute that has a setter of its own, as the ones of the queries, which refer back to the query that has them
+template <typename Class, typename Value>
+struct keyword_setter {
+  using type = boost::optional<Value>;
+  const char* name;
+  void (*set)(const std::shared_ptr<Class>&, const Value&);
+
+  template <typename Object>
+  void assign(const std::shared_ptr<Object>& object, const type& value) const {
+    if (value != boost::none) set(object, *value);
+  }
+};
+
+template <typename Class, typename Member>
+keyword_field<Class, Member> keyword(const char* name, Member Class::* member) {
+  return {name, member};
+}
+
+template <typename Class, typename Value>
+keyword_setter<Class, Value> keyword(const char* name, void (*set)(const std::shared_ptr<Class>&, const Value&)) {
+  return {name, set};
+}
+
+// the constructor of a data class from keywords only, all of them optional, which also is the empty one. It has to be the only
+// constructor of its class: among overloads, pybind11 converts the arguments of a call, as a list to a vector, only for the ones
+// that have positional parameters (pybind11.h, the second pass of the dispatcher). Created is the class to make for an abstract one
+template <typename Created = void, typename PyClass, typename... Keywords>
+void def_keyword_init(PyClass& cls, const Keywords&... keywords) {
+  using Class = typename PyClass::type;
+  using Object = std::conditional_t<std::is_void<Created>::value, Class, Created>;
+  cls.def(py::init([keywords...](const typename Keywords::type&... values) {
+    std::shared_ptr<Class> object = std::make_shared<Object>();
+    (keywords.assign(object, values), ...);
+    return object;
+  }), py::kw_only(), (py::arg(keywords.name) = py::none())...);
+}
+
+// the same, with the keywords in a tuple, as the ones that the classes that derive from another one share with it
+template <typename Created = void, typename PyClass, typename... Keywords>
+void def_keyword_init(PyClass& cls, const std::tuple<Keywords...>& keywords) {
+  std::apply([&cls](const Keywords&... keyword) { def_keyword_init<Created>(cls, keyword...); }, keywords);
+}
+
+// as def_keyword_init, for a class that also copies another object of it, whose attributes the keywords replace
+template <typename PyClass, typename Class, typename... Members>
+void def_copy_keyword_init(PyClass& cls, const keyword_field<Class, Members>&... fields) {
+  cls.def(py::init([fields...](const boost::optional<std::shared_ptr<Class>>& config, const typename keyword_value<Members>::type&... values) {
+    bool copy = config != boost::none && config.get() != nullptr;
+    auto object = copy ? std::make_shared<Class>(*config.get()) : std::make_shared<Class>();
+    (keyword_value<Members>::assign((*object).*(fields.member), values), ...);
+    return object;
+  }), py::arg("config") = py::none(), py::kw_only(), (py::arg(fields.name) = py::none())..., py::keep_alive<1, 2>());
+}
+
+// The keywords of the classes of the model of the daemon, which are the ones that the classes of the wallet derive from. The ones of the
+// classes of the wallet are in its source.
 
 // The keywords of the classes that others derive from, each one declared once.
 
@@ -138,11 +228,6 @@ inline auto monero_block_header_keywords() {
     keyword("pow_hash", &monero_block_header::m_pow_hash));
 }
 
-inline auto monero_check_keywords() {
-  return std::make_tuple(
-    keyword("is_good", &monero_check::m_is_good));
-}
-
 inline auto monero_output_keywords() {
   return std::make_tuple(
     keyword("key_image", &monero_output::m_key_image),
@@ -151,33 +236,4 @@ inline auto monero_output_keywords() {
     keyword("stealth_public_key", &monero_output::m_stealth_public_key),
     keyword("mask", &monero_output::m_mask),
     keyword("ring_output_indices", &monero_output::m_ring_output_indices));
-}
-
-inline auto monero_transfer_keywords() {
-  return std::make_tuple(
-    keyword("account_index", &monero_transfer::m_account_index),
-    keyword("amount", &monero_transfer::m_amount));
-}
-
-inline auto monero_output_wallet_keywords() {
-  return std::tuple_cat(monero_output_keywords(), std::make_tuple(
-    keyword("account_index", &monero_output_wallet::m_account_index),
-    keyword("subaddress_index", &monero_output_wallet::m_subaddress_index),
-    keyword("is_spent", &monero_output_wallet::m_is_spent),
-    keyword("is_frozen", &monero_output_wallet::m_is_frozen)));
-}
-
-inline auto monero_tx_wallet_keywords() {
-  return std::tuple_cat(monero_tx_keywords(), std::make_tuple(
-    keyword("is_incoming", &monero_tx_wallet::m_is_incoming),
-    keyword("is_outgoing", &monero_tx_wallet::m_is_outgoing),
-    keyword("incoming_transfers", &monero_tx_wallet::m_incoming_transfers),
-    keyword("outgoing_transfer", &monero_tx_wallet::m_outgoing_transfer),
-    keyword("note", &monero_tx_wallet::m_note),
-    keyword("input_sum", &monero_tx_wallet::m_input_sum),
-    keyword("output_sum", &monero_tx_wallet::m_output_sum),
-    keyword("change_address", &monero_tx_wallet::m_change_address),
-    keyword("change_amount", &monero_tx_wallet::m_change_amount),
-    keyword("num_dummy_outputs", &monero_tx_wallet::m_num_dummy_outputs),
-    keyword("extra_hex", &monero_tx_wallet::m_extra_hex)));
 }

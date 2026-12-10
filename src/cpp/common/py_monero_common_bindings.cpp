@@ -51,7 +51,49 @@
  *
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
+#include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
+#include "wallet/monero_wallet_model.h"
+#include <pybind11/eval.h>
+#include <pybind11/stl_bind.h>
+
+using VectorInt = std::vector<int>;
+using VectorUint8 = std::vector<uint8_t>;
+using VectorUint32 = std::vector<uint32_t>;
+using VectorUint64 = std::vector<uint64_t>;
+using VectorString = std::vector<std::string>;
+
+using VectorMoneroOutgoingTransfer = std::vector<std::shared_ptr<monero_outgoing_transfer>>;
+using VectorMoneroIncomingTransfer = std::vector<std::shared_ptr<monero_incoming_transfer>>;
+using VectorMoneroTx = std::vector<std::shared_ptr<monero_tx>>;
+using VectorMoneroTxWallet = std::vector<std::shared_ptr<monero_tx_wallet>>;
+using VectorMoneroSubaddress = std::vector<monero_subaddress>;
+using VectorMoneroDestination = std::vector<std::shared_ptr<monero_destination>>;
+
+namespace {
+  // the classes of the base of the model and of the rpc, see registered_class
+  struct PyMoneroCommonTypes {
+    registered_class<py::class_<serializable_struct, std::shared_ptr<serializable_struct>>> py_serializable_struct;
+    registered_class<py::class_<monero_rpc_payment_info, serializable_struct, std::shared_ptr<monero_rpc_payment_info>>> py_monero_rpc_payment_info;
+    registered_class<py::class_<monero_rpc_connection, serializable_struct, std::shared_ptr<monero_rpc_connection>>> py_monero_rpc_connection;
+    registered_class<py::class_<ssl_options, serializable_struct, std::shared_ptr<ssl_options>>> py_monero_ssl_options;
+
+    // the registered classes
+    PyMoneroCommonTypes() = default;
+
+    // registers them
+    explicit PyMoneroCommonTypes(py::module_& m) :
+      py_serializable_struct(m, "SerializableStruct"),
+      py_monero_rpc_payment_info(m, "MoneroRpcPaymentInfo"),
+      py_monero_rpc_connection(m, "MoneroRpcConnection"),
+      py_monero_ssl_options(m, "SslOptions")
+    {}
+  };
+}
+
+void py_monero_register_common(py::module_& m) {
+  PyMoneroCommonTypes types(m);
+}
 
 namespace {
 
@@ -282,7 +324,9 @@ void py_monero_bind_errors_and_enums(py::module_& m) {
 
 }
 
-void py_monero_bind_common(py::module_& m, PyMoneroTypes& t) {
+void py_monero_bind_common(py::module_& m) {
+  PyMoneroCommonTypes t;
+
   // serializable_struct
   t.py_serializable_struct
     .def("serialize", [](serializable_struct& self) {
