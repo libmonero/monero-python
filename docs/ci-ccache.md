@@ -30,6 +30,14 @@ The workflows keep a ccache directory (`.ccache` in the workspace) between runs 
 - deb: `build-deb-action` mounts the workspace at `/github/workspace` in the container, and `CCACHE_DIR` is set to `/github/workspace/.ccache` in the env of the step, which reaches the container. Files end up owned by root on the host, the cache action only reads them. The runner has no ccache, so the stats are printed by `debian/rules`. Static expat and unbound go through ccache too (`debian/install-static-deps.sh`).
 - rpm: `build-rpm.yml` runs `rpm/build.sh` in a container with `docker run`, which mounts the workspace at `/workspace` and gets `CCACHE_DIR=/workspace/.ccache` with `--env`. The same ownership by root, and the stats are printed at the end of `%install` of `rpm/python3-monero.spec`.
 
+### The static expat and unbound
+
+Not ccache, but the same cache of GitHub, and the same builds. The Linux build compiles expat and unbound from their sources, and the macOS ones unbound: 40 to 45 seconds on Linux, 40 to 110 on macOS, the same files every time. `bin/install_static_deps_linux.sh` and `bin/install_unbound_macos.sh` install them in a folder (`static-deps`, as `DESTDIR`) and copy it to `/usr/local`, and `actions/cache` keeps the folder: on a hit the script only copies it. Measured in a clean Ubuntu 24.04 container, one job: 118 s to build both and 0.1 s to copy them again, 12 MB.
+
+- The key has what the files depend on: the script, which has the versions, the checksums and the flags, the runner (`ubuntu-24.04` is written in the key of Linux, change it with the `runs-on`; `matrix.os` on macOS) and, on macOS, the versions of the openssl@3 and the expat of brew that unbound is linked against.
+- An entry is never replaced, a new key is a new entry, so pull requests save them too, unlike ccache: it is 12 MB, the old ones are not read again and the cleanup of a closed pull request deletes the ones of its own.
+- Not for the deb and rpm packages, which build in containers with ccache for the same objects (`debian/install-static-deps.sh`).
+
 ### Quota
 
 GitHub gives 10 GB per repo, least recently used goes first, and anything not touched for 7 days is dropped.

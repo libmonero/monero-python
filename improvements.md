@@ -40,9 +40,9 @@ Not tried in monero-cpp. Until it is merged, `build-linux.yml` could give monero
 
 **Problem.** The Linux build compiles expat and unbound every time ([build-linux.yml](.github/workflows/build-linux.yml#L38-L59), 39 to 46 s), and every macOS job compiles unbound from source ([build-macos.yml](.github/workflows/build-macos.yml#L77), [install_unbound_macos.sh](bin/install_unbound_macos.sh), 42 to 111 s).
 
-**Change.** Install them in a folder of their own (`DESTDIR=...` on the install command), keep that folder with `actions/cache`, and copy it in place. The key needs the runner, the script or workflow that builds them and, on macOS, the versions of the openssl@3 and expat of brew.
+**Done**, in this branch. [install_static_deps_linux.sh](bin/install_static_deps_linux.sh) (new: the two steps that were in `build-linux.yml`) and [install_unbound_macos.sh](bin/install_unbound_macos.sh) install in a folder that they are given (`DESTDIR`) and copy it to `/usr/local`, and the workflows keep the folder with `actions/cache`: on a hit the script only copies it. The key has the script (versions, checksums and flags), the runner and, on macOS, the versions of the openssl@3 and expat of brew that unbound is linked against ([docs/ci-ccache.md](docs/ci-ccache.md) has the rest). Checked in a clean Ubuntu 24.04 container, one job, with `--cpus=1`: 118 s to build both, 0.1 s to copy the folder again, 12 MB. The 49 files that it installs are the same ones as the old steps install, the same names and the same sizes but for three binaries (`xmlwf`, `libexpat.a` and `libunbound.a`, 16, 64 and 1712 bytes more), which is what a build folder with a path of another length does (not checked). The macOS script was not run, there is no macOS here: its first run is the check.
 
-**Check after.** On a cache hit the step takes a few seconds, and the hardening checks still pass.
+**Check after.** The first run of the pull request builds, as before, and saves; a re-run restores, and the step takes a few seconds. The ccache summary and the hardening check of the wheel on macOS (`check_macho_hardening.sh`) do not change.
 
 ## 3. Leave out what the builds do not need
 
