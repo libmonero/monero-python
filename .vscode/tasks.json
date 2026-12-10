@@ -44,8 +44,8 @@
             "detail": "build monero-python",
             "type": "shell",
             "dependsOn": ["build: monero-cpp"],
-            "command": "cmake -B build -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
-            "windows": { "command": "cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
+            "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "windows": { "command": "cmake -B build -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
             "group": { "kind": "build", "isDefault": true },
             // its button of the status bar, as the other ones, is of .vscode/extensions/status-bar-buttons
             "problemMatcher": ["$gcc"]
@@ -56,8 +56,8 @@
             "label": "build: monero-python module (debug)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp"],
-            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
-            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
+            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
@@ -67,8 +67,8 @@
             "label": "build: monero-python module (coverage)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (coverage)"],
-            "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
-            "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
+            "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
@@ -88,7 +88,7 @@
             "label": "build: monero-python module (thread sanitizer)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (thread sanitizer)"],
-            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
             "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
             "problemMatcher": ["$gcc"]
         },

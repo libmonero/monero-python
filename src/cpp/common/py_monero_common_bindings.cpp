@@ -51,7 +51,7 @@
  *
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
-#include "py_monero_types.h"
+#include "py_monero_keywords.h"
 
 namespace {
 

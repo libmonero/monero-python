@@ -23,6 +23,7 @@ if (WIN32)
 endif()
 
 option(USE_CCACHE "Use ccache if found" ON)
+option(ENABLE_LTO "Enable link-time optimization" ON)
 
 # Respect a launcher given explicitly (-DCMAKE_CXX_COMPILER_LAUNCHER or env).
 if(USE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
@@ -31,6 +32,13 @@ if(USE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
     message(STATUS "Using ccache: ${CCACHE_PROGRAM}")
     set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
   endif()
+
+endif()
+
+# Keep the normal Release build optimized, but let local development skip the
+# expensive link-time optimization with -DENABLE_LTO=OFF.
+if(NOT ENABLE_LTO)
+  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
 
 # The five sources of the bindings that include py_monero_types.h spend most of their compile in parsing what it includes (pybind11 and
