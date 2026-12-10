@@ -11,7 +11,7 @@ The workflows keep a ccache directory (`.ccache` in the workspace) between runs 
 
 ### Where the cache lives
 
-- The key is `ccache-<name>`, and saving replaces the entry. The local actions `.github/actions/restore-ccache` and `.github/actions/save-ccache` do both, the builds only give them the key. A restore also takes the newest `ccache-<name>_*`, the keys of before, with the `_` because `macos-15` is a prefix of `macos-15-intel`.
+- The key is `ccache-<name>`, and saving replaces the entry. The local actions `.github/actions/restore-ccache` and `.github/actions/save-ccache` do both, the builds only give them the key. A restore also takes the newest `ccache-<name>_*`, the keys of before, with the `_` so that a name does not take the entries of one that it is a prefix of (`macos-15` was one of `macos-15-intel`).
 - Each build has its own cache: Linux, Windows and macOS (one for each runner) in `ci.yml`, and the deb builds one per distro and arch. The tests do not compile, they use what the builds uploaded.
 - Pull requests only restore. Pushes to main and manual runs (`workflow_dispatch`) save. This is on purpose, see quota below. The deb workflow also runs on pull requests that touch its own files, and follows the same rule.
 - A cache saved on a branch is only visible to that branch. Main's caches are visible to everyone, so a pull request starts from main's.

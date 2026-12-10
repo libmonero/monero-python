@@ -1,7 +1,8 @@
 name: Restore ccache
 description: >
   Restores the ccache that save-ccache stored under the key, or else the newest one stored under a key that starts with the key and a `_`
-  (the `_` is there because `macos-15` is a prefix of `macos-15-intel`). The cache of a name is the one of its last run on main.
+  (the `_` is there so that a key does not take the entries of another one that it is a prefix of, as `macos-15` was of `macos-15-intel`).
+  The cache of a name is the one of its last run on main.
 
 inputs:
   key:

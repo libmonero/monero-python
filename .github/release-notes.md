@@ -7,6 +7,7 @@
 - **`MoneroWallet.get_transfers()` takes `account_idx` and `subaddress_idx`**, the names of the stubs and of the other methods, instead of `account_index` and `subaddress_index`.
 - **`set_daemon_connection()` takes `proxy_uri`**, the name of the stubs, instead of `proxy`.
 - **The macOS wheels are for Python 3.14**, on Apple silicon too, where the wheel of 0.9.13 was for Python 3.15.
+- **There is no wheel for Macs with an Intel processor**: Homebrew makes no bottles for them any more, and GitHub retires its Intel runners in 2027. [Build the module from source](https://libmonero.github.io/monero-python/getting_started/build_linux_macos/) there.
 - **Type annotations:** `get_listeners()` of a wallet and of a daemon returns a `set`, `MoneroWallet.get_attribute()` can return `None`, and `merge()` of `MoneroBlock`, `MoneroTxWallet`, `MoneroOutputWallet` and of the transfers takes its own class only, as the module does: a type checker can report new errors.
 
 ## Which file to download
@@ -15,7 +16,7 @@
 | --- | --- |
 | Debian (`bookworm`, `trixie`) and Ubuntu (`jammy`, `noble`, `resolute`) on `amd64`, `arm64`, `armhf` | `python3-monero_<version>-1<distro>1_<arch>.deb`, installed with `sudo apt install ./<file>` |
 | Fedora (`fc45`, `fc44`) and Enterprise Linux 10 (`el10`: RHEL, AlmaLinux, Rocky Linux) on `x86_64`, `aarch64` | `python3-monero-<version>-1.<dist>.<arch>.rpm`, installed with `sudo dnf install ./<file>`, after `dnf install epel-release` on Enterprise Linux |
-| macOS (Apple silicon and Intel) | `monero-<version>-<python>-macosx_26_0_*.whl` on macOS 26 and later, `macosx_15_0_*` on macOS 15 |
+| macOS (Apple silicon) | `monero-<version>-<python>-macosx_26_0_*.whl` on macOS 26 and later, `macosx_15_0_*` on macOS 15 |
 | Windows (x86_64) | `monero-<version>-<python>-win_amd64.whl` |
 | Anything else | `monero-python-<version>.tar.gz`, the source with its submodules (the "Source code" archives of GitHub have none of them) |
 

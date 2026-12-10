@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+        # Apple silicon only: Homebrew makes no bottles for Intel any more, and GitHub retires its Intel runners in 2027
+        os: [macos-15, macos-26]
 
     steps:
     - name: Checkout repository
@@ -32,10 +33,10 @@ jobs:
         submodules: recursive
 
     - name: Install brew formulae (boost@1.85, openssl@3 and the other libraries)
-      # 1 to 2 minutes. Homebrew does not make bottles for Intel any more, and `brew install` upgrades the formulae that the image has
-      # installed and outdated, and the outdated ones that they depend on: on the Intel runners it built openssl@4, xz and cmake from
-      # source for the python formula, which the build does not ask to upgrade (18 minutes, the run was cancelled). Not upgrading what
-      # the image has, and --force-bottle, so that a formula without a bottle fails at once instead of being built
+      # 1 to 2 minutes. `brew install` upgrades the formulae that the image has installed and outdated, and the outdated ones that they
+      # depend on: on the Intel runners, which had no bottles, it built openssl@4, xz and cmake from source for the python formula,
+      # which the build does not ask to upgrade (18 minutes, the run was cancelled). Not upgrading what the image has, and
+      # --force-bottle, so that a formula without a bottle fails at once instead of being built
       timeout-minutes: 10
       env:
         HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -76,8 +77,8 @@ jobs:
     - name: Create the Python virtual environment and install the build requirements (requirements-build.txt)
       run: |
         # a virtual environment: the python of brew has packages that pip can not replace, such as wheel and typing_extensions on the
-        # Intel runner (they have no RECORD file), and the versions of the requirements files are pinned. The next steps find it first in the PATH
-        # by its path: the python3 in the PATH can be the one of another version
+        # Intel runners that this build had (they have no RECORD file), and the versions of the requirements files are pinned. The next
+        # steps find it first in the PATH by its path: the python3 in the PATH can be the one of another version
         "$(brew --prefix "python@$PYTHON_VERSION")/bin/python$PYTHON_VERSION" -m venv "$RUNNER_TEMP/venv"
         echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
         "$RUNNER_TEMP/venv/bin/pip" install -r requirements-build.txt
@@ -102,8 +103,7 @@ jobs:
         # monero builds with -march=native unless it is told which cpu to build for, and objects compiled
         # on a runner with newer instructions, restored by ccache or shipped in a package, end in an illegal
         # instruction on another cpu
-        ARCH=$([ "$(uname -m)" = x86_64 ] && echo x86-64 || echo armv8-a)
-        cmake -DSTATIC=ON -DARCH="$ARCH" -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" ../../
+        cmake -DSTATIC=ON -DARCH=armv8-a -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release -DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR" ../../
         make -j3 wallet cryptonote_protocol
         cd ../../../../../../
 

@@ -112,7 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+        os: [macos-15, macos-26]
 
     steps:
       - name: Checkout repository
@@ -127,7 +127,7 @@ jobs:
           path: wheelhouse
 
       # the python that the build used, the wheel is for its version
-      # without upgrading what the image has installed and outdated, which on the Intel runners is built from source (see build-macos.yml)
+      # without upgrading what the image has installed and outdated, which is built from source when it has no bottle (see build-macos.yml)
       - name: Install Python (brew, the version of .github/python-version-macos)
         timeout-minutes: 10
         env:

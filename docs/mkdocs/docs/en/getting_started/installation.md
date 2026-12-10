@@ -20,7 +20,6 @@ The prebuilt packages of a release, for the system or a Python environment.
 | Fedora 44 | `python3-monero-<version>-1.fc44.<arch>.rpm` | the Python 3 of the system, 3.14 |
 | RHEL, AlmaLinux, Rocky Linux 10 | `python3-monero-<version>-1.el10.<arch>.rpm` | the Python 3 of the system, 3.12 |
 | macOS on Apple silicon | `monero-<version>-cp<python>-cp<python>-macosx_<macos>_arm64.whl` | the one of the name: `cp314` is Python 3.14 |
-| macOS on Intel | `monero-<version>-cp<python>-cp<python>-macosx_<macos>_x86_64.whl` | the one of the name |
 | Windows | `monero-<version>-cp<python>-cp<python>-win_amd64.whl` | the one of the name: `cp313` is Python 3.13 |
 
 `<arch>` of a deb package is the one that `dpkg --print-architecture` prints: `amd64`, `arm64` or `armhf`. Of an rpm package it is the one
@@ -45,7 +44,8 @@ The Fedora 45 package depends on `openssl3-libs`, the OpenSSL 3 that Fedora keep
 OpenSSL 4. It also has no support for Trezor hardware wallets, as monero checks that the protobuf of the system compiles as C++11, and the
 protobuf 6 of Fedora 45 does not.
 
-For a version of Python, a system or an architecture that has no package, [build it from source](build_linux_macos.md).
+For a version of Python, a system or an architecture that has no package, such as a Mac with an Intel processor, which has no wheel since
+0.9.14, [build it from source](build_linux_macos.md).
 
 ## Checking the download
 

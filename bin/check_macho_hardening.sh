@@ -5,8 +5,8 @@
 #
 # Apple clang turns the stack protector on (-fstack-protector-strong), so what is checked is that the module imports the guard and the handler of
 # the canary, and that many functions call the handler. The count is the number of calls to ___stack_chk_fail in the code, a call for each function
-# that has a canary. The module of the build of CI has 3018 of them on arm64 (macos-15) and 2864 on x86_64 (macos-15-intel), and the minimum is
-# about half of that: a module built with no stack protector, or whose libraries were, has a handful.
+# that has a canary. The module of the build of CI has 3018 of them on arm64 (macos-15) and had 2864 on x86_64 (macos-15-intel, no longer built),
+# and the minimum is about half of that: a module built with no stack protector, or whose libraries were, has a handful.
 #
 # The exports are _PyInit_monero and nothing else, which the linker is asked for with -exported_symbol in CMakeLists.txt.
 set -euo pipefail
