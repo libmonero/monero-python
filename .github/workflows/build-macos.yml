@@ -85,7 +85,7 @@ jobs:
 
     # 40 to 110 seconds to build, and the same one every time: what the script installs is kept in static-deps, and with it the script
     # only copies it to /usr/local. The key is the script (version, checksum, flags), the runner, and the versions of the openssl@3
-    # and the expat of brew that the library was built against. A pull request saves it too, the entry is about 10 MB and the key says
+    # and the expat of brew that the library was built against. A pull request saves it too, the entry is small and the key says
     # what is in it, so there is nothing to replace
     - name: Key of the static unbound
       id: unbound-key
@@ -97,11 +97,11 @@ jobs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: static-deps
-        key: static-deps-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('bin/install_unbound_macos.sh') }}-${{ steps.unbound-key.outputs.versions }}
+        key: static-deps-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('bin/install_static_deps.sh') }}-${{ steps.unbound-key.outputs.versions }}
 
     # static, against openssl@3: the unbound of brew is built with OpenSSL 4
     - name: Install unbound 1.22.0 (static)
-      run: bin/install_unbound_macos.sh static-deps
+      run: bin/install_static_deps.sh static-deps
 
     - name: Restore ccache
       uses: ./.github/actions/restore-ccache

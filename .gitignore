@@ -15,7 +15,7 @@ build-debug
 build-coverage
 build-tsan
 build-tsan-monero-cpp
-# the static expat and unbound that CI keeps in its cache, see bin/install_static_deps_linux.sh
+# the static expat and unbound that CI keeps in its cache, see bin/install_static_deps.sh
 static-deps
 dist
 __pycache__

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the rpm package of the module, with rpm/python3-monero.spec, in a container of Fedora or of an Enterprise Linux: it installs the
 # BuildRequires of the spec and runs rpmbuild in place, on the working tree and its submodules. It needs the network and root, like
-# debian/install-static-deps.sh, so it is meant for a build container or a CI runner.
+# bin/install_static_deps.sh, so it is meant for a build container or a CI runner.
 #
 # The version is the one declared in pyproject.toml, so it is not repeated here or in the spec. A snapshot, such as the commit that is built,
 # comes after it with a tilde, which sorts it before the release: the package is named like python3-monero-0.9.14~git1a2b3c4-1.fc45.x86_64.rpm,

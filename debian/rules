@@ -30,7 +30,7 @@ unexport CFLAGS CPPFLAGS CXXFLAGS LDFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS
 # which pip refuses to install next to the system packages on the newer ones
 override_dh_auto_configure:
 	-ccache --zero-stats
-	$(LINUX32) env JOBS=$(JOBS) debian/install-static-deps.sh
+	$(LINUX32) env JOBS=$(JOBS) bin/install_static_deps.sh
 	python3 -c 'import scikit_build_core' || pip3 install scikit-build-core || pip3 install --break-system-packages scikit-build-core
 
 override_dh_auto_build:

@@ -26,7 +26,7 @@ BuildRequires:  make
 BuildRequires:  cmake
 BuildRequires:  git
 BuildRequires:  ccache
-# what debian/install-static-deps.sh downloads and builds
+# what bin/install_static_deps.sh downloads and builds
 BuildRequires:  wget
 BuildRequires:  bzip2
 BuildRequires:  tar
@@ -81,7 +81,7 @@ This package provides Python 3 bindings for the monero-cpp library using pybind1
 unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS LDFLAGS RUSTFLAGS LT_SYS_LIBRARY_PATH
 
 ccache --zero-stats || :
-JOBS=%{_smp_build_ncpus} sh debian/install-static-deps.sh
+JOBS=%{_smp_build_ncpus} sh bin/install_static_deps.sh
 
 # scikit-build-core of pyproject.toml, which is not in every release, in a directory of its own
 %{python3} -m pip install --quiet --target %{_builddir}/scikit-build-core scikit-build-core

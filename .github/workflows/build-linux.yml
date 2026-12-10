@@ -35,19 +35,6 @@ jobs:
       - name: Install the Python build requirements (requirements-build.txt)
         run: pip3 install -r requirements-build.txt --break-system-packages
 
-      # expat and unbound take 40 to 45 seconds to build, and the same ones are built every time: what the script installs is kept in
-      # static-deps, and with it the script only copies it to /usr/local. The key is the script, which has the versions, the checksums
-      # and the flags, and the system of the runner, which the libraries were built on: change it with the one of runs-on. A pull
-      # request saves it too, the entries are 12 MB and the key says what is in them, so there is nothing to replace
-      - name: Cache the static expat and unbound
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: static-deps
-          key: static-deps-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('bin/install_static_deps_linux.sh') }}
-
-      - name: Install expat 2.7.1 and unbound 1.22.0 (static)
-        run: bin/install_static_deps_linux.sh static-deps
-
       - name: Restore ccache
         uses: ./.github/actions/restore-ccache
         with:
@@ -55,6 +42,20 @@ jobs:
 
       - name: Reset ccache statistics
         run: ccache --zero-stats
+
+      # expat and unbound take 40 to 45 seconds to build, and the same ones are built every time: what the script installs is kept in
+      # static-deps, and with it the script only copies it to /usr/local. The key is the script, which has the versions and the checksums,
+      # the flags of the hardening that it sources, and the system of the runner, which the libraries were built on: change it with the
+      # one of runs-on. A pull request saves it too, the entries are 3 MB and the key says what is in them, so there is nothing to replace.
+      # After the ccache, which the objects of both go through
+      - name: Cache the static expat and unbound
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: static-deps
+          key: static-deps-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('bin/install_static_deps.sh', 'bin/hardening_flags.sh') }}
+
+      - name: Install expat 2.7.1 and unbound 1.22.0 (static)
+        run: bin/install_static_deps.sh static-deps
 
       - name: Build monero-project (static, Release)
         run: |
