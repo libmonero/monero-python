@@ -102,11 +102,15 @@ jobs:
       - name: Build the rpm package (rpmbuild)
         env:
           SNAPSHOT: ${{ steps.version.outputs.snapshot }}
+          # the module with -O1 (BINDINGS_O1 of CMakeLists.txt) in the snapshots, which are what main and the pull requests build, and
+          # with -O3 in the packages of a release. Its objects are not the same ones in the ccache, so the build of a release compiles
+          # the module again and not the rest
+          BINDINGS_O1: ${{ github.ref_type == 'tag' && 'OFF' || 'ON' }}
         run: |
           docker run --rm --platform "$PLATFORM" \
             --volume "$PWD:/workspace" --workdir /workspace \
             --env CCACHE_DIR=/workspace/.ccache --env CCACHE_MAXSIZE=300M \
-            --env STATIC_DEPS_DIR=/workspace/static-deps \
+            --env STATIC_DEPS_DIR=/workspace/static-deps --env BINDINGS_O1 \
             "$DOCKER_IMAGE" sh rpm/build.sh "$SNAPSHOT"
 
       - name: Save ccache

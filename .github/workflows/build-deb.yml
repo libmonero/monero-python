@@ -124,6 +124,10 @@ jobs:
           CCACHE_DIR: /github/workspace/.ccache
           CCACHE_MAXSIZE: 500M
           STATIC_DEPS_DIR: /github/workspace/static-deps
+          # the module with -O1 (BINDINGS_O1 of CMakeLists.txt) in the snapshots, which are what main and the pull requests build, and
+          # with -O3 in the packages of a release. Its objects are not the same ones in the ccache, so the build of a release compiles
+          # the module again and not the rest
+          BINDINGS_O1: ${{ github.ref_type == 'tag' && 'OFF' || 'ON' }}
         with:
           docker-image: ${{ env.DOCKER_IMAGE }}
           extra-docker-args: --platform ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || format('linux/{0}', matrix.arch) }}

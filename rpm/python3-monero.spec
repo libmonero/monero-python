@@ -97,6 +97,12 @@ if [ %{_smp_build_ncpus} -gt 1 ]; then
     export CMAKE_ARGS=-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
 fi
 
+# BINDINGS_O1=ON in the environment compiles the module with -O1 (CMakeLists.txt). CI sets it for the packages of main and of the pull
+# requests, which are snapshots that nobody installs from a release, and not for the ones of a release: a build with no variable has -O3
+if [ "${BINDINGS_O1:-}" = ON ]; then
+    export CMAKE_ARGS="${CMAKE_ARGS:+$CMAKE_ARGS }-DBINDINGS_O1=ON"
+fi
+
 # the module is built here by scikit-build-core, which finds what %%build built
 PYTHONPATH=%{_builddir}/scikit-build-core CMAKE_BUILD_PARALLEL_LEVEL=%{_smp_build_ncpus} \
     %{python3} -m pip install -vvv . --no-build-isolation --no-deps --target %{buildroot}%{python3_sitearch}

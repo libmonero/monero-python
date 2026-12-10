@@ -53,8 +53,10 @@ option(USE_PCH "Precompile py_monero_helpers.h (CMake 3.16 or newer)" OFF)
 # time on there is the inlining of the templates of pybind11 and boost. With -O1 the module took 24% less CPU to compile with GCC 13 (Release,
 # one job, pybind11 2.13.6: the three large sources 17 to 40% less) and the unit tests pass. What the glue costs at run time, in loops that do
 # nothing but cross from python to c++, is 1 to 18% (5% in most), nothing next to a call to a daemon or to a wallet. Off by default, because
-# it changes what is shipped: it is for local builds and for the ones that nobody runs for speed. Not for MSVC (its /O2 is not changed), nor
-# for the builds with coverage or ThreadSanitizer, which set their own.
+# it changes what is shipped: it is for local builds, for the VS Code build task, and for the deb and rpm snapshots that CI builds of main and of
+# the pull requests (BINDINGS_O1=ON in the environment of debian/rules and of the spec). Not for the packages of a release, nor for the wheels,
+# which are the ones of the CI run of main. Not for MSVC (its /O2 is not changed), nor for the builds with coverage or ThreadSanitizer, which
+# set their own.
 option(BINDINGS_O1 "Compile the module with -O1 instead of -O3 (GCC and clang, Release builds)" OFF)
 
 option(ENABLE_COVERAGE "Enable coverage" OFF)

@@ -37,6 +37,10 @@ Not ccache, but the same cache of GitHub, and the same builds. The Linux build c
 - The key has what the files depend on: the script (which has the versions, the checksums and the flags; for the packages also `bin/hardening_flags.sh`, which it sources), the runner or container (`ubuntu-24.04` is written in the key of Linux, change it with the `runs-on`; `matrix.os` on macOS; the release and architecture for the packages) and, on macOS, the versions of the openssl@3 and the expat of brew that unbound is linked against.
 - An entry is never replaced, a new key is a new entry, so pull requests save them too, unlike ccache: they are 3 to 12 MB, the old ones are not read again and the cleanup of a closed pull request deletes the ones of its own. A release restores the ones of main, as it does with ccache.
 
+### The module with -O1 in the packages
+
+The deb and rpm builds set `BINDINGS_O1=ON` (the option of `CMakeLists.txt` that compiles the module with `-O1`) for everything that is not a tag, and `OFF` for a tag. The packages of main and of the pull requests are snapshots, with `~git<commit>` in their version, and a release is built again for the tag. What follows for ccache: the objects of the module are not the same with `-O1` and with `-O3`, so the release does not find in the cache of main the ones of the module, and compiles it again. The rest of the build (monero, monero-cpp) hits as before. The wheels of macOS and Windows are the ones of the CI run of main, which the release downloads, and are built with `-O3`.
+
 ### Quota
 
 GitHub gives 10 GB per repo, least recently used goes first, and anything not touched for 7 days is dropped.
