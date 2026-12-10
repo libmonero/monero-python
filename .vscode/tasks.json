@@ -14,16 +14,35 @@
             "label": "setup: venv",
             "type": "shell",
             "command": "./bin/setup_venv.sh",
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            // after a git pull that moves the submodules; then "build: monero-python" builds them again
+            "label": "setup: submodules",
+            "type": "shell",
+            "command": "./bin/update_submodules.sh",
+            "windows": { "command": "git submodule update --init --recursive" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            "label": "cleanup: venv",
+            "type": "shell",
+            "command": "rm -rf \"${workspaceFolder}/.venv\"",
+            "windows": { "command": "Remove-Item -Recurse -Force \"${workspaceFolder}/.venv\"" },
+            "options": { "statusbar": { "hide": true } },
             "problemMatcher": []
         },
         {
             // monero-project and monero-cpp, which the builds of the module run first: it builds only what changed, as after an update of
             // the submodules. Without the coverage, and with the type of build that "monero-cpp with debug info" left in the cache, if run
-            // The builds run MONERO_JOBS compilers at once, 3 by default because one of monero takes up to 1.5 GB of memory, and at a
-            // low priority (nice), so the machine stays usable. On Windows, where these commands are not, they are the plain ones
+            // The builds run as many compilers at once as bin/monero_jobs.sh says: the number of the button Jobs of the status bar, else
+            // MONERO_JOBS, else 3, because one compiler of monero takes up to 1.5 GB of memory. They run at a low priority (nice), so
+            // the machine stays usable. On Windows, where these commands are not, they are the plain ones
             "label": "build: monero-cpp",
             "type": "shell",
-            "command": "JOBS=\"$(printenv MONERO_JOBS | grep . || echo 3)\" nice -n 19 ./bin/build_monero_cpp.sh",
+            "command": "JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_monero_cpp.sh",
             "windows": { "command": "./bin/build_monero_cpp.sh" },
             "problemMatcher": ["$gcc"]
         },
@@ -32,32 +51,37 @@
             // folder of the other build: the next one without the coverage builds monero-cpp again
             "label": "build: monero-cpp (coverage)",
             "type": "shell",
-            "command": "COVERAGE=ON JOBS=\"$(printenv MONERO_JOBS | grep . || echo 3)\" nice -n 19 ./bin/build_monero_cpp.sh",
+            "command": "COVERAGE=ON JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_monero_cpp.sh",
             "windows": { "command": "COVERAGE=ON ./bin/build_monero_cpp.sh" },
             "problemMatcher": ["$gcc"]
         },
         {
             // after monero-cpp (build: monero-cpp), which builds only what changed. With the precompiled header of the bindings (USE_PCH
             // in CMakeLists.txt): a source compiles 26 to 41% faster, and ccache does not cache the ones that use it. It takes about
-            // 0.9 GB in build/. On Windows, where it is not tried, it is the plain build
+            // 0.9 GB in build/. On Windows, where it is not tried, it is the plain build. Every build of the module asks for ccache
+            // (USE_CCACHE=ON), because the choice stays in the CMakeCache.txt of its folder: a build made once with it off, as to time a
+            // compile, would go on without it. The view of ccache of the status bar shows which folders use it
             "label": "build: monero-python",
             "detail": "build monero-python",
             "type": "shell",
             "dependsOn": ["build: monero-cpp"],
-            "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
-            "windows": { "command": "cmake -B build -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
+            "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
             "group": { "kind": "build", "isDefault": true },
             // its button of the status bar, as the other ones, is of .vscode/extensions/status-bar-buttons
             "problemMatcher": ["$gcc"]
         },
         {
             // the module with the symbols and no optimization, for the debugger of C++, in a folder of its own. As the other build, with the
-            // precompiled header of the bindings, which takes about 1 GB there (2.6 GB of memory to make it), and not on Windows
+            // precompiled header of the bindings, which takes about 1 GB there (2.6 GB of memory to make it), and not on Windows. monero-cpp
+            // is built with its symbols too, so the debugger steps into it: that type stays in its cache, so the other builds keep it, and the
+            // first one after a change of the type builds all of monero-cpp again
             "label": "build: monero-python module (debug)",
             "type": "shell",
-            "dependsOn": ["build: monero-cpp"],
-            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
-            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
+            "dependsOn": ["build: monero-cpp", "build: monero-cpp with debug info"],
+            "dependsOrder": "sequence",
+            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
@@ -67,8 +91,8 @@
             "label": "build: monero-python module (coverage)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (coverage)"],
-            "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
-            "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
+            "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
@@ -77,7 +101,7 @@
             // On Windows there is no sanitizer of this kind in the toolchain of the build
             "label": "build: monero-cpp (thread sanitizer)",
             "type": "shell",
-            "command": "SANITIZE=thread JOBS=\"$(printenv MONERO_JOBS | grep . || echo 3)\" nice -n 19 ./bin/build_monero_cpp.sh",
+            "command": "SANITIZE=thread JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_monero_cpp.sh",
             "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
             "problemMatcher": ["$gcc"]
         },
@@ -88,18 +112,104 @@
             "label": "build: monero-python module (thread sanitizer)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (thread sanitizer)"],
-            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(./bin/monero_jobs.sh)\"",
             "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
             "problemMatcher": ["$gcc"]
         },
         {
-            // monero-cpp again, optimized but with the symbols, so the debugger steps into it too; the module links it at the next
-            // build. The type stays in the cache of that build, also for bin/build_monero_cpp.sh: -DCMAKE_BUILD_TYPE= goes back
+            // monero-cpp again, optimized but with the symbols, so the debugger steps into it too: the build of the module for the debugger
+            // runs it, after "build: monero-cpp", which builds monero-project. The type stays in the cache of that build, also for
+            // bin/build_monero_cpp.sh: -DCMAKE_BUILD_TYPE= goes back
             "label": "build: monero-cpp with debug info",
             "type": "shell",
-            "command": "cmake -S external/monero-cpp -B external/monero-cpp/build -DCMAKE_BUILD_TYPE=RelWithDebInfo && nice -n 19 cmake --build external/monero-cpp/build --target monero-cpp-static -j\"$(printenv MONERO_JOBS | grep . || echo 3)\"",
+            "command": "cmake -S external/monero-cpp -B external/monero-cpp/build -DCMAKE_BUILD_TYPE=RelWithDebInfo && nice -n 19 cmake --build external/monero-cpp/build --target monero-cpp-static -j\"$(./bin/monero_jobs.sh)\"",
             "windows": { "command": "cmake -S external/monero-cpp -B external/monero-cpp/build -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build external/monero-cpp/build --target monero-cpp-static -j3" },
             "problemMatcher": ["$gcc"]
+        },
+        // The cleans and the rebuilds, as the ones of Visual Studio: the clean of the build, then the build. The module is cleaned, not
+        // monero-cpp, which the build of the module only builds again if it changed: "rebuild: monero-cpp" is for it, and it is only here,
+        // for Run Task, not in the menu of the button Build. A folder that is not there is not an error: there is nothing to clean. The
+        // clean removes what CMake knows of the folder (objects, the precompiled header, the module), not what ccache has, so with
+        // ccache a rebuild is mostly hits
+        {
+            // the objects and the module of build/, and the precompiled header
+            "label": "clean: monero-python module",
+            "type": "shell",
+            "command": "[ ! -d build ] || cmake --build build --target clean",
+            "windows": { "command": "if (Test-Path build) { cmake --build build --target clean }" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            // the same, of build-debug/
+            "label": "clean: monero-python module (debug)",
+            "type": "shell",
+            "command": "[ ! -d build-debug ] || cmake --build build-debug --target clean",
+            "windows": { "command": "if (Test-Path build-debug) { cmake --build build-debug --target clean }" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            // the same, of build-coverage/
+            "label": "clean: monero-python module (coverage)",
+            "type": "shell",
+            "command": "[ ! -d build-coverage ] || cmake --build build-coverage --target clean",
+            "windows": { "command": "if (Test-Path build-coverage) { cmake --build build-coverage --target clean }" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            // the same, of build-tsan/
+            "label": "clean: monero-python module (thread sanitizer)",
+            "type": "shell",
+            "command": "[ ! -d build-tsan ] || cmake --build build-tsan --target clean",
+            "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            // monero-cpp and monero-project: the objects and the libraries of their folders, which the next build makes again
+            "label": "clean: monero-cpp",
+            "type": "shell",
+            "command": "{ [ ! -d external/monero-cpp/build ] || cmake --build external/monero-cpp/build --target clean; } && { [ ! -d external/monero-cpp/external/monero-project/build/release ] || cmake --build external/monero-cpp/external/monero-project/build/release --target clean; }",
+            "windows": { "command": "if (Test-Path external/monero-cpp/build) { cmake --build external/monero-cpp/build --target clean }; if (Test-Path external/monero-cpp/external/monero-project/build/release) { cmake --build external/monero-cpp/external/monero-project/build/release --target clean }" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
+            // the clean of build/, then its build (monero-cpp is built first, only if it changed)
+            "label": "rebuild: monero-python",
+            "dependsOn": ["clean: monero-python module", "build: monero-python"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            // the clean of build-debug/, then its build
+            "label": "rebuild: monero-python module (debug)",
+            "dependsOn": ["clean: monero-python module (debug)", "build: monero-python module (debug)"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            // the clean of build-coverage/, then its build
+            "label": "rebuild: monero-python module (coverage)",
+            "dependsOn": ["clean: monero-python module (coverage)", "build: monero-python module (coverage)"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            // the clean of build-tsan/, then its build
+            "label": "rebuild: monero-python module (thread sanitizer)",
+            "dependsOn": ["clean: monero-python module (thread sanitizer)", "build: monero-python module (thread sanitizer)"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            // monero-project and monero-cpp from scratch: with no ccache that is hours, with it mostly hits. The module links it again at its next build
+            "label": "rebuild: monero-cpp",
+            "dependsOn": ["clean: monero-cpp", "build: monero-cpp"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
         },
         {
             "label": "tests: unit",
@@ -111,6 +221,171 @@
             },
             "group": "test",
             // each test that fails is an error of Problems, in the counter of the status bar
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (common)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and common\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (daemon)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and daemon\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (daemon models)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and daemon_model\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (wallet)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (wallet models)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_model\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (wallet rpc)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_rpc\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (wallet full)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_full\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (wallet keys)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_keys\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (monero utils)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and monero_utils\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (rpc connection)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and rpc_connection\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
+            "label": "tests: unit (rpc client)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"unit and rpc_client\"",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
             "problemMatcher": {
                 "owner": "pytest",
                 "fileLocation": ["relative", "${workspaceFolder}"],
@@ -197,6 +472,102 @@
             }
         },
         {
+            "label": "tests: integration (daemon)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"integration and daemon\"",
+            "dependsOn": ["tests: build and setup docker"],
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            },
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            }
+        },
+        {
+            "label": "tests: integration (wallet)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"integration and wallet\"",
+            "dependsOn": ["tests: build and setup docker"],
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            },
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            }
+        },
+        {
+            "label": "tests: integration (wallet rpc)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"integration and wallet_rpc\"",
+            "dependsOn": ["tests: build and setup docker"],
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            },
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            }
+        },
+        {
+            "label": "tests: integration (wallet full)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"integration and wallet_full\"",
+            "dependsOn": ["tests: build and setup docker"],
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            },
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            }
+        },
+        {
+            "label": "tests: integration (wallet keys)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest tests/wallet -m wallet_keys",
+            "dependsOn": ["build: monero-python"],
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            },
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            }
+        },
+        {
+            "label": "tests: integration (rpc connection)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest -m \"integration and rpc_connection\"",
+            "dependsOn": ["tests: build and setup docker"],
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            },
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            }
+        },
+        {
             // this and "tests: stop docker" share a button of the status bar, which shows one of the two by the state of docker: the
             // extension of .vscode/extensions/status-bar-buttons
             // the services of this command are the SERVICES of the button, in docker.js of that extension
@@ -212,9 +583,38 @@
             "problemMatcher": []
         },
         {
+            // the tests that failed in the last run of pytest (.pytest_cache), which the popup of a failed test task runs. None failed: no
+            // tests run, and the exit code is 5
+            "label": "tests: rerun failed",
+            "type": "shell",
+            "command": "${command:python.interpreterPath} -m pytest --lf --lfnf=none",
+            "options": {
+                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "statusbar": { "hide": true }
+            },
+            "problemMatcher": {
+                "owner": "pytest",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "severity": "error",
+                "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
+            }
+        },
+        {
             "label": "tests: cleanup environment",
             "type": "shell",
             "command": "./bin/cleanup_test_environment.sh",
+            "problemMatcher": []
+        },
+        {
+            // as CI does after the build on Linux: the signatures that pybind11 writes in the module, against what stubgen makes of them and
+            // against the stubs of src/monero. It builds the module first, so it lints the bindings as they are. The signatures are the ones
+            // of pybind11 2.13.6, the one of CI and of the .venv: a module built with another one (the build tasks take the pybind11 of the
+            // python3 of the PATH) differs in the types of the parameters, and so the lint fails
+            "label": "lint: bindings",
+            "type": "shell",
+            "dependsOn": ["build: monero-python"],
+            "command": "${command:python.interpreterPath} bin/lint_bindings.py",
+            "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build" } },
             "problemMatcher": []
         },
         {

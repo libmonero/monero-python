@@ -21,7 +21,9 @@ The pytest configurations build the module first, and run without reruns, timeou
 
 `C++: pytest current file (gdb)` starts Python under gdb with the module of `build-debug/`, which the task
 `build: monero-python module (debug)` builds before it: a breakpoint in a file of `src/cpp` stops when a test calls it. It needs gdb
-(`sudo apt install gdb`). For the code of monero-cpp, build it with `build: monero-cpp with debug info` first (**Terminal → Run Task**).
+(`sudo apt install gdb`). That task builds monero-cpp with its symbols too (`build: monero-cpp with debug info`), so a breakpoint in
+monero-cpp stops as well. The first time it builds all of monero-cpp again, and the type of build stays in its cache: the other builds of
+monero-cpp keep the symbols.
 
 To be in Python and in C++ in the same run: start the test with `pytest: current file`, stop it at a breakpoint of Python, then attach
 `C++: attach to a python process (gdb)` to the process of the test. Attaching to a process that gdb did not start needs

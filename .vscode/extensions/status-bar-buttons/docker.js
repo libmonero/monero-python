@@ -25,6 +25,7 @@ const CLEANUP = {
     tooltip: 'remove test containers, wallets, logs and caches',
 };
 const COMMAND = 'moneroPython.runDockerTask';
+const CLEANUP_COMMAND = 'moneroPython.cleanupTestEnvironment';
 // the services that the task of the setup starts
 const SERVICES = ['node_1', 'node_2', 'xmr_wallet_1', 'xmr_wallet_2', 'xmr_wallet_3'];
 // the names of the services that run, one for each line
@@ -64,11 +65,8 @@ function activate(context) {
         showCleanup({
             text: `$(${cleanupRunning ? 'sync~spin' : CLEANUP.icon}) ${CLEANUP.label}`,
             tooltip: CLEANUP.tooltip,
-            command: {
-                title: CLEANUP.label,
-                command: 'workbench.action.tasks.runTask',
-                arguments: [CLEANUP.task],
-            },
+            // while it runs, VS Code asks whether to stop it
+            command: cleanupRunning ? running.runCommand(CLEANUP.label, CLEANUP.task) : CLEANUP_COMMAND,
             waitsFor: cleanupRunning ? undefined : running.blocker([CLEANUP.task]),
         });
     }
@@ -97,7 +95,12 @@ function activate(context) {
 
     running.onChange(render);
     context.subscriptions.push(
-        vscode.commands.registerCommand(COMMAND, () => vscode.commands.executeCommand('workbench.action.tasks.runTask', shown.task)),
+        vscode.commands.registerCommand(COMMAND, () => running.runTask(shown.task)),
+        vscode.commands.registerCommand(CLEANUP_COMMAND, () => running.confirmAndRun(
+            CLEANUP.task,
+            'Clean up the test environment?',
+            'It removes the test containers with their volumes, test_wallets/, test_logs/, the coverage files and the caches of pytest and python.',
+        )),
         vscode.tasks.onDidEndTask(() => check()),
         vscode.window.onDidChangeWindowState(state => {
             if (state.focused) {

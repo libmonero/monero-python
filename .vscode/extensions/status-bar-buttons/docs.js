@@ -1,6 +1,6 @@
 // The button of the docs: "Build Docs" runs the task "docs: serve" of .vscode/tasks.json, with a spinning icon while the site is
-// built and "Stop Docs" once it is served. A click while the task runs stops it. The other buttons wait while the site is built, not
-// while it is served.
+// built and "Stop Docs" once it is served. A click while the site is built stops the task, one once it is served asks whether to open
+// the site or to stop it. The other buttons wait while the site is built, not while it is served.
 
 const net = require('net');
 const vscode = require('vscode');
@@ -34,7 +34,7 @@ function activate(context) {
         } else if (!served) {
             show({ text: '$(sync~spin) Building Docs', tooltip: 'Building the docs, click to stop', command: COMMAND });
         } else {
-            const tooltip = new vscode.MarkdownString(`The docs are at [${URL}](${URL}), click to stop`);
+            const tooltip = new vscode.MarkdownString(`The docs are at [${URL}](${URL}), click to open them or to stop`);
             show({ text: '$(stop-circle) Stop Docs', tooltip, command: COMMAND });
         }
     }
@@ -76,11 +76,24 @@ function activate(context) {
 
     running.onChange(render);
     context.subscriptions.push(
-        vscode.commands.registerCommand(COMMAND, () => {
+        vscode.commands.registerCommand(COMMAND, async () => {
             if (running.isRunning(TASK)) {
+                if (served) {
+                    const choice = await vscode.window.showQuickPick([
+                        { label: '$(link-external) Open in browser', description: URL, open: true },
+                        { label: '$(stop-circle) Stop', description: 'stop the server of the docs' },
+                    ], { placeHolder: 'The docs are served' });
+                    if (!choice) {
+                        return;
+                    }
+                    if (choice.open) {
+                        vscode.env.openExternal(vscode.Uri.parse(URL));
+                        return;
+                    }
+                }
                 executions().forEach(execution => execution.terminate());
             } else {
-                vscode.commands.executeCommand('workbench.action.tasks.runTask', TASK);
+                running.runTask(TASK);
             }
         }),
         vscode.tasks.onDidStartTask(event => {

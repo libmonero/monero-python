@@ -108,6 +108,39 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     # `not_implemented` == strict xfail: xfails while it raises, and fails once the feature is done, so that its marker goes with it
     for item in items:
+        # The test menu selects areas and wallet types by marker, so assign them centrally from each nodeid.
+        nodeid: str = item.nodeid
+        if nodeid.startswith("tests/common/"):
+            item.add_marker(pytest.mark.common)
+        if nodeid.startswith("tests/common/monero_utils/"):
+            item.add_marker(pytest.mark.monero_utils)
+
+        if nodeid.startswith("tests/daemon/"):
+            item.add_marker(pytest.mark.daemon)
+        if nodeid.startswith("tests/daemon/model/"):
+            item.add_marker(pytest.mark.daemon_model)
+
+        if nodeid.startswith("tests/wallet/"):
+            item.add_marker(pytest.mark.wallet)
+        if nodeid.startswith("tests/wallet/model/"):
+            item.add_marker(pytest.mark.wallet_model)
+
+        if nodeid.startswith("tests/common/test_rpc_connection.py"):
+            item.add_marker(pytest.mark.rpc_connection)
+
+        parts: list[str] = nodeid.split("::")
+        test_class: str = parts[1] if len(parts) > 2 else ""
+        for marker, prefix in (
+            ("wallet_rpc", "TestMoneroWalletRpc"),
+            ("wallet_full", "TestMoneroWalletFull"),
+            ("wallet_keys", "TestMoneroWalletKeys"),
+        ):
+            if test_class.startswith(prefix):
+                item.add_marker(getattr(pytest.mark, marker))
+
+        if test_class.startswith(("TestMoneroDaemonRpcClient", "TestMoneroWalletRpcClient")):
+            item.add_marker(pytest.mark.rpc_client)
+
         if item.get_closest_marker("not_implemented") is not None:
             item.add_marker(pytest.mark.xfail(reason="not implemented", strict=True))
 

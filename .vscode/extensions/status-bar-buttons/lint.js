@@ -3,8 +3,8 @@
 // also has one for its redirects and one for each hint of lychee.
 
 const vscode = require('vscode');
-const { createButton } = require('./button');
-const running = require('./running');
+const { createMenuButton } = require('./menu');
+const { showTerminal } = require('./report');
 
 // "sources" are the "source" of the problem matchers of a task, which tell its problems from the others
 const LINTS = [
@@ -37,6 +37,14 @@ const LINTS = [
         icon: 'symbol-class',
         description: 'pyright on the tests, the scripts and the stubs',
         sources: ['check_types'],
+    },
+    {
+        task: 'lint: bindings',
+        name: 'Bindings',
+        icon: 'symbol-interface',
+        description: 'pybind11-stubgen on the module of build/ (built first), and the stubs of src/monero against it',
+        // no problem matcher: the differences are lines of the terminal, which the popup of the failure points to
+        sources: [],
     },
     {
         task: 'lint: examples',
@@ -73,8 +81,6 @@ function popup(isError, message, button, action) {
 }
 
 const isError = problem => problem.diagnostic.severity === vscode.DiagnosticSeverity.Error;
-
-const showTerminal = () => vscode.commands.executeCommand('workbench.action.terminal.focus');
 
 // the warnings about the whole check, from the copy of the output
 async function findWarnings(log) {
@@ -134,42 +140,17 @@ function report({ name, sources, log }, exitCode) {
     return reportWarnings(title, log, exitCode);
 }
 
-const runTask = task => vscode.commands.executeCommand('workbench.action.tasks.runTask', task);
-
-async function choose() {
-    const items = LINTS.map(lint => ({ label: `$(${lint.icon}) ${lint.name}`, description: lint.description, task: lint.task }));
-    const choice = await vscode.window.showQuickPick(items, { placeHolder: 'What to check' });
-    if (!choice) {
-        return;
-    }
-    // a task may have started while the menu was open
-    const blocker = running.blocker(LINTS.map(lint => lint.task));
-    if (blocker) {
-        vscode.window.showWarningMessage(`Lint waits for "${blocker}" to end`);
-        return;
-    }
-    runTask(choice.task);
-}
-
-function createLintButton(context) {
-    const show = createButton(context, 50.1, 'Lint');
-    const render = () => {
-        const busy = LINTS.find(lint => running.isRunning(lint.task));
-        show({
-            text: busy ? `$(sync~spin) Lint ${busy.name}` : '$(checklist) Lint',
-            tooltip: busy ? busy.description : 'check the links, the spelling, the workflows, the types or the examples',
-            // while one runs, as the other buttons: VS Code asks whether to stop it
-            command: busy ? { title: 'Lint', command: 'workbench.action.tasks.runTask', arguments: [busy.task] } : COMMAND,
-            waitsFor: busy ? undefined : running.blocker(LINTS.map(lint => lint.task)),
-        });
-    };
-    running.onChange(render);
-    context.subscriptions.push(vscode.commands.registerCommand(COMMAND, choose));
-    render();
-}
-
 function activate(context) {
-    createLintButton(context);
+    createMenuButton(context, {
+        priority: 50.1,
+        name: 'Lint',
+        key: 'lint',
+        command: COMMAND,
+        icon: 'checklist',
+        placeHolder: 'What to check',
+        items: LINTS,
+        tooltip: 'check the links, the spelling, the workflows, the types, the bindings or the examples',
+    });
     // one for each task, as two of them can run from "Run Task"
     const timers = new Map();
     context.subscriptions.push(
