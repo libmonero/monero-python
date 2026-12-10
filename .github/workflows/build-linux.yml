@@ -2,7 +2,7 @@ name: Build Linux
 
 # Called by ci.yml. It builds monero-project, monero-cpp and the module, the last two with the coverage on, and uploads the module
 # with the files that the coverage needs. The tests of ci.yml run on it, in several jobs. The packages of Linux are the deb ones,
-# which build-deb.yml makes.
+# which build-packages.yml makes.
 on:
   workflow_call:
 

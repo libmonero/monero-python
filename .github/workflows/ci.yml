@@ -21,8 +21,7 @@ on:
       # the packaging of the rpm packages, which CI does not use
       - 'rpm/**'
       # other workflows, not run by this one
-      - '.github/workflows/build-deb.yml'
-      - '.github/workflows/build-rpm.yml'
+      - '.github/workflows/build-packages.yml'
       - '.github/workflows/cleanup-caches.yml'
       - '.github/workflows/codacy.yml'
       - '.github/workflows/release.yml'

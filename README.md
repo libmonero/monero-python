@@ -182,17 +182,12 @@ The package is built from [debian/](https://github.com/libmonero/monero-python/t
     ```
 3. Build, replacing `ubuntu:24.04` with the release you want
     ```sh
-    docker run --rm -it -v <MONERO_PYTHON_DIR_FULL_PATH>:/monero-python -w /monero-python ubuntu:24.04 bash -c '
-      apt-get update && apt-get install -y dpkg-dev &&
-      apt-get build-dep -y ./ &&
-      debian/set-version.sh &&
-      dpkg-buildpackage --build=binary --no-sign &&
-      mkdir -p debian/artifacts && mv ../python3-monero_* debian/artifacts/'
+    docker run --rm -it -v <MONERO_PYTHON_DIR_FULL_PATH>:/monero-python -w /monero-python ubuntu:24.04 debian/build.sh
     ```
 
     * `MONERO_PYTHON_DIR_FULL_PATH` - full path to `monero-python` directory
-    * `debian/set-version.sh` adds an entry for the version of `pyproject.toml` to `debian/changelog`, there is no need to commit it
-    * add `--jobs=4` to `dpkg-buildpackage` to build faster, each compiler needs 1 to 2 GB of memory
+    * `debian/build.sh` installs the build dependencies of `debian/control`, adds an entry for the version of `pyproject.toml` to `debian/changelog` (there is no need to commit it) with `debian/set-version.sh`, and runs `dpkg-buildpackage --build=binary --no-sign` on the working tree, with its submodules
+    * the build uses all the cpus: add `-e JOBS=2` to `docker run` to use less, each compiler needs 1 to 2 GB of memory
 
 4. The package is placed in `monero-python/debian/artifacts`
 
@@ -216,6 +211,7 @@ The package is built from [rpm/](https://github.com/libmonero/monero-python/tree
 
     * `MONERO_PYTHON_DIR_FULL_PATH` - full path to `monero-python` directory
     * `rpm/build.sh` installs the build requirements of `rpm/python3-monero.spec` and runs `rpmbuild` on the working tree, with its submodules. The version is the one of `pyproject.toml`
+    * `--only-deps` installs the requirements and stops, `--no-deps` builds with them installed already: `sh rpm/build.sh --only-deps`, then `sh rpm/build.sh --no-deps`. `debian/build.sh` has the same two
     * the build uses all the cpus: add `-e JOBS=2` to `docker run` to use less, each compiler needs up to 3 GB of memory
 
 4. The package is placed in `monero-python/rpm/artifacts`

@@ -29,6 +29,12 @@ unbound_sha256=c5dd1bdef5d5685b2cedb749158dd152c52d44f65529a34ac15cd88d4b1b3d43
 
 os=$(uname -s)
 
+# a 32 bit container on a 64 bit arm kernel still reports aarch64, and configure goes by that: linux32 makes it report armv8l. debian/rules
+# does the same for the rest of the build, and CI runs this script in a step of its own, before it
+if [ "$os" = Linux ] && [ "$(uname -m)" = aarch64 ] && [ "$(getconf LONG_BIT)" = 32 ]; then
+    exec linux32 "$0" "$@"
+fi
+
 # an absolute path: the builds run in another folder
 root=$(cd "$(dirname "$0")/.." && pwd)
 

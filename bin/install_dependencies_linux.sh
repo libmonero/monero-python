@@ -12,7 +12,7 @@
 #
 # Not in them, because no target that the build asks for uses them: doxygen and graphviz (the documentation of monero-project, 160 MB of
 # the 366 that the packages took in a clean Ubuntu 24.04), qttools5-dev-tools (the translations of its GUI, 110 MB), the packages of the
-# deb build (debhelper and python3-all, which build-deb.yml installs in its own containers) and the ones that unbound, which is built
+# deb build (debhelper and python3-all, which debian/build.sh installs in its own containers) and the ones that unbound, which is built
 # from source, does not use (autoconf, libtool, gperf, libevent-dev, nettle-dev).
 set -euo pipefail
 

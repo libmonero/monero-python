@@ -1,0 +1,208 @@
+name: Build Packages
+
+# Builds the deb packages from debian/ and the rpm packages from rpm/python3-monero.spec, in a container of each release, with the scripts that
+# the README gives for it (debian/build.sh and rpm/build.sh). The steps of a job are the same for both: the container is started once, and each
+# step runs in it with docker exec, so the build dependencies, the static expat and unbound and the package are steps of their own.
+#
+# deb: resolute, noble, jammy and trixie on every run, and bookworm too on main, the release (called by release.yml) and the manual runs, each
+# one on amd64, arm64 and armhf. arm64 and armhf are built natively on arm runners, which run 32 bit arm containers. Not all of those can: on the
+# ones that can not, armhf is built with qemu.
+# rpm: Fedora 45 and 44 and Enterprise Linux 10, on amd64 and arm64 (the rpm of the second is aarch64). The 32 bit architectures are not
+# built, no release of these distributions has one any more.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build-packages.yml'
+      - 'debian/**'
+      - 'rpm/**'
+      - 'bin/build_monero_cpp.sh'
+      - 'bin/install_static_deps.sh'
+      - 'bin/hardening_flags.sh'
+      - 'bin/check_elf_hardening.sh'
+      - 'CMakeLists.txt'
+      # the packages build the module with pip from it
+      - 'pyproject.toml'
+  workflow_dispatch:
+  workflow_call:
+
+# A new push to a pull request cancels the previous run. Other events get their own
+# group so they are never cancelled or replaced.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  actions: write # replace the ccache entries
+
+jobs:
+  build:
+    name: ${{ contains('resolute noble jammy', matrix.release) && 'ubuntu ' || contains('trixie bookworm', matrix.release) && 'debian ' || '' }}${{ matrix.release }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 360
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # pull requests leave out bookworm, everything else (main, tags, manual runs) builds all of them. Every architecture is built each
+        # time: a flag of the compiler that only one of them rejects was found at a release
+        release: ${{ fromJSON(github.event_name == 'pull_request' && '["resolute","noble","jammy","trixie","fedora45","fedora44","el10"]' || '["resolute","noble","jammy","trixie","bookworm","fedora45","fedora44","el10"]') }}
+        arch: [amd64, arm64, armhf]
+        exclude:
+          - { release: fedora45, arch: armhf }
+          - { release: fedora44, arch: armhf }
+          - { release: el10, arch: armhf }
+
+    env:
+      # What is different in each release, which is not in the matrix: an include entry of a release that the matrix leaves out would be a
+      # job of its own. The folder of its packaging, the image of the build container and, for the rpm, the dist tag that is in the name
+      # of its package
+      PACKAGE_DIR: ${{ fromJSON('{"resolute":"debian","noble":"debian","jammy":"debian","trixie":"debian","bookworm":"debian","fedora45":"rpm","fedora44":"rpm","el10":"rpm"}')[matrix.release] }}
+      DOCKER_IMAGE: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim","fedora45":"fedora:45","fedora44":"fedora:44","el10":"almalinux:10"}')[matrix.release] }}
+      DIST: ${{ fromJSON('{"fedora45":"fc45","fedora44":"fc44","el10":"el10"}')[matrix.release] }}
+      # the same for the architecture: the platform of the container, and the name that an rpm gives it
+      PLATFORM: ${{ fromJSON('{"amd64":"linux/amd64","arm64":"linux/arm64","armhf":"linux/arm/v7"}')[matrix.arch] }}
+      RPM_ARCH: ${{ fromJSON('{"amd64":"x86_64","arm64":"aarch64"}')[matrix.arch] }}
+      # the ccache of the rpm is 300M and not the 500M of the deb: six more entries of it are in the 10 GB that the repository has for all
+      # of them (docs/ci-ccache.md)
+      CCACHE_MAXSIZE: ${{ fromJSON('{"fedora45":"300M","fedora44":"300M","el10":"300M"}')[matrix.release] || '500M' }}
+      CONTAINER: package-build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      # A tag is a release and its packages have the version of pyproject.toml alone. The others are snapshots of a commit, which have
+      # ~git<commit> after it: it sorts before the release, and the name of the package says what it was built from. The version of the
+      # module, in pyproject.toml, does not change, so the build does not either and ccache keeps hitting
+      - name: Determine package version
+        id: version
+        env:
+          # the commit of the pull request, github.sha is the one of its merge with main
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
+          SNAPSHOT=""
+          if [ "$REF_TYPE" != tag ]; then
+            SNAPSHOT="git${COMMIT::7}"
+          fi
+          echo "version=${VERSION}${SNAPSHOT:+~$SNAPSHOT}" >> "$GITHUB_OUTPUT"
+          echo "snapshot=${SNAPSHOT}" >> "$GITHUB_OUTPUT"
+
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          docker system prune -af || true
+
+      - name: Restore ccache
+        uses: ./.github/actions/restore-ccache
+        with:
+          key: ccache-${{ env.PACKAGE_DIR == 'debian' && 'deb' || 'rpm' }}-${{ matrix.release }}-${{ matrix.arch }}
+
+      # Some runners of ubuntu-24.04-arm have a cpu that can not run 32 bit arm, such as Neoverse V3, and the armhf container dies there as
+      # soon as it starts. Those run the 32 bit code with qemu: much slower, but the job does not fail by the runner that it gets. Where
+      # the cpu can, nothing is registered and the build is native. The image is pulled first, so that a pull that fails is not taken for a
+      # cpu that can not
+      - name: Use qemu for armhf if the cpu of the runner can not run it
+        if: matrix.arch == 'armhf'
+        run: |
+          lscpu | grep -E '^(Model name|CPU op-mode)' || true
+          docker pull --quiet --platform linux/arm/v7 "$DOCKER_IMAGE"
+          run_armhf() { docker run --rm --platform linux/arm/v7 "$DOCKER_IMAGE" true; }
+          if run_armhf; then
+            echo "the cpu runs 32 bit arm, the build is native"
+          else
+            echo "::notice::The cpu of this runner can not run 32 bit arm, armhf is built with qemu"
+            docker run --rm --privileged docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm
+            run_armhf
+          fi
+
+      # One container for the steps that follow, with the workspace mounted in it: the files that they write (the ccache, the static
+      # libraries, the package) are in the workspace of the runner, owned by root, and the cache actions only read them. It stays at
+      # /github/workspace, where the ccache of the deb legs already was: the path is in what ccache hashes
+      - name: Start the build container
+        env:
+          # the module with -O1 (BINDINGS_O1 of CMakeLists.txt) in the snapshots, which are what main and the pull requests build, and
+          # with -O3 in the packages of a release. Its objects are not the same ones in the ccache, so the build of a release compiles
+          # the module again and not the rest
+          BINDINGS_O1: ${{ github.ref_type == 'tag' && 'OFF' || 'ON' }}
+        run: |
+          docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
+            --volume "$PWD:/github/workspace" --workdir /github/workspace \
+            --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE \
+            --env STATIC_DEPS_DIR=/github/workspace/static-deps --env BINDINGS_O1 \
+            "$DOCKER_IMAGE" tail -f /dev/null
+
+      # The Build-Depends of debian/control, or the BuildRequires of the spec
+      - name: Install the build dependencies
+        env:
+          SNAPSHOT: ${{ steps.version.outputs.snapshot }}
+        run: docker exec "$CONTAINER" sh "$PACKAGE_DIR/build.sh" --only-deps "$SNAPSHOT"
+
+      # expat and unbound take 4 minutes of the 22 of the leg of armhf that runs with qemu, where the configure scripts are emulated, and
+      # ccache does not help with those. The script installs them in static-deps and copies them to /usr/local of the container, and
+      # with the folder restored it only copies. The key has what they depend on: the script and the flags of the hardening that it
+      # sources, and the release and architecture of the container. A pull request saves it too, the entry is 3 MB and the key says
+      # what is in it, so there is nothing to replace. The package build runs the script again, which finds them in /usr/local
+      - name: Cache the static expat and unbound
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: static-deps
+          key: static-deps-${{ matrix.release }}-${{ matrix.arch }}-${{ hashFiles('bin/install_static_deps.sh', 'bin/hardening_flags.sh') }}
+
+      - name: Install expat and unbound (static)
+        run: docker exec "$CONTAINER" bin/install_static_deps.sh
+
+      # Builds monero-project, monero-cpp and the module, and makes the package. The ccache is 300M for the rpm and not the 500M of
+      # the other builds: see CCACHE_MAXSIZE above
+      - name: Build the package (dpkg-buildpackage or rpmbuild)
+        env:
+          SNAPSHOT: ${{ steps.version.outputs.snapshot }}
+        run: docker exec "$CONTAINER" sh "$PACKAGE_DIR/build.sh" --no-deps "$SNAPSHOT"
+
+      - name: Show ccache statistics
+        if: ${{ !cancelled() }}
+        run: docker exec "$CONTAINER" ccache --show-stats | bin/job_summary.sh "ccache"
+
+      - name: Save ccache
+        # Pull requests only read the cache, pushes to main and manual runs replace it. A tag does not save: what it would save is only
+        # readable by that tag, and the release builds all the legs from the caches of main
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref_type != 'tag' }}
+        uses: ./.github/actions/save-ccache
+        with:
+          key: ccache-${{ env.PACKAGE_DIR == 'debian' && 'deb' || 'rpm' }}-${{ matrix.release }}-${{ matrix.arch }}
+
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.PACKAGE_DIR == 'debian' && format('python3-monero_{0}-1{1}1_{2}', steps.version.outputs.version, matrix.release, matrix.arch) || format('python3-monero-{0}-1.{1}.{2}', steps.version.outputs.version, env.DIST, env.RPM_ARCH) }}
+          # the packages of the release are attached to its release, and the ones of main and of the pull requests are only looked at for a while
+          retention-days: 14
+          path: ${{ env.PACKAGE_DIR }}/artifacts/python3-monero*
+
+      # The segments and the exports of the module in the package, and the stack protector and the branch protection in its code. The
+      # deb is unpacked and checked here (the module of the armhf one is read but not disassembled, the objdump of the arm64 runner does
+      # not read 32 bit arm), and the rpm is installed in a clean container of the same image, as a user would, with what it requires from
+      # the repositories (rpm/check_install.sh): a library that it needs and the package does not require fails here and not on the
+      # machine of a user. After the upload, so that a package that fails can be downloaded and looked at. The release needs this job
+      # to succeed
+      - name: Check the package and its hardening
+        run: |
+          case "$PACKAGE_DIR" in
+            debian)
+              dpkg-deb -x debian/artifacts/python3-monero_*.deb deb-check
+              bin/check_elf_hardening.sh deb-check/usr/lib/python3/dist-packages/monero*.so
+              ;;
+            rpm)
+              docker run --rm --platform "$PLATFORM" \
+                --volume "$PWD:/workspace:ro" --workdir /workspace \
+                "$DOCKER_IMAGE" sh rpm/check_install.sh
+              ;;
+          esac

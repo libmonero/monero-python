@@ -51,27 +51,18 @@ jobs:
           fi
           echo "build_run_id=${run_id}" >> "$GITHUB_OUTPUT"
 
-  # every release and architecture, built again for the tag
-  deb:
-    name: Build debian packages
+  # the deb and rpm packages, every release and architecture, built again for the tag
+  packages:
+    name: Build packages
     needs: check
-    uses: ./.github/workflows/build-deb.yml
+    uses: ./.github/workflows/build-packages.yml
     permissions:
       contents: read
-      actions: write # build-deb.yml replaces its ccache entries
-
-  # every release of Fedora and of Enterprise Linux and every architecture, built again for the tag
-  rpm:
-    name: Build rpm packages
-    needs: check
-    uses: ./.github/workflows/build-rpm.yml
-    permissions:
-      contents: read
-      actions: write # build-rpm.yml replaces its ccache entries
+      actions: write # build-packages.yml replaces its ccache entries
 
   release:
     name: Publish draft release
-    needs: [check, deb, rpm]
+    needs: [check, packages]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

@@ -1,8 +1,8 @@
 {
     "github-actions.workflows.pinned.workflows": [
-        ".github/workflows/build-deb.yml",
         ".github/workflows/build-linux.yml",
         ".github/workflows/build-macos.yml",
+        ".github/workflows/build-packages.yml",
         ".github/workflows/build-windows.yml",
         ".github/workflows/ci.yml"
     ],
