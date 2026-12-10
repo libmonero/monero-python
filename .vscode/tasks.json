@@ -212,6 +212,12 @@
             "problemMatcher": []
         },
         {
+            "label": "tests: cleanup environment",
+            "type": "shell",
+            "command": "./bin/cleanup_test_environment.sh",
+            "problemMatcher": []
+        },
+        {
             // actionlint and zizmor, with the versions of .github/workflows/lint-workflows.yml
             "label": "lint: workflows",
             "type": "shell",

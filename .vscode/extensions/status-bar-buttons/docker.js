@@ -18,6 +18,12 @@ const STOP = {
     icon: 'stop-circle',
     tooltip: 'stop the Docker environment for integration tests',
 };
+const CLEANUP = {
+    task: 'tests: cleanup environment',
+    label: 'Cleanup Test Environment',
+    icon: 'trash',
+    tooltip: 'remove test containers, wallets, logs and caches',
+};
 const COMMAND = 'moneroPython.runDockerTask';
 // the services that the task of the setup starts
 const SERVICES = ['node_1', 'node_2', 'xmr_wallet_1', 'xmr_wallet_2', 'xmr_wallet_3'];
@@ -32,6 +38,7 @@ const TIMEOUT_MS = 10000;
 function activate(context) {
     const cwd = vscode.workspace.workspaceFolders[0].uri.fsPath;
     const show = createButton(context, 50.3, 'Docker Test Network');
+    const showCleanup = createButton(context, 50.2, 'Cleanup Test Environment');
     let shown = SETUP;
     // the services that run
     let services = [];
@@ -51,6 +58,18 @@ function activate(context) {
             tooltip: partial ? `Not running: ${missing.join(', ')}. Click to ${shown.tooltip}` : shown.tooltip,
             command: COMMAND,
             waitsFor: busy ? undefined : running.blocker([SETUP.task, STOP.task]),
+        });
+
+        const cleanupRunning = running.isRunning(CLEANUP.task);
+        showCleanup({
+            text: `$(${cleanupRunning ? 'sync~spin' : CLEANUP.icon}) ${CLEANUP.label}`,
+            tooltip: CLEANUP.tooltip,
+            command: {
+                title: CLEANUP.label,
+                command: 'workbench.action.tasks.runTask',
+                arguments: [CLEANUP.task],
+            },
+            waitsFor: cleanupRunning ? undefined : running.blocker([CLEANUP.task]),
         });
     }
 
