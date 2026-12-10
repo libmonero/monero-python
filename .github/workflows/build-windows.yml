@@ -36,6 +36,8 @@ jobs:
           python-version-file: .github/python-version
           architecture: 'x64'
 
+      # pybind11 is in them: scikit-build-core adds the site-packages of this Python to the prefix path of cmake, which finds it there. The
+      # package of MSYS2 is not installed any more, with the 9 that it takes (python 3.14 among them): 19 seconds
       - name: Install the Python build requirements (requirements-build.txt)
         shell: bash
         run: |
@@ -86,9 +88,6 @@ jobs:
       - name: Install boost 1.87.0 (pinned)
         run: bin/install_msys2_pins.sh boost
 
-      - name: Install pybind11 2.13.6 (pinned)
-        run: bin/install_msys2_pins.sh pybind11
-
       # OpenSSL 4 makes X509_get_subject_name() return a const X509_NAME*, which the net_ssl.cpp of monero-project does not build with.
       # The packages of the repo that link to it were rebuilt (-2, -3, -4) and load its DLLs, so they go back with it: unbound and ldns
       # (libunbound.a is linked in the module, and the repo has dropped unbound: this is the only one installed), and the ones that cmake
@@ -100,7 +99,7 @@ jobs:
         run: |
           pacman -Q mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils mingw-w64-x86_64-cmake mingw-w64-x86_64-openssl mingw-w64-x86_64-zeromq \
             mingw-w64-x86_64-libsodium mingw-w64-x86_64-unbound mingw-w64-x86_64-protobuf mingw-w64-x86_64-boost mingw-w64-x86_64-icu \
-            mingw-w64-x86_64-hidapi mingw-w64-x86_64-libusb mingw-w64-x86_64-pybind11 mingw-w64-x86_64-ccache | bin/job_summary.sh "MSYS2 packages"
+            mingw-w64-x86_64-hidapi mingw-w64-x86_64-libusb mingw-w64-x86_64-ccache | bin/job_summary.sh "MSYS2 packages"
 
       - name: Restore ccache
         uses: ./.github/actions/restore-ccache

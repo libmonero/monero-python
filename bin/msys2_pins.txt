@@ -1,7 +1,8 @@
 # The packages of the MSYS2 mingw64 repository that the Windows build installs at an exact version, for bin/install_msys2_pins.sh. The
 # versions of the repository change, and some of these have been dropped from it or need a gcc runtime that is not the one pinned here.
 # A line is `<group> <sha256> <file>`: a group is installed with one pacman -U. To update, put the new file and its hash, and the
-# version in the name of the step of the group in .github/workflows/build-windows.yml.
+# version in the name of the step of the group in .github/workflows/build-windows.yml. The group pybind11 is for the build of the README:
+# CI gets pybind11 from requirements-build.txt, at the same version.
 toolchain acad5748942953f91a0f2bba03e20437b909366e55949f478f1b2f2d30c726a7 mingw-w64-x86_64-headers-14.0.0.r375.g9c1abbbf5-1-any.pkg.tar.zst
 toolchain d24b4e7614756414ae3ef58793265448a3ca7d5fd447a991e9b2facde7b59d75 mingw-w64-x86_64-crt-14.0.0.r375.g9c1abbbf5-1-any.pkg.tar.zst
 toolchain 827363748ce3320683319d860ee4fcfcdbb36baf66aac6dab0ec3822be2d4ff7 mingw-w64-x86_64-binutils-2.47-3-any.pkg.tar.zst
