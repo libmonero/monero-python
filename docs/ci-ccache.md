@@ -21,7 +21,7 @@ The workflows keep a ccache directory (`.ccache` in the workspace) between runs 
 ### What isn't cached
 
 - Coverage. `ENABLE_COVERAGE` adds `-fprofile-update=atomic`, and ccache 4.9.1 (what Ubuntu 24.04 ships) doesn't support that option. Those compiles go straight to the compiler, they don't fail. In the Linux build that's the monero-cpp files, whose `CMakeLists.txt` adds the flag as it is. The binding files are cached: our `CMakeLists.txt` gives ccache the flag with `--ccache-skip`. monero-project is built without coverage and is cached normally. Newer ccache might handle the flag, not checked.
-- The arm64 and armhf builds of Linux have no coverage, and their own caches (`ccache-linux-arm64`, `ccache-linux-armhf`). The x86_64 one is `ccache-linux-test`.
+- The three builds of Linux have the coverage, and their own caches: `ccache-linux-test` (x86_64), `ccache-linux-arm64` and `ccache-linux-armhf`.
 - Don't drop the flag to get hits. The tests are multithreaded and non-atomic counters give garbage coverage. `--coverage` alone is fine with ccache, a hit restores the `.gcno` and lcov reads it as usual.
 
 ### Per platform

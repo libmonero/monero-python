@@ -1,9 +1,9 @@
 name: Build Linux
 
 # Called by ci.yml. It builds monero-project, monero-cpp and the module on x86_64 and on arm64 (a runner of each), and on armhf (in a 32 bit
-# container on an arm runner, as build-packages.yml does), and uploads the module. On x86_64 the last two are built with the coverage on, and the
-# upload has the files that the coverage needs: it is the only build that makes the coverage reports. The tests of test-unit.yml and
-# test-integration.yml run on it. The packages of Linux are the deb ones, which build-packages.yml makes.
+# container on an arm runner, as build-packages.yml does), and uploads the module. monero-cpp and the module are built with the coverage on, and
+# the upload has the files that the coverage needs. The tests of test-unit.yml and test-integration.yml run on it, and test-coverage.yml
+# merges the coverage of all of them. The packages of Linux are the deb ones, which build-packages.yml makes.
 on:
   workflow_call:
 
@@ -26,19 +26,16 @@ jobs:
             # the cpu that monero-project builds for: it builds for the one of the runner unless it is told which, and objects compiled on a
             # runner with newer instructions, restored by ccache or shipped in a package, end in an illegal instruction on another cpu
             monero_arch: x86-64
-            coverage: "ON"
             ccache_key: ccache-linux-test
           - arch: arm64
             runner: ubuntu-24.04-arm
             monero_arch: armv8-a
-            coverage: "OFF"
             ccache_key: ccache-linux-arm64
 
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
       MONERO_ARCH: ${{ matrix.monero_arch }}
-      ENABLE_COVERAGE: ${{ matrix.coverage }}
 
     steps:
       - name: Checkout repository
@@ -87,20 +84,20 @@ jobs:
           make -j3 wallet cryptonote_protocol
           cd ../../../../../../
 
-      - name: Build monero-cpp (with coverage on x86_64)
+      - name: Build monero-cpp (with coverage)
         run: |
           cd external/monero-cpp
           mkdir -p build
           cd build
-          cmake .. -DENABLE_COVERAGE="$ENABLE_COVERAGE" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake .. -DENABLE_COVERAGE=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           # the static library only, which is the one that the module links
           cmake --build . --target monero-cpp-static --parallel 3
           cd ../../../
 
-      - name: Build the monero-python module (with coverage on x86_64)
+      - name: Build the monero-python module (with coverage)
         run: |
           mkdir -p build
-          cmake -B build -DENABLE_COVERAGE="$ENABLE_COVERAGE" -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+          cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
           # a compiler of the module takes more than 2 GB of memory: the runner has enough for 3 at once
           cmake --build build --parallel 3
 
@@ -142,8 +139,8 @@ jobs:
 
   # The same build in a container of Ubuntu 24.04 for 32 bit arm (armhf), with the scripts of the packages (bin/build_monero_cpp.sh builds
   # for armv7-a+fp, and linux32 makes the container report armv8l and not the aarch64 of the runner, which configure scripts and cmake go by).
-  # Each step runs in the container with docker exec, since the actions of GitHub can not run in one of 32 bit arm. Without the coverage, as
-  # arm64: its tests are the unit ones, which are all that the docker images of the integration tests allow (they have no armhf)
+  # Each step runs in the container with docker exec, since the actions of GitHub can not run in one of 32 bit arm. Its tests are the unit
+  # ones, which are all that the docker images of the integration tests allow (they have no armhf)
   armhf:
     name: linux-armhf
     runs-on: ubuntu-24.04-arm
@@ -201,14 +198,14 @@ jobs:
       - name: Install expat and unbound (static)
         run: docker exec "$CONTAINER" bin/install_static_deps.sh
 
+      # monero-cpp with the coverage
       - name: Build monero-project and monero-cpp
-        run: docker exec --env JOBS=3 "$CONTAINER" linux32 bin/build_monero_cpp.sh
+        run: docker exec --env JOBS=3 --env COVERAGE=ON "$CONTAINER" linux32 bin/build_monero_cpp.sh
 
-      # -O1 as the snapshots of the packages: the module of a test does not need the speed, and the 32 bit compiles take their time
-      - name: Build the monero-python module
+      - name: Build the monero-python module (with coverage)
         run: |
           docker exec "$CONTAINER" linux32 sh -c '
-            cmake -B build -DBINDINGS_O1=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
+            cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
             cmake --build build --parallel 3'
 
       - name: Show ccache statistics
@@ -222,9 +219,10 @@ jobs:
         with:
           key: ccache-linux-armhf
 
+      # the module, and the .gcno that lcov reads together with the .gcda that the tests write
       - name: Package the build for the tests
         run: |
-          find build -name 'monero*.so' -print0 | tar --null -czf linux-build.tar.gz -T -
+          find build external/monero-cpp/build \( -name 'monero*.so' -o -name '*.gcno' \) -print0 | tar --null -czf linux-build.tar.gz -T -
           ls -l linux-build.tar.gz
 
       - name: Upload the Linux build

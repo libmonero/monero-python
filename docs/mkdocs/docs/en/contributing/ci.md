@@ -11,7 +11,7 @@ in its comments, what it does and why.
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | CI (`ci.yml`) | every push to `main`, the pull requests that change the code | calls the three builds and then the tests; on `main`, publishes the docs |
-| Unit tests (`test-unit.yml`) | called by CI, after the builds | the unit tests on each platform (Windows 64 and 32 bit, macOS, Linux x86_64, arm64 and armhf), on what the builds made. A platform whose build failed is skipped, the others run |
+| Unit tests (`test-unit.yml`) | called by CI, after the builds | the unit tests on each platform (Windows 64 and 32 bit, macOS, Linux x86_64, arm64 and armhf), on what the builds made. A Windows or macOS build that failed skips its tests; the tests of each architecture of Linux download the module of their own, and the one whose build failed stops there, with the others running |
 | Integration tests (`test-integration.yml`) | called by CI, after the build of Linux | the integration tests on Linux x86_64 and arm64, with the nodes and wallet servers of `tests/docker-compose.yml` in docker |
 | Package tests (`test-packages.yml`) | called by CI, after the packages | the deb packages (amd64, armhf) and the rpm ones (amd64, arm64), installed in a clean container of each release, and the unit tests on them: the coverage does not wait for it |
 | Coverage (`test-coverage.yml`) | called by CI, after the unit and the integration tests | merges their coverage into the reports, also when a test failed |

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# The coverage of a test shard of Linux as lcov tracefiles, which test-coverage.yml merges with the ones of the other shards. Run it at the root
+# of the workspace, after the tests, where the build with the coverage is (the module in build/, monero-cpp in external/monero-cpp/build/): the
+# .gcda that the tests wrote are next to the .gcno of the build.
+#
+#   coverage.info             the code of the module (the bindings)
+#   coverage_monero_cpp.info  the code of monero-cpp
+#
+# The paths are made relative to the root, since the shards are made on different machines and in containers whose root is not the same one.
+set -euo pipefail
+
+ignore=mismatch,mismatch,inconsistent,source,source,gcov,gcov
+
+lcov --capture --directory build --ignore-errors "$ignore" --output-file coverage_full.info
+lcov --ignore-errors unused,unused --remove coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' '*monero-cpp/*' '*monero-project/*' --output-file coverage.info
+sed -i "s|$(pwd)/||g" coverage.info
+
+lcov --capture --directory external/monero-cpp/build --directory build --ignore-errors "$ignore" --output-file coverage_monero_cpp_full.info
+lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
+sed -i "s|$(pwd)/||g" coverage_monero_cpp.info

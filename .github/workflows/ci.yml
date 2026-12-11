@@ -82,9 +82,10 @@ jobs:
     with:
       format: rpm
 
-  # The tests, a group of jobs for each kind like the ones of the builds: "unit tests / windows-x86_64", "integration tests / linux-x86_64
-  # (coverage)", "package tests / deb noble (amd64)". What is in brackets is what the job runs on, when it is not the plain build. They run
-  # on what the builds made, with the platforms whose build passed, and when one of the builds fails too
+  # The tests, a group of jobs for each kind like the ones of the builds: "unit tests / windows-x86_64", "integration tests / linux-x86_64",
+  # "package tests / deb noble (amd64)". They run on what the builds made, also when one of the builds fails. The ones of Windows and macOS are
+  # told which builds passed. The ones of Linux are not, since the build of Linux is one result for its three architectures: each job
+  # downloads the module of its own, and the one whose build failed stops there, with the others running
   unit:
     name: unit tests
     needs: [build-linux, build-windows, build-macos]
@@ -93,7 +94,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/test-unit.yml
     with:
-      linux: ${{ needs.build-linux.result == 'success' }}
       windows: ${{ needs.build-windows.result == 'success' }}
       macos: ${{ needs.build-macos.result == 'success' }}
 
@@ -104,8 +104,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/test-integration.yml
-    with:
-      linux: ${{ needs.build-linux.result == 'success' }}
 
   # the packages apart from the other tests: the coverage and the docs do not wait for them, they take longer to build (armhf runs with qemu on
   # some runners), and a package that fails does not stop them
@@ -121,11 +119,11 @@ jobs:
       rpm: ${{ needs.build-rpm.result == 'success' }}
 
   # the coverage of the unit and the integration tests of Linux, merged in the reports. It runs when a test fails too: a failing test is
-  # still reported. Not when there is no build of Linux, or no test
+  # still reported
   coverage:
     name: coverage
-    needs: [build-linux, unit, integration]
-    if: ${{ !cancelled() && needs.build-linux.result == 'success' }}
+    needs: [unit, integration]
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
     uses: ./.github/workflows/test-coverage.yml

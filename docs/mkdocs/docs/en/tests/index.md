@@ -65,12 +65,10 @@ The CI of each push and pull request (`.github/workflows/ci.yml`) builds the mod
 | Job | Tests |
 | --- | --- |
 | `unit tests / windows-x86_64`, `unit tests / windows-x86`, `unit tests / macos-15`, `unit tests / macos-26` | the unit tests, on the wheel of the platform (the 32 bit one with a 32 bit Python) |
-| `unit tests / linux-x86_64 (coverage)` | the unit tests, on the module built with coverage |
-| `unit tests / linux-arm64` | the unit tests, on the module built on an arm64 runner (a release build, no coverage) |
-| `unit tests / linux-armhf` | the unit tests, on the module built for 32 bit arm in a container of Ubuntu 24.04 on an arm runner (qemu where its cpu can not run 32 bit arm). There are no integration tests for armhf: the docker images of the network have none |
-| `integration tests / linux-x86_64 (coverage)` | the integration tests, with the network of `tests/docker-compose.yml`, on the module built with coverage |
-| `integration tests / linux-arm64` | the integration tests, with the same network (its images are for arm64 too), on the module built on an arm64 runner |
-| `coverage / report` | merges the coverage of the two x86_64 jobs into the [reports](../coverage.md); arm64 has none |
+| `unit tests / linux-x86_64`, `unit tests / linux-arm64` | the unit tests, on the module built with coverage on each architecture, on a runner of it |
+| `unit tests / linux-armhf` | the same on the module built for 32 bit arm in a container of Ubuntu 24.04 on an arm runner (qemu where its cpu can not run 32 bit arm), the tests and the coverage in the same container. There are no integration tests for armhf: the docker images of the network have none |
+| `integration tests / linux-x86_64`, `integration tests / linux-arm64` | the integration tests, with the network of `tests/docker-compose.yml` (its images are for both), on the module built with coverage |
+| `coverage / report` | merges the coverage of all the Linux jobs (unit and integration, x86_64, arm64 and armhf) into the [reports](../coverage.md) |
 | `package tests / deb <release> (amd64)`, `package tests / deb <release> (armhf)` | the unit tests, on the deb package of each release (resolute, noble, jammy, trixie, and bookworm outside of pull requests), installed in a clean container as a user would. They have no coverage: the module of a package is not built with it, and the reports are the ones of the Linux jobs, which do not wait for them |
 | `package tests / rpm <release> (amd64)`, `package tests / rpm <release> (arm64)` | the same for the rpm package of each release (fedora45, fedora44, el10), installed in a clean container of its image (with EPEL for el10). No coverage either |
 

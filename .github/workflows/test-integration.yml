@@ -1,37 +1,24 @@
 name: Integration tests
 
 # Called by ci.yml, after the build of Linux: the tests run on the module that it built, with the nodes and the wallet rpc servers (regtest)
-# of tests/docker-compose.yml in docker, on x86_64 and on arm64 (its images are for both). On x86_64 the module is the one with the coverage, so
-# the job uploads it, and test-coverage.yml merges it with the one of the unit tests; the one on arm64 has no coverage.
+# of tests/docker-compose.yml in docker, on x86_64 and on arm64 (its images are for both). The module is the one with the coverage, so the job
+# uploads it, and test-coverage.yml merges it with the one of the unit tests. The one whose build failed stops when it downloads it.
 on:
   workflow_call:
-    inputs:
-      linux:
-        description: Test the module of Linux, and keep its coverage
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 jobs:
   linux:
-    name: linux-${{ matrix.arch }}${{ matrix.coverage && ' (coverage)' || '' }}
-    if: ${{ inputs.linux }}
-    runs-on: ${{ matrix.runner }}
+    name: linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'x86_64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 90
 
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # the build with the coverage, which uploads it for test-coverage.yml
-          - arch: x86_64
-            runner: ubuntu-24.04
-            coverage: true
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-            coverage: false
+        arch: [x86_64, arm64]
 
     env:
       # what the docker compose commands of the steps work on
@@ -76,14 +63,11 @@ jobs:
         env:
           IN_CONTAINER: "true"
           PYTHONPATH: ${{ github.workspace }}/build
-          COVERAGE_FILE: pytest-coverage-integration
-          # the python coverage of the tests is only made on the build with the coverage
-          COV_ARGS: ${{ matrix.coverage && '--cov=tests --cov-report=' || '' }}
+          COVERAGE_FILE: pytest-coverage-integration-${{ matrix.arch }}
           PYTEST_ARGS: -m integration tests
         run: |
           read -r -a args <<< "$PYTEST_ARGS"
-          read -r -a cov <<< "$COV_ARGS"
-          pytest "${cov[@]}" --durations=25 "${args[@]}"
+          pytest --cov=tests --cov-report= --durations=25 "${args[@]}"
 
       - name: Collect the container logs
         if: always()
@@ -115,28 +99,18 @@ jobs:
           path: test_logs/
 
       # the coverage of this shard, as lcov tracefiles. The coverage job merges them
-      - name: Capture the coverage of the module
-        if: ${{ always() && matrix.coverage }}
-        run: |
-          lcov --capture --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_full.info
-          lcov --ignore-errors unused,unused --remove coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' '*monero-cpp/*' '*monero-project/*' --output-file coverage.info
-          sed -i "s|$(pwd)/||g" coverage.info
-
-      - name: Capture the coverage of monero-cpp
-        if: ${{ always() && matrix.coverage }}
-        run: |
-          lcov --capture --directory external/monero-cpp/build --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_monero_cpp_full.info
-          lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
-          sed -i "s|$(pwd)/||g" coverage_monero_cpp.info
+      - name: Capture the coverage of the module and of monero-cpp
+        if: always()
+        run: bin/capture_coverage.sh
 
       - name: Upload the coverage of the shard
-        if: ${{ always() && matrix.coverage }}
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-integration
+          name: coverage-integration-${{ matrix.arch }}
           # only for the coverage job, and for its reruns
           retention-days: 7
           path: |
             coverage.info
             coverage_monero_cpp.info
-            pytest-coverage-integration
+            pytest-coverage-integration-${{ matrix.arch }}
