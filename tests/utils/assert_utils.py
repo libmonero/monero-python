@@ -1,10 +1,14 @@
 import logging
 
 from abc import ABC
-from typing import Any
+from typing import Any, TypeVar
 from monero import SerializableStruct, MoneroRpcConnection
 
 logger: logging.Logger = logging.getLogger("AssertUtils")
+
+# TypeVar and not the syntax of Python 3.12 (def f[T]): the tests run on the 3.10 of Ubuntu 22.04 too, which requires-python allows
+T = TypeVar("T")
+S = TypeVar("S", bound=SerializableStruct)
 
 
 class AssertUtils(ABC):
@@ -29,7 +33,7 @@ class AssertUtils(ABC):
             assert expr1 == expr2, f"{message}: {expr1} == {expr2}"
 
     @classmethod
-    def assert_list_equals[T](cls, list_1: list[T] | None, list_2: list[T] | None, message: str = "lists doesn't equal") -> None:
+    def assert_list_equals(cls, list_1: list[T] | None, list_2: list[T] | None, message: str = "lists doesn't equal") -> None:
         """Check for lists equality.
 
         :param list[T] | None list_1: first list to assert equality with `list_2`.
@@ -53,12 +57,12 @@ class AssertUtils(ABC):
             cls.assert_equals(elem1, elem2, message)
 
     @classmethod
-    def assert_serialization_integrity[T: SerializableStruct](cls, obj: T) -> T:
+    def assert_serialization_integrity(cls, obj: S) -> S:
         """Serialize obj, deserialize it back through the model's own from_property_tree
         binding, and assert the result matches the original field for field.
 
-        :param T obj: object to verity serialization integrity.
-        :return T: new deserialized object.
+        :param S obj: object to verity serialization integrity.
+        :return S: new deserialized object.
         """
         cls = type(obj)
         json_str: str = obj.serialize()

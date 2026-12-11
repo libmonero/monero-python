@@ -48,8 +48,11 @@ jobs:
             build_tag: win-x32
             toolchain: 32-bit-toolchain.cmake
             # the Trezor off: with the protobuf 26.1 of the archive its check generates no source, and the configure stops. Windows builds
-            # without the Trezor, and the module only links the protobuf that monero-cpp asks for
-            monero_cmake_args: -D USE_DEVICE_TREZOR=OFF
+            # without the Trezor, and the module only links the protobuf that monero-cpp asks for.
+            # FORCE_USE_HEAP: a 32 bit build has no AES-NI path, and the portable cn_slow_hash (the hash of the keys of a wallet) has its 2 MB
+            # scratchpad on the stack, which the 1 MB or so of a thread of Python does not have: the first wallet that a test created was a
+            # "stack overflow" and the process ended. With it the scratchpad is allocated, as monero-project does for Android and iOS
+            monero_cmake_args: -D USE_DEVICE_TREZOR=OFF -D CMAKE_C_FLAGS=-DFORCE_USE_HEAP=1
             ccache_key: ccache-windows-x86
 
     defaults:
