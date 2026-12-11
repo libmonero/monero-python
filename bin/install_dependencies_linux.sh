@@ -7,6 +7,11 @@
 #   bin/install_dependencies_linux.sh test   to run the module: the shared libraries that it is linked to (the boost, protobuf and sodium
 #                                            ones) and lcov, which every job of the tests uses for its coverage
 #
+# lcov comes with libjson-xs-perl. It is not a dependency of lcov, which only needs libjson-perl, and without it (the packages are installed
+# with --no-install-recommends, in containers that have nothing else) lcov reads the output of gcov with the JSON::PP of Perl, 10 times slower:
+# the capture of the coverage of the bindings took 15 seconds with the other one and 159 with it, on a laptop, and the step of the container of
+# armhf, which has nothing else, was still running after 15 minutes when the same step of the other Linux jobs took 20 seconds.
+#
 # What the module is linked to has to be the same in both, so that it finds at run time what it was linked to: the jobs of the tests run on the
 # module that build-linux.yml built, with the libraries that the same archive of the distribution has.
 #
@@ -52,6 +57,7 @@ build_packages=(
   curl
   wget
   lcov
+  libjson-xs-perl
 )
 
 # the libraries that the module of build-linux.yml has in NEEDED (readelf -d build/monero*.so), and python and lcov, which the tests use
@@ -69,6 +75,7 @@ test_packages=(
   python3
   python3-pip
   lcov
+  libjson-xs-perl
 )
 
 case "${1:-build}" in
