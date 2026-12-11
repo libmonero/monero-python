@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import subprocess
 import sys
 import time
 
@@ -32,6 +33,14 @@ def _exit_without_reporting(uri: str) -> None:
 def _allocate_500_mb(uri: str) -> None:
     """Does not call any client: asks for more memory than the limit that the tests give to `run`."""
     bytearray(500 * 1024 * 1024)
+
+
+def _address_space_limit_is_enforced() -> bool:
+    """Whether the system stops a process that asks for more memory than the limit on its address space, as a plain process of Python
+    shows it, without the code of the harness. qemu, which runs armhf on the arm runners that can not run 32 bit arm, takes the limit
+    and does not apply it: the process allocates what it wants."""
+    code: str = "import resource; limit = 300 * 1024 * 1024; resource.setrlimit(resource.RLIMIT_AS, (limit, limit)); bytearray(500 * 1024 * 1024)"
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, check=False).returncode != 0
 
 
 @pytest.mark.unit
@@ -81,6 +90,8 @@ class TestMaliciousServer(BaseTestClass):
     @pytest.mark.skipif(sys.platform != "linux", reason="the limit on the address space is enforced on Linux")
     @pytest.mark.skipif(debugger_attached(), reason="the limit is not set under a debugger")
     def test_memory_limit_is_enforced(self) -> None:
+        if not _address_space_limit_is_enforced():
+            pytest.skip("this system does not apply the limit on the address space (qemu does not)")
         with MaliciousDaemonServer() as server:
             result = server.run(_allocate_500_mb, memory_limit_mb=300)
         assert result.verdict is Verdict.OTHER_EXCEPTION, result.detail
