@@ -44,15 +44,16 @@ if [ "$deps" = yes ]; then
     . /etc/os-release
     case " ${ID_LIKE:-} " in
         *" rhel "*)
-            dnf -y install epel-release 'dnf-command(config-manager)'
+            bin/retry.sh dnf -y install epel-release 'dnf-command(config-manager)'
             dnf config-manager --set-enabled crb
             ;;
         *) ;;
     esac
 
     # the BuildRequires of the spec, with the version defined as the build defines it
-    dnf -y --setopt=install_weak_deps=False install rpm-build 'dnf-command(builddep)'
-    dnf -y --setopt=install_weak_deps=False builddep "$@" rpm/python3-monero.spec
+    # bin/retry.sh: dnf does not try again when a name does not resolve
+    bin/retry.sh dnf -y --setopt=install_weak_deps=False install rpm-build 'dnf-command(builddep)'
+    bin/retry.sh dnf -y --setopt=install_weak_deps=False builddep "$@" rpm/python3-monero.spec
 fi
 
 if [ "$build" = yes ]; then

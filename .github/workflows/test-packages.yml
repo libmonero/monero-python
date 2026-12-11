@@ -147,9 +147,9 @@ jobs:
           docker exec --env RPM_ARCH "$CONTAINER" sh -c '
             . /etc/os-release
             case " ${ID_LIKE:-} " in
-              *" rhel "*) dnf -y install epel-release ;;
+              *" rhel "*) bin/retry.sh dnf -y install epel-release ;;
             esac
-            dnf -y install ./packages/python3-monero-[0-9]*."$RPM_ARCH".rpm'
+            bin/retry.sh dnf -y install ./packages/python3-monero-[0-9]*."$RPM_ARCH".rpm'
           docker exec "$CONTAINER" python3 -c 'import monero; print(monero.MoneroUtils.get_version())'
 
       # as the deb ones: a virtual environment that sees the module, which is in the packages of the system, with the PyYAML of the release,
@@ -158,7 +158,7 @@ jobs:
       - name: Install the test requirements
         run: |
           docker exec "$CONTAINER" sh -c '
-            dnf -y install python3-pip python3-pyyaml python3-devel gcc &&
+            bin/retry.sh dnf -y install python3-pip python3-pyyaml python3-devel gcc &&
             python3 -m venv --system-site-packages /opt/venv &&
             grep -Ev "^(PyYAML|coverage)==" tests/requirements.txt > /tmp/requirements.txt &&
             /opt/venv/bin/pip install -r /tmp/requirements.txt'

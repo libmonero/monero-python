@@ -12,12 +12,12 @@ cd "$(dirname "$0")/.."
 # shellcheck source=/dev/null
 . /etc/os-release
 case " ${ID_LIKE:-} " in
-    *" rhel "*) dnf -y install epel-release ;;
+    *" rhel "*) bin/retry.sh dnf -y install epel-release ;;
     *) ;;
 esac
 
 # binutils and gawk are what bin/check_elf_hardening.sh runs, a clean image may not have them
-dnf -y install binutils gawk rpm/artifacts/python3-monero-*.rpm
+bin/retry.sh dnf -y install binutils gawk rpm/artifacts/python3-monero-*.rpm
 
 python3 -c 'import monero; print(monero.MoneroUtils.get_version())'
 bin/check_elf_hardening.sh /usr/lib64/python3*/site-packages/monero*.so
