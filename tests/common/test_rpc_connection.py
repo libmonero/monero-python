@@ -211,11 +211,12 @@ class TestMoneroRpcConnection(BaseTestClass):
         # create test connection
         connection: MoneroRpcConnection = MoneroRpcConnection(Utils.DAEMON_RPC_URI, Utils.DAEMON_RPC_USERNAME, Utils.DAEMON_RPC_PASSWORD)
 
-        # username / password are read-only properties (set via set_credentials())
-        with pytest.raises(AttributeError, match="object has no setter"):
+        # username / password are read-only properties (set via set_credentials()). Python 3.10 words the error "can't set attribute", the
+        # later ones "property ... object has no setter"
+        with pytest.raises(AttributeError, match="object has no setter|can't set attribute"):
             connection.username = "user" # pyright: ignore[reportAttributeAccessIssue]
 
-        with pytest.raises(AttributeError, match="object has no setter"):
+        with pytest.raises(AttributeError, match="object has no setter|can't set attribute"):
             connection.password = "abc123" # pyright: ignore[reportAttributeAccessIssue]
 
         # set invalid username

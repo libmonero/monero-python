@@ -24,7 +24,8 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
             output_query.tx_query = tx_query # pyright: ignore[reportAttributeAccessIssue]
         except AttributeError as e:
             err_msg: str = str(e)
-            assert "object has no setter" in err_msg
+            # Python 3.10 words it "can't set attribute", the later ones "property ... object has no setter"
+            assert "object has no setter" in err_msg or "can't set attribute" in err_msg
 
         # assign tx query to output query
         output_query.set_tx_query(tx_query, True)
