@@ -83,7 +83,7 @@ jobs:
       format: rpm
 
   # The tests, a group of jobs for each kind like the ones of the builds: "unit tests / windows-x86_64", "integration tests / linux-x86_64
-  # (coverage)", "package tests / deb ubuntu noble (amd64)". What is in brackets is what the job runs on, when it is not the plain build. They run
+  # (coverage)", "package tests / deb noble (amd64)". What is in brackets is what the job runs on, when it is not the plain build. They run
   # on what the builds made, with the platforms whose build passed, and when one of the builds fails too
   unit:
     name: unit tests

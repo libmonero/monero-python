@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   build:
-    name: ${{ contains('resolute noble jammy', matrix.release) && 'ubuntu ' || contains('trixie bookworm', matrix.release) && 'debian ' || '' }}${{ matrix.release }} (${{ matrix.arch }})
+    name: ${{ matrix.release }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 360
 

@@ -24,7 +24,7 @@ jobs:
   # can not run it). It finds what a package is missing: a library that it needs and does not depend on fails here, and not on a machine of
   # a user. The module has no coverage in a package, so there is none here: the coverage of the module is the one of the Linux jobs.
   deb:
-    name: deb ${{ contains('resolute noble jammy', matrix.release) && 'ubuntu ' || 'debian ' }}${{ matrix.release }} (${{ matrix.arch }})
+    name: deb ${{ matrix.release }} (${{ matrix.arch }})
     if: ${{ inputs.deb }}
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 90
