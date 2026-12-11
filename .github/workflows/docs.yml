@@ -1,6 +1,6 @@
 name: Docs
 
-# Builds the API site from the stubs of src/monero. ci.yml calls it on main, after test.yml (the coverage job of it makes the reports), and the site is published to
+# Builds the API site from the stubs of src/monero. ci.yml calls it on main, after test-coverage.yml (which makes the reports), and the site is published to
 # GitHub Pages with the coverage reports of that run in coverage/: every push to main runs CI, so the site is always the one of the
 # last commit, with the reports of that commit. Pull requests only build it, to see that it still builds. The site is not kept in
 # the repository. To publish it again, re-run the docs job of the CI run of main.

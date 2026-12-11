@@ -5,7 +5,10 @@
         ".github/workflows/build-packages.yml",
         ".github/workflows/build-windows.yml",
         ".github/workflows/ci.yml",
-        ".github/workflows/test.yml"
+        ".github/workflows/test-coverage.yml",
+        ".github/workflows/test-integration.yml",
+        ".github/workflows/test-packages.yml",
+        ".github/workflows/test-unit.yml"
     ],
 
     // the module is not installed, it is the one that cmake builds in build/: .env gives its folder to the tests, also to

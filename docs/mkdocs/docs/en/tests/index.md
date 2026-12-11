@@ -60,15 +60,15 @@ explains:
 
 ## In CI
 
-The CI of each push and pull request (`.github/workflows/ci.yml`) builds the module, and `.github/workflows/test.yml`, which it calls, runs the tests on what it built. The jobs are in the group `test` of the run, and are named `test / <job>`:
+The CI of each push and pull request (`.github/workflows/ci.yml`) builds the module, and calls the workflows that run the tests on what it built: `test-unit.yml`, `test-integration.yml`, `test-packages.yml` and `test-coverage.yml`. Each is a group of the run, and its jobs are named `<group> / <job>`:
 
 | Job | Tests |
 | --- | --- |
 | `unit tests / windows-x86_64`, `unit tests / windows-x86`, `unit tests / macos-15`, `unit tests / macos-26` | the unit tests, on the wheel of the platform (the 32 bit one with a 32 bit Python) |
-| `unit tests / linux-x86_64` | the unit tests, on the module built with coverage |
-| `integration tests / linux-x86_64` | the integration tests, with the network of `tests/docker-compose.yml` |
-| `coverage report` | merges the coverage of the two Linux jobs into the [reports](../coverage.md) |
-| `unit tests / deb <release> (amd64)`, `unit tests / deb <release> (armhf)` | the unit tests, on the deb package of each release (resolute, noble, jammy, trixie, and bookworm outside of pull requests), installed in a clean container as a user would. They have no coverage: the module of a package is not built with it, and the reports are the ones of the Linux jobs, which do not wait for them |
+| `unit tests / linux-x86_64 (coverage)` | the unit tests, on the module built with coverage |
+| `integration tests / linux-x86_64 (coverage)` | the integration tests, with the network of `tests/docker-compose.yml`, on the module built with coverage |
+| `coverage / report` | merges the coverage of the two Linux jobs into the [reports](../coverage.md) |
+| `package tests / deb <distribution> <release> (amd64)`, `package tests / deb <distribution> <release> (armhf)` | the unit tests, on the deb package of each release (resolute, noble, jammy, trixie, and bookworm outside of pull requests), installed in a clean container as a user would. They have no coverage: the module of a package is not built with it, and the reports are the ones of the Linux jobs, which do not wait for them |
 
 - The summary of each test job lists its xfail tests, and the `not_implemented` ones that pass now.
 - The logs of the tests, and of the containers for the integration tests, are artifacts of the run, for 14 days.

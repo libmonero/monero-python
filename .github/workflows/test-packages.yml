@@ -1,0 +1,94 @@
+name: Package tests
+
+# Called by ci.yml, after build-packages.yml: the deb packages that it uploaded, installed in a clean container of their release as a user
+# would, on amd64 and armhf. The module has no coverage in a package, so there is none here: the coverage is the one of the tests of Linux.
+on:
+  workflow_call:
+    inputs:
+      packages:
+        description: Test the deb packages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # The deb packages that build-packages.yml made, installed in a clean container of their release as a user would, with what they depend on
+  # from the archive, and the unit tests run on the installed module. On the arm runner for armhf, in a 32 bit container (qemu where the cpu
+  # can not run it). It finds what a package is missing: a library that it needs and does not depend on fails here, and not on a machine of
+  # a user. The module has no coverage in a package, so there is none here: the coverage of the module is the one of the Linux jobs.
+  packages:
+    name: deb ${{ contains('resolute noble jammy', matrix.release) && 'ubuntu ' || 'debian ' }}${{ matrix.release }} (${{ matrix.arch }})
+    if: ${{ inputs.packages }}
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # the releases that build-packages.yml builds: pull requests leave out bookworm
+        release: ${{ fromJSON(github.event_name == 'pull_request' && '["resolute","noble","jammy","trixie"]' || '["resolute","noble","jammy","trixie","bookworm"]') }}
+        arch: [amd64, armhf]
+
+    env:
+      DOCKER_IMAGE: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.release] }}
+      PLATFORM: ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || 'linux/amd64' }}
+      CONTAINER: package-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the deb package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: python3-monero_*-1${{ matrix.release }}1_${{ matrix.arch }}
+          path: packages
+          merge-multiple: true
+
+      - name: Use qemu for armhf if the cpu of the runner can not run it
+        if: matrix.arch == 'armhf'
+        uses: ./.github/actions/armhf-support
+        with:
+          image: ${{ env.DOCKER_IMAGE }}
+
+      - name: Start the container of the release
+        run: |
+          docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
+            --volume "$PWD:/workspace" --workdir /workspace \
+            "$DOCKER_IMAGE" tail -f /dev/null
+
+      # with what it depends on and nothing else of what it was built with
+      - name: Install the package
+        run: |
+          docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
+            apt-get update &&
+            apt-get install -y --no-install-recommends ./packages/python3-monero_*.deb'
+          docker exec "$CONTAINER" python3 -c 'import monero; print(monero.MoneroUtils.get_version())'
+
+      # in a virtual environment that sees the module, which is in the packages of the system. PyYAML is the one of the release (the
+      # 32 bit arm architecture has no wheel of it), and coverage is the newest that the Python of the release takes, which pytest-cov asks
+      # for: the pinned one needs a newer Python than the 3.10 of jammy. gcc and the headers of Python are for the packages of pip that
+      # have no wheel on armhf
+      - name: Install the test requirements
+        run: |
+          docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
+            apt-get install -y --no-install-recommends python3-pip python3-venv python3-yaml python3-dev gcc libc6-dev &&
+            python3 -m venv --system-site-packages /opt/venv &&
+            grep -Ev "^(PyYAML|coverage)==" tests/requirements.txt > /tmp/requirements.txt &&
+            /opt/venv/bin/pip install -r /tmp/requirements.txt'
+
+      - name: Run unit tests (pytest)
+        run: |
+          docker exec --env IN_CONTAINER=true "$CONTAINER" /opt/venv/bin/python -m pytest --durations=25 -m unit tests
+
+      - name: Upload the test logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-logs-deb-${{ matrix.release }}-${{ matrix.arch }}
+          retention-days: 14
+          path: test_logs/

@@ -1,0 +1,201 @@
+name: Unit tests
+
+# Called by ci.yml, after the builds: the tests run on what they built (the wheel that a build uploads is the one that its tests install, the
+# module of Linux is the one that the job of Linux downloads), so nothing is compiled twice. The caller says what to test: the platforms whose
+# build passed. The job of Linux runs on the build with the coverage and uploads it, and test-coverage.yml merges it with the one of the integration
+# tests.
+on:
+  workflow_call:
+    inputs:
+      linux:
+        description: Test the module of Linux, and keep its coverage
+        type: boolean
+        default: false
+      windows:
+        description: Test the wheels of Windows
+        type: boolean
+        default: false
+      macos:
+        description: Test the wheels of macOS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: windows-${{ matrix.arch }}
+    if: ${{ inputs.windows }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # the architecture of the wheel, and the one of the Python that installs it
+        include:
+          - arch: x86_64
+            python_arch: x64
+          - arch: x86
+            python_arch: x86
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # the version is in one file: the wheel that CI builds is for it, and the job that tests the wheel needs the same
+      - name: Install Python (the version of .github/python-version)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .github/python-version
+          architecture: ${{ matrix.python_arch }}
+
+      - name: Download the Windows wheel (${{ matrix.arch }})
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel-windows-${{ matrix.arch }}
+          path: wheelhouse
+
+      - name: Install the test requirements and the wheel
+        shell: bash
+        run: |
+          python -m pip install -r tests/requirements.txt
+          python -m pip install wheelhouse/*.whl
+
+      - name: Run unit tests (pytest)
+        shell: bash
+        env:
+          IN_CONTAINER: "true"
+        run: |
+          python -m pytest -m unit
+
+  macos:
+    name: ${{ matrix.os }}
+    if: ${{ inputs.macos }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the macOS wheel (${{ matrix.os }})
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel-${{ matrix.os }}
+          path: wheelhouse
+
+      # the python that the build used, the wheel is for its version
+      # without upgrading what the image has installed and outdated, which is built from source when it has no bottle (see build-macos.yml)
+      - name: Install Python (brew, the version of .github/python-version-macos)
+        timeout-minutes: 10
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: |
+          python_version=$(cat .github/python-version-macos)
+          echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
+          brew install --force-bottle "python@$python_version"
+          brew list --versions "python@$python_version"
+
+      # a virtual environment, as in the build: the python of brew has packages that pip can not replace, and the
+      # versions of the requirements file are pinned
+      - name: Install the test requirements and the wheel in a virtual environment
+        run: |
+          "$(brew --prefix "python@$PYTHON_VERSION")/bin/python$PYTHON_VERSION" -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt wheelhouse/*.whl
+
+      - name: Run unit tests (pytest)
+        run: |
+          pytest -m unit
+
+  # The name of the shard is in the names of files and artifacts, so it has no spaces: lcov splits the path of a tracefile at them
+  linux:
+    name: linux-x86_64 (coverage)
+    if: ${{ inputs.linux }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Download the Linux build (module and coverage files)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-linux-x86_64
+
+      # at the root of the workspace: the module in build/, and the .gcno where the tests will write the .gcda
+      - name: Extract the Linux build
+        run: tar -xzf linux-build.tar.gz
+
+      # the module is linked to shared libraries of apt, the ones of the build: the libraries only, not what it takes to build
+      - name: Install apt packages
+        run: bin/install_dependencies_linux.sh test
+
+      - name: Show the versions of the apt libraries
+        run: bin/show_versions_linux.sh | bin/job_summary.sh "apt libraries"
+
+      - name: Install the Python test requirements (tests/requirements.txt)
+        run: pip3 install -r tests/requirements.txt --break-system-packages
+
+      # --durations shows where a shard spends its time, to balance them
+      - name: Run unit tests (pytest)
+        env:
+          IN_CONTAINER: "true"
+          PYTHONPATH: ${{ github.workspace }}/build
+          COVERAGE_FILE: pytest-coverage-unit
+          PYTEST_ARGS: -m unit tests
+        run: |
+          read -r -a args <<< "$PYTEST_ARGS"
+          pytest --cov=tests --cov-report= --durations=25 "${args[@]}"
+
+      - name: Upload the test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-logs-unit
+          retention-days: 14
+          path: test_logs/
+
+      # the coverage of this shard, as lcov tracefiles. The coverage job merges them
+      - name: Capture the coverage of the module
+        if: always()
+        run: |
+          lcov --capture --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_full.info
+          lcov --ignore-errors unused,unused --remove coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' '*monero-cpp/*' '*monero-project/*' --output-file coverage.info
+          sed -i "s|$(pwd)/||g" coverage.info
+
+      - name: Capture the coverage of monero-cpp
+        if: always()
+        run: |
+          lcov --capture --directory external/monero-cpp/build --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_monero_cpp_full.info
+          lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
+          sed -i "s|$(pwd)/||g" coverage_monero_cpp.info
+
+      - name: Upload the coverage of the shard
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-unit
+          # only for the coverage job, and for its reruns
+          retention-days: 7
+          path: |
+            coverage.info
+            coverage_monero_cpp.info
+            pytest-coverage-unit

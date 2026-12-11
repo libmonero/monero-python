@@ -1,8 +1,8 @@
 name: CI
 
-# The builds are in build-linux.yml, build-windows.yml, build-macos.yml and build-packages.yml, and the tests in test.yml, all called from here:
-# the tests run on what the builds made, so nothing is compiled twice. Each call is a group of jobs in the page of the run, "build /
-# linux-x86_64", "test / unit (coverage) / linux-x86_64".
+# The builds are in build-linux.yml, build-windows.yml, build-macos.yml and build-packages.yml, and the tests in test-unit.yml,
+# test-integration.yml, test-packages.yml and test-coverage.yml, all called from here: the tests run on what the builds made, so nothing is
+# compiled twice. Each call is a group of jobs in the page of the run, "build / linux-x86_64", "unit tests / windows-x86_64".
 on:
   push:
     branches:
@@ -61,7 +61,7 @@ jobs:
       actions: write # build-macos.yml replaces its ccache entries
     uses: ./.github/workflows/build-macos.yml
 
-  # the deb and rpm packages, which test.yml tests below. They are built on every run: it is what the tests of the packages run on
+  # the deb and rpm packages, which test-packages.yml tests below. They are built on every run: it is what the tests of the packages run on
   packages:
     name: build
     permissions:
@@ -69,38 +69,58 @@ jobs:
       actions: write # build-packages.yml replaces its ccache entries
     uses: ./.github/workflows/build-packages.yml
 
-  # the tests are in test.yml, one group of jobs like the ones of the builds: "test / unit (coverage) / linux-x86_64" is the kind of test, what
-  # is tested in brackets (the coverage build, a wheel, a deb package) and where it runs. They wait for the three builds and run when one of
-  # them fails too, with the platforms whose build passed
-  test:
-    name: test
+  # The tests, a group of jobs for each kind like the ones of the builds: "unit tests / windows-x86_64", "integration tests / linux-x86_64
+  # (coverage)", "package tests / deb ubuntu noble (amd64)". What is in brackets is what the job runs on, when it is not the plain build. They run
+  # on what the builds made, with the platforms whose build passed, and when one of the builds fails too
+  unit:
+    name: unit tests
     needs: [build-linux, build-windows, build-macos]
     if: ${{ !cancelled() }}
     permissions:
       contents: read
-    uses: ./.github/workflows/test.yml
+    uses: ./.github/workflows/test-unit.yml
     with:
       linux: ${{ needs.build-linux.result == 'success' }}
       windows: ${{ needs.build-windows.result == 'success' }}
       macos: ${{ needs.build-macos.result == 'success' }}
 
-  # the same workflow for the packages, apart from the other tests: the coverage and the docs do not wait for the packages, which take longer
-  # to build (armhf runs with qemu on some runners), and a package that fails does not stop them
+  integration:
+    name: integration tests
+    needs: build-linux
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test-integration.yml
+    with:
+      linux: ${{ needs.build-linux.result == 'success' }}
+
+  # the packages apart from the other tests: the coverage and the docs do not wait for them, they take longer to build (armhf runs with qemu on
+  # some runners), and a package that fails does not stop them
   test-packages:
-    name: test
+    name: package tests
     needs: packages
     if: ${{ !cancelled() }}
     permissions:
       contents: read
-    uses: ./.github/workflows/test.yml
+    uses: ./.github/workflows/test-packages.yml
     with:
       packages: ${{ needs.packages.result == 'success' }}
 
+  # the coverage of the unit and the integration tests of Linux, merged in the reports. It runs when a test fails too: a failing test is
+  # still reported. Not when there is no build of Linux, or no test
+  coverage:
+    name: coverage
+    needs: [build-linux, unit, integration]
+    if: ${{ !cancelled() && needs.build-linux.result == 'success' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test-coverage.yml
+
   docs:
     name: docs
-    needs: test
-    # the coverage job of test.yml says that it made the reports, which a test that fails does not stop
-    if: ${{ !cancelled() && needs.test.outputs.coverage == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    needs: coverage
+    # test-coverage.yml says that it made the reports, which a test that fails does not stop
+    if: ${{ !cancelled() && needs.coverage.outputs.made == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read
       pages: write # deploy job of docs.yml

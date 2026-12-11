@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The packages of apt for the Linux build of build-linux.yml, and for the tests of test.yml. Two lists:
+# The packages of apt for the Linux build of build-linux.yml, and for the tests of test-unit.yml and test-integration.yml. Two lists:
 #
 #   bin/install_dependencies_linux.sh        to build: the compiler, the development packages of monero-project, monero-cpp and the module,
 #                                            ccache, lcov and python3-venv (the virtual environment of bin/setup_venv.sh). It is what the README

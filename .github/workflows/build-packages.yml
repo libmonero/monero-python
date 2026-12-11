@@ -11,7 +11,7 @@ name: Build Packages
 # built, no release of these distributions has one any more.
 #
 # Called by ci.yml, which has the triggers and the concurrency group (a group here would be the one of the caller, and the jobs of the
-# same run would cancel each other), and by release.yml. test.yml tests the deb packages that it uploads.
+# same run would cancel each other), and by release.yml. test-packages.yml tests the deb packages that it uploads.
 on:
   workflow_dispatch:
   workflow_call:
