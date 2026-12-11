@@ -3,9 +3,9 @@ from __future__ import annotations
 import logging
 import subprocess
 import sys
-from typing import LiteralString
 
 import pytest
+from typing_extensions import LiteralString
 from monero import (
     MoneroBlock,
     MoneroBlockHeader,
