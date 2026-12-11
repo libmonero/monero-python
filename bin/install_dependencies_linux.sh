@@ -50,6 +50,7 @@ build_packages=(
   ccache
   git
   curl
+  wget
   lcov
 )
 

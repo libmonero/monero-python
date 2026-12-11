@@ -183,8 +183,10 @@ jobs:
       - name: Install apt packages
         run: docker exec "$CONTAINER" bin/install_dependencies_linux.sh
 
+      # --ignore-installed: the wheel of apt (python3-pip needs it) has no RECORD file, so pip can not uninstall it to put the pinned one,
+      # and stops. The runner has none of apt, the image of the container does
       - name: Install the Python build requirements (requirements-build.txt)
-        run: docker exec "$CONTAINER" pip3 install -r requirements-build.txt --break-system-packages
+        run: docker exec "$CONTAINER" pip3 install -r requirements-build.txt --break-system-packages --ignore-installed
 
       - name: Reset ccache statistics
         run: docker exec "$CONTAINER" ccache --zero-stats
