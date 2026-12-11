@@ -6,14 +6,17 @@
 # is installed with the rest of the MSYS2 packages by the workflow, at the version that the repo has: unlike the 64 bit build the toolchain
 # is not pinned, the archive has no newer libraries that need a runtime other than the one that is there.
 #
-# libs     make, and what monero and the module link, installed together: zeromq needs libsodium, boost-libs needs the ICU that it was built with
-#          (libicuuc76.dll, which boost-libs 1.87.0-3 imports), and ICU 76.1 is the last that the archive has
+# libs     make, and what monero and the module link, installed together. zeromq needs libsodium, boost-libs needs the ICU that it was
+#          built with (libicuuc76.dll, which boost-libs 1.87.0-3 imports) and ICU 76.1 is the last that the archive has, and protobuf 26.1
+#          needs abseil-cpp: monero-cpp links protobuf even though the Trezor is off, and its configure fails without it
 # openssl  OpenSSL 3, as in the 64 bit build (4 does not build monero), and the packages that link it: unbound and ldns. The unbound of the
 #          archive is 1.17.0, and libunbound.a is linked in the module
 # ccache   ccache and the two libraries that it imports (libfmt-12.dll, libxxhash.dll), which the repo no longer has
 #
 # A line is `<group> <sha256> <file>`. The packages are `any`, so the same ones that the 64 bit build would take from another repo.
 libs 99ec08ede59a9e70aeb6789afc4d37ee8d3209c5b5efcfb3ffdbcaee04b94562 mingw-w64-i686-make-4.4.1-5-any.pkg.tar.zst
+libs 095d87e0a2f0cabed0d289f1e5124c2155d65e2f28a5561f1a5546b3d056fc6c mingw-w64-i686-abseil-cpp-20240116.2-1-any.pkg.tar.zst
+libs 90d2ca3d5e0f228cd34d9e785c2e3af1b21e49d3faefba4b1c56cd7bfd80d004 mingw-w64-i686-protobuf-26.1-1-any.pkg.tar.zst
 libs 01d65132e0b8039800aa0652414f98c8e70fa699584ad611863ae3936aa8ea53 mingw-w64-i686-zeromq-4.3.5-3-any.pkg.tar.zst
 libs cd22f3968d13bb9d8a8bd28a5f43c1f8666e7c586811154f977e8d5ceef9fa54 mingw-w64-i686-libsodium-1.0.19-2-any.pkg.tar.zst
 libs 8adaf23abca874288b914d545e66ef94dd3c98a6b695c4e5871fa8c2942da449 mingw-w64-i686-icu-76.1-1-any.pkg.tar.zst

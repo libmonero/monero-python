@@ -92,9 +92,8 @@ jobs:
             wget
 
       # What the mingw32 repo still has: the compiler, pkgconf, a cmake that is built static and the ninja that it generates for by default
-      # (without it the configure of monero-cpp fails with no build program). The rest is pinned, below, make included. There is no
-      # protobuf: it is for the Trezor, which Windows builds without, and no ntldd, which nothing here runs. MSYS2 marks MINGW32 as
-      # deprecated and has no replacement for it, so the warning is acknowledged
+      # (without it the configure of monero-cpp fails with no build program). The rest is pinned, below, make included. There is no ntldd,
+      # which nothing here runs. MSYS2 marks MINGW32 as deprecated and has no replacement for it, so the warning is acknowledged
       - name: Install MSYS2 and its MINGW32 packages (the toolchain)
         if: matrix.arch == 'x86'
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
@@ -154,8 +153,9 @@ jobs:
         run: bin/install_msys2_pins.sh openssl
 
       # make 4.4.1 and boost 1.87.0 and the libraries that monero links, from the archive of the mingw32 repo, at the last version that it
-      # has of each: zeromq 4.3.5, libsodium 1.0.19, ICU 76.1 (the one that boost-libs 1.87.0-3 is built with), hidapi 0.15.0 and libusb 1.0.26
-      - name: Install make, boost 1.87.0, zeromq, libsodium, ICU, hidapi and libusb (pinned, archived)
+      # has of each: zeromq 4.3.5, libsodium 1.0.19, ICU 76.1 (the one that boost-libs 1.87.0-3 is built with), hidapi 0.15.0, libusb 1.0.26
+      # and protobuf 26.1 with abseil-cpp (monero-cpp links it, the Trezor being off or not)
+      - name: Install make, boost 1.87.0, zeromq, libsodium, ICU, hidapi, libusb and protobuf (pinned, archived)
         if: matrix.arch == 'x86'
         run: bin/install_msys2_pins.sh libs i686
 
@@ -176,7 +176,7 @@ jobs:
         run: |
           pacman -Q mingw-w64-i686-gcc mingw-w64-i686-binutils mingw-w64-i686-cmake-bootstrap mingw-w64-i686-openssl mingw-w64-i686-zeromq \
             mingw-w64-i686-libsodium mingw-w64-i686-unbound mingw-w64-i686-boost mingw-w64-i686-icu mingw-w64-i686-hidapi \
-            mingw-w64-i686-libusb mingw-w64-i686-ccache | bin/job_summary.sh "MSYS2 packages"
+            mingw-w64-i686-libusb mingw-w64-i686-protobuf mingw-w64-i686-ccache | bin/job_summary.sh "MSYS2 packages"
 
       - name: Show the versions of the MSYS2 packages
         if: matrix.arch == 'x86_64'
