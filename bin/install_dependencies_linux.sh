@@ -76,5 +76,10 @@ case "${1:-build}" in
   *) echo "usage: $0 [build|test]" >&2; exit 1;;
 esac
 
-sudo apt-get update
-sudo apt-get install -y --no-install-recommends "${packages[@]}"
+# the containers of CI are root and have no sudo
+sudo=()
+if [ "$(id -u)" -ne 0 ]; then
+  sudo=(sudo)
+fi
+"${sudo[@]}" apt-get update
+"${sudo[@]}" apt-get install -y --no-install-recommends "${packages[@]}"

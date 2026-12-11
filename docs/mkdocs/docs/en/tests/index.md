@@ -67,6 +67,7 @@ The CI of each push and pull request (`.github/workflows/ci.yml`) builds the mod
 | `unit tests / windows-x86_64`, `unit tests / windows-x86`, `unit tests / macos-15`, `unit tests / macos-26` | the unit tests, on the wheel of the platform (the 32 bit one with a 32 bit Python) |
 | `unit tests / linux-x86_64 (coverage)` | the unit tests, on the module built with coverage |
 | `unit tests / linux-arm64` | the unit tests, on the module built on an arm64 runner (a release build, no coverage) |
+| `unit tests / linux-armhf` | the unit tests, on the module built for 32 bit arm in a container of Ubuntu 24.04 on an arm runner (qemu where its cpu can not run 32 bit arm). There are no integration tests for armhf: the docker images of the network have none |
 | `integration tests / linux-x86_64 (coverage)` | the integration tests, with the network of `tests/docker-compose.yml`, on the module built with coverage |
 | `integration tests / linux-arm64` | the integration tests, with the same network (its images are for arm64 too), on the module built on an arm64 runner |
 | `coverage / report` | merges the coverage of the two x86_64 jobs into the [reports](../coverage.md); arm64 has none |

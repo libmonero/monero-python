@@ -214,3 +214,69 @@ jobs:
             coverage.info
             coverage_monero_cpp.info
             pytest-coverage-unit
+
+  # The module that build-linux.yml built for 32 bit arm, in a clean container of the image that it was built in, as test-packages.yml runs
+  # the packages: on the arm runner, with qemu where the cpu can not run it. The unit tests only: the docker images of the integration tests
+  # have no armhf. No coverage
+  linux-armhf:
+    name: linux-armhf
+    if: ${{ inputs.linux }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    env:
+      DOCKER_IMAGE: ubuntu:24.04
+      CONTAINER: unit-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the Linux build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-linux-armhf
+
+      # at the root of the workspace, the module in build/
+      - name: Extract the Linux build
+        run: tar -xzf linux-build.tar.gz
+
+      - name: Use qemu for armhf if the cpu of the runner can not run it
+        uses: ./.github/actions/armhf-support
+        with:
+          image: ${{ env.DOCKER_IMAGE }}
+
+      - name: Start the container
+        run: |
+          docker run --detach --name "$CONTAINER" --platform linux/arm/v7 \
+            --volume "$PWD:/github/workspace" --workdir /github/workspace \
+            --env DEBIAN_FRONTEND=noninteractive \
+            "$DOCKER_IMAGE" tail -f /dev/null
+
+      # the libraries that the module is linked to
+      - name: Install apt packages
+        run: docker exec "$CONTAINER" bin/install_dependencies_linux.sh test
+
+      # in a virtual environment that sees the PyYAML of the system (the 32 bit arm architecture has no wheel of it). gcc and the headers of
+      # Python are for the packages of pip that have no wheel on armhf. The coverage that pytest-cov asks for is the newest, as in the packages
+      - name: Install the Python test requirements
+        run: |
+          docker exec "$CONTAINER" sh -c '
+            apt-get install -y --no-install-recommends python3-venv python3-yaml python3-dev gcc libc6-dev &&
+            python3 -m venv --system-site-packages /opt/venv &&
+            grep -Ev "^(PyYAML|coverage)==" tests/requirements.txt > /tmp/requirements.txt &&
+            /opt/venv/bin/pip install -r /tmp/requirements.txt'
+
+      - name: Run unit tests (pytest)
+        run: |
+          docker exec --env IN_CONTAINER=true --env PYTHONPATH=/github/workspace/build "$CONTAINER" \
+            /opt/venv/bin/python -m pytest --durations=25 -m unit tests
+
+      - name: Upload the test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-logs-unit-armhf
+          retention-days: 14
+          path: test_logs/

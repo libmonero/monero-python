@@ -1,9 +1,9 @@
 name: Build Linux
 
-# Called by ci.yml. It builds monero-project, monero-cpp and the module on x86_64 and on arm64 (a runner of each), and uploads the module. On
-# x86_64 the last two are built with the coverage on, and the upload has the files that the coverage needs: it is the only build that makes the
-# coverage reports. The tests of test-unit.yml and test-integration.yml run on it. The packages of Linux are the deb ones, which
-# build-packages.yml makes.
+# Called by ci.yml. It builds monero-project, monero-cpp and the module on x86_64 and on arm64 (a runner of each), and on armhf (in a 32 bit
+# container on an arm runner, as build-packages.yml does), and uploads the module. On x86_64 the last two are built with the coverage on, and the
+# upload has the files that the coverage needs: it is the only build that makes the coverage reports. The tests of test-unit.yml and
+# test-integration.yml run on it. The packages of Linux are the deb ones, which build-packages.yml makes.
 on:
   workflow_call:
 
@@ -135,6 +135,100 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-linux-${{ matrix.arch }}
+          path: linux-build.tar.gz
+          # already compressed
+          compression-level: 0
+          retention-days: 7
+
+  # The same build in a container of Ubuntu 24.04 for 32 bit arm (armhf), with the scripts of the packages (bin/build_monero_cpp.sh builds
+  # for armv7-a+fp, and linux32 makes the container report armv8l and not the aarch64 of the runner, which configure scripts and cmake go by).
+  # Each step runs in the container with docker exec, since the actions of GitHub can not run in one of 32 bit arm. Without the coverage, as
+  # arm64: its tests are the unit ones, which are all that the docker images of the integration tests allow (they have no armhf)
+  armhf:
+    name: linux-armhf
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    env:
+      DOCKER_IMAGE: ubuntu:24.04
+      CONTAINER: build-linux
+      CCACHE_MAXSIZE: 500M
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Restore ccache
+        uses: ./.github/actions/restore-ccache
+        with:
+          key: ccache-linux-armhf
+
+      # on the runners whose cpu can not run 32 bit arm the build is with qemu
+      - name: Use qemu for armhf if the cpu of the runner can not run it
+        uses: ./.github/actions/armhf-support
+        with:
+          image: ${{ env.DOCKER_IMAGE }}
+
+      # the workspace is mounted in it, so what the steps write (the ccache, the static libraries, the module) is in the one of the runner
+      - name: Start the build container
+        run: |
+          docker run --detach --name "$CONTAINER" --platform linux/arm/v7 \
+            --volume "$PWD:/github/workspace" --workdir /github/workspace \
+            --env DEBIAN_FRONTEND=noninteractive --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE \
+            --env STATIC_DEPS_DIR=/github/workspace/static-deps \
+            "$DOCKER_IMAGE" tail -f /dev/null
+
+      - name: Install apt packages
+        run: docker exec "$CONTAINER" bin/install_dependencies_linux.sh
+
+      - name: Install the Python build requirements (requirements-build.txt)
+        run: docker exec "$CONTAINER" pip3 install -r requirements-build.txt --break-system-packages
+
+      - name: Reset ccache statistics
+        run: docker exec "$CONTAINER" ccache --zero-stats
+
+      # as in the job above: the key has the script, the flags that it sources and the image
+      - name: Cache the static expat and unbound
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: static-deps
+          key: static-deps-ubuntu-24.04-armhf-${{ hashFiles('bin/install_static_deps.sh', 'bin/hardening_flags.sh') }}
+
+      - name: Install expat and unbound (static)
+        run: docker exec "$CONTAINER" bin/install_static_deps.sh
+
+      - name: Build monero-project and monero-cpp
+        run: docker exec --env JOBS=3 "$CONTAINER" linux32 bin/build_monero_cpp.sh
+
+      # -O1 as the snapshots of the packages: the module of a test does not need the speed, and the 32 bit compiles take their time
+      - name: Build the monero-python module
+        run: |
+          docker exec "$CONTAINER" linux32 sh -c '
+            cmake -B build -DBINDINGS_O1=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
+            cmake --build build --parallel 3'
+
+      - name: Show ccache statistics
+        if: ${{ !cancelled() }}
+        run: docker exec "$CONTAINER" ccache --show-stats | bin/job_summary.sh "ccache"
+
+      - name: Save ccache
+        # Pull requests only read the cache, pushes to main and manual runs replace it.
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: ./.github/actions/save-ccache
+        with:
+          key: ccache-linux-armhf
+
+      - name: Package the build for the tests
+        run: |
+          find build -name 'monero*.so' -print0 | tar --null -czf linux-build.tar.gz -T -
+          ls -l linux-build.tar.gz
+
+      - name: Upload the Linux build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-linux-armhf
           path: linux-build.tar.gz
           # already compressed
           compression-level: 0
