@@ -1,7 +1,8 @@
 // The Unit Tests and Integration Tests buttons of the status bar, each with a menu of the test areas, and the popups of the end of their
-// tasks: with the time, and a button that runs again the tests that failed.
+// tasks: with the time, a button that runs again the tests that failed, and the ones of the coverage report after the coverage.
 
 const vscode = require('vscode');
+const coverage = require('./coverage');
 const { createMenuButton } = require('./menu');
 const { reportFailure, reportSuccess } = require('./report');
 const running = require('./running');
@@ -22,7 +23,7 @@ const UNITS = [
     {
         task: 'tests: unit (coverage)',
         name: 'Coverage',
-        description: 'all unit tests with the coverage of the tests in coverage.xml, which the editor shows',
+        description: 'all unit tests on the module of build-coverage/, with the coverage report in HTML, which VS Code opens',
         icon: 'graph',
     },
     {
@@ -50,8 +51,8 @@ const INTEGRATIONS = [
         noRerun: true,
     },
 ];
-// the task of the coverage, and the extension that shows in the editor the file that it writes
-const COVERAGE_TASK = 'tests: unit (coverage)';
+// the task of the coverage, and the extension that shows in the editor the file that it writes. It makes the report that coverage.js opens too
+const COVERAGE_TASK = coverage.TASK;
 const COVERAGE_EXTENSION = 'ryanluker.vscode-coverage-gutters';
 // pytest --lf, the tests that failed in the last run of pytest, of whichever of the two buttons
 const RERUN = 'tests: rerun failed';
@@ -119,8 +120,10 @@ function activate(context) {
             return;
         }
         showCoverage(name, exitCode);
+        // 1 too: the tests that failed leave the coverage of the ones that ran
+        const report = name === COVERAGE_TASK && exitCode <= 1 ? coverage.actions(time) : [];
         if (exitCode === 0) {
-            reportSuccess(name, time);
+            reportSuccess(name, time, report.length > 0 ? 'The coverage report is ready' : undefined, report);
             return;
         }
         // 1: some tests failed. Another code: pytest did not run them, as with no tests of the marker, and there is nothing to run again
@@ -132,7 +135,7 @@ function activate(context) {
                 rerunFailed();
             },
         };
-        reportFailure(name, time, exitCode === 1 && !test?.noRerun ? [rerun] : []);
+        reportFailure(name, time, [...(exitCode === 1 && !test?.noRerun ? [rerun] : []), ...report]);
     });
 }
 

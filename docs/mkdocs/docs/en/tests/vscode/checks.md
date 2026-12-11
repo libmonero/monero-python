@@ -14,7 +14,17 @@ from `tests/`. An error in Problems is one that the change brings: the code of t
 CI checks the same with pyright (`types.yml`), which reads the rules from `.vscode/settings.json`. The task `lint: types`, or
 `./bin/check_types.sh` in a terminal, runs it on your machine.
 
-## Coverage in the editor
+## Coverage
 
-The task `tests: unit (coverage)` writes `coverage.xml`. With Coverage Gutters, **Coverage Gutters: Display Coverage** (or
-**Watch**) colors the lines of the tests that the run covered.
+Build the module with the coverage (**Build → Coverage** of the status bar, which builds monero-cpp with it first), then run the unit
+tests on it (**Unit Tests → Coverage**, the task `tests: unit (coverage)`). When it ends, a popup says so, with two buttons: **Open
+Coverage** shows the report in a tab of VS Code, and **Open in Browser** in the browser of the system. The **Coverage** button of the
+status bar, which shows while the report exists, opens it again later.
+
+The report is the page `coverage_html/index.html`, which links one report for each of the tests (`tests/`, with coverage.py), of the
+bindings (`src/cpp`) and of monero-cpp, with the share of lines of each; the last one is there only if monero-cpp was built with the
+coverage too, as the build of the module does. [Local Coverage](../running/coverage.md) has the commands behind it, and how to add the
+integration tests to the same report.
+
+The task writes `coverage.xml` too. With Coverage Gutters, **Coverage Gutters: Display Coverage** (or **Watch**) colors the lines of the
+tests that the run covered, in the editor.

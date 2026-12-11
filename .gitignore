@@ -32,6 +32,8 @@ test_wallets
 coverage*
 # the page of the docs that links the coverage reports, not a report
 !docs/mkdocs/docs/**/coverage.md
+# the code of the button of the report, in the extension of the status bar
+!.vscode/extensions/status-bar-buttons/coverage*.js
 .coverage
 .cache
 monero.log

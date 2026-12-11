@@ -1,7 +1,7 @@
 {
     "name": "status-bar-buttons",
     "displayName": "monero-python: status bar buttons",
-    "description": "Buttons of the status bar that wait for each other: build, tests, venv, docker network, docs and check of the links, with popups of what they find and of the end of the builds, the number of jobs of the builds, ccache, and the memory that is left while one runs",
+    "description": "Buttons of the status bar that wait for each other: build, tests, venv, docker network, docs and check of the links, with popups of what they find and of the end of the builds, the number of jobs of the builds, ccache, the memory that is left while one runs, and the button of the coverage report",
     "publisher": "libmonero",
     "version": "0.0.1",
     "private": true,

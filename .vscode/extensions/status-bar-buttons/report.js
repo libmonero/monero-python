@@ -3,7 +3,7 @@
 
 const vscode = require('vscode');
 
-// a shorter task that succeeds shows no popup
+// a shorter task that succeeds shows no popup, unless it has buttons
 const LONG_MS = 30000;
 
 const showTerminal = () => vscode.commands.executeCommand('workbench.action.terminal.focus');
@@ -25,10 +25,13 @@ function reportFailure(name, time, actions = [], detail = undefined) {
     });
 }
 
-function reportSuccess(name, time, detail = undefined) {
-    if (time === undefined || time >= LONG_MS) {
+// actions: [{ label, run }], the buttons of the popup
+function reportSuccess(name, time, detail = undefined, actions = []) {
+    if (actions.length > 0 || time === undefined || time >= LONG_MS) {
         const took = time === undefined ? '' : ` in ${formatTime(time)}`;
-        vscode.window.showInformationMessage(withDetail(`${name} succeeded${took}`, detail));
+        vscode.window.showInformationMessage(withDetail(`${name} succeeded${took}`, detail), ...actions.map(action => action.label)).then(choice => {
+            actions.find(action => action.label === choice)?.run();
+        });
     }
 }
 

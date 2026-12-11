@@ -7,14 +7,20 @@
 #   coverage_monero_cpp.info  the code of monero-cpp
 #
 # The paths are made relative to the root, since the shards are made on different machines and in containers whose root is not the same one.
+#
+#   BUILD_DIR         the folder of the module, build by default (build-coverage for the one of VS Code)
+#   SKIP_MONERO_CPP   1 does not capture monero-cpp, as when it was built without the coverage (pytest_coverage.sh says so)
 set -euo pipefail
 
+build=${BUILD_DIR:-build}
 ignore=mismatch,mismatch,inconsistent,source,source,gcov,gcov
 
-lcov --capture --directory build --ignore-errors "$ignore" --output-file coverage_full.info
+lcov --capture --directory "$build" --ignore-errors "$ignore" --output-file coverage_full.info
 lcov --ignore-errors unused,unused --remove coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' '*monero-cpp/*' '*monero-project/*' --output-file coverage.info
 sed -i "s|$(pwd)/||g" coverage.info
 
-lcov --capture --directory external/monero-cpp/build --directory build --ignore-errors "$ignore" --output-file coverage_monero_cpp_full.info
-lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
-sed -i "s|$(pwd)/||g" coverage_monero_cpp.info
+if [ "${SKIP_MONERO_CPP:-0}" != 1 ]; then
+    lcov --capture --directory external/monero-cpp/build --directory "$build" --ignore-errors "$ignore" --output-file coverage_monero_cpp_full.info
+    lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
+    sed -i "s|$(pwd)/||g" coverage_monero_cpp.info
+fi

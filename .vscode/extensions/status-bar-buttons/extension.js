@@ -1,9 +1,10 @@
 // The buttons of the status bar of the tasks of .vscode/tasks.json, which wait for each other and change with the state of what their
 // task starts, the menus of the builds, of the tests and of the lint, the popups of the problems that a task found and of the end of the
-// builds, what ccache does and the memory that is left while one runs, and the refresh of the tests after one.
+// builds, what ccache does and the memory that is left while one runs, the refresh of the tests after one, and the coverage report.
 
 const builds = require('./builds');
 const ccache = require('./ccache');
+const coverage = require('./coverage');
 const ccacheView = require('./ccache-view');
 const docker = require('./docker');
 const docs = require('./docs');
@@ -22,6 +23,7 @@ function activate(context) {
     docs.activate(context);
     lint.activate(context);
     tests.activate(context);
+    coverage.activate(context);
     venv.activate(context);
     builds.activate(context);
     ccacheView.activate(context);

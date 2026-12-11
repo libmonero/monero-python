@@ -27,7 +27,31 @@ module with it in `build-coverage/`, which leaves `build/` as it is. monero-cpp 
 builds it again. Run the tests with `PYTHONPATH=build-coverage pytest -m unit`, and give `lcov` the folders as in the commands below, with
 `build-coverage` where they say `build`.
 
-Then the reports, with the commands of CI (`lcov` and `genhtml` are in the `lcov` package of apt). The bindings:
+## The reports in one command
+
+`bin/pytest_coverage.sh` runs pytest on the module of `build-coverage/`, with what you give it, and makes the three reports with the commands
+below (`bin/capture_coverage.sh` is the one of CI) in `coverage_html/`:
+
+```bash
+./bin/pytest_coverage.sh -m unit
+./bin/pytest_coverage.sh -m integration tests/wallet      # needs the network of docker, see Setup
+KEEP=1 ./bin/pytest_coverage.sh -m integration            # adds the run to what the earlier ones covered
+```
+
+`coverage_html/index.html` links the report of the tests, the one of the bindings and, if monero-cpp was built with the coverage, the one of
+monero-cpp, each with its share of lines. Without `KEEP=1` a run starts from nothing, and with it the unit tests and then the integration
+ones are in one report, as in CI. `coverage.xml` is the one of the tests, for the editor (Coverage Gutters). `PYTHON` and `BUILD_DIR` are the
+interpreter and the folder of the module, if they are not the `.venv` and `build-coverage`. It needs `lcov`, which has `genhtml`.
+
+The reports of the C++ show the sources as they were when the module was built: after a change in them, build the module again (the script
+says so when it is older than its sources, and `genhtml` stops at a file that is not there any more).
+
+In VS Code, **Unit Tests → Coverage** runs it for the unit tests, and its popup and the **Coverage** button of the status bar open the page in
+a tab of the editor, see [Type Checking and Coverage](../vscode/checks.md#coverage).
+
+## The commands, one by one
+
+The reports, with the commands of CI (`lcov` and `genhtml` are in the `lcov` package of apt). The bindings:
 
 ```bash
 lcov --capture --directory build --output-file coverage_full.info \

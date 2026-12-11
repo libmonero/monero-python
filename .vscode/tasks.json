@@ -397,11 +397,17 @@
             }
         },
         {
-            // as in CI, the coverage of the python of the tests; Coverage Gutters shows coverage.xml in the editor
+            // the unit tests on the module of build-coverage/, built before by "build: monero-python module (coverage)", with the coverage of
+            // the tests, of the bindings and of monero-cpp, as in CI. The reports are in coverage_html/, which the button "Coverage" of the
+            // status bar and the popup at the end of the task open in VS Code; Coverage Gutters shows the coverage.xml of the tests in the editor
             "label": "tests: unit (coverage)",
             "type": "shell",
-            "command": "${command:python.interpreterPath} -m pytest -m unit --cov=tests --cov-report=xml:coverage.xml --cov-report=term:skip-covered",
-            "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build" } },
+            "command": "PYTHON=${command:python.interpreterPath} ./bin/pytest_coverage.sh -m unit",
+            // the script is for bash: on Windows the coverage of the tests only, on the module of build/, as before
+            "windows": {
+                "command": "${command:python.interpreterPath} -m pytest -m unit --cov=tests --cov-report=xml:coverage.xml --cov-report=term:skip-covered",
+                "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build" } }
+            },
             "group": "test",
             // each test that fails is an error of Problems, in the counter of the status bar
             "problemMatcher": {
