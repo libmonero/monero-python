@@ -1,0 +1,28 @@
+# The packages of the MSYS2 mingw32 repository that the 32 bit Windows build installs at an exact version, for bin/install_msys2_pins.sh
+# (the pins of the 64 bit build are in msys2_pins.txt, the format and how to update are the same). The mingw32 repo was cut down to a few
+# dozen packages: what is left of it is a toolchain with python, git and meson, and the libraries that monero links (boost, zeromq,
+# libsodium, ICU, hidapi, libusb, unbound and ldns) are only in its archive, at the versions that they had when they were dropped. So here
+# they are all pinned, and what stays in the repo (gcc, binutils, make, pkgconf, cmake-bootstrap, expat, zlib, zstd, xz, bzip2, gcc-libs)
+# is installed with the rest of the MSYS2 packages by the workflow, at the version that the repo has: unlike the 64 bit build the toolchain
+# is not pinned, the archive has no newer libraries that need a runtime other than the one that is there.
+#
+# libs     what monero and the module link, installed together: zeromq needs libsodium, boost-libs needs the ICU that it was built with
+#          (libicuuc76.dll, which boost-libs 1.87.0-3 imports), and ICU 76.1 is the last that the archive has
+# openssl  OpenSSL 3, as in the 64 bit build (4 does not build monero), and the packages that link it: unbound and ldns. The unbound of the
+#          archive is 1.17.0, and libunbound.a is linked in the module
+# ccache   ccache and the two libraries that it imports (libfmt-12.dll, libxxhash.dll), which the repo no longer has
+#
+# A line is `<group> <sha256> <file>`. The packages are `any`, so the same ones that the 64 bit build would take from another repo.
+libs 01d65132e0b8039800aa0652414f98c8e70fa699584ad611863ae3936aa8ea53 mingw-w64-i686-zeromq-4.3.5-3-any.pkg.tar.zst
+libs cd22f3968d13bb9d8a8bd28a5f43c1f8666e7c586811154f977e8d5ceef9fa54 mingw-w64-i686-libsodium-1.0.19-2-any.pkg.tar.zst
+libs 8adaf23abca874288b914d545e66ef94dd3c98a6b695c4e5871fa8c2942da449 mingw-w64-i686-icu-76.1-1-any.pkg.tar.zst
+libs 29248d588a3a06ac29e9b0b14191d63e7e78564bf9076e4a3b26e3689c178980 mingw-w64-i686-hidapi-0.15.0-1-any.pkg.tar.zst
+libs 7f7ae66804b6e55d6d6a47313722896aedcbda1d2cdc4ca2a601a037fa11756a mingw-w64-i686-libusb-1.0.26-1-any.pkg.tar.zst
+libs fbacf30e83c54bcebf04f40f303bb6cb7b88ab9bd559e0192a7f563e619b469f mingw-w64-i686-boost-1.87.0-3-any.pkg.tar.zst
+libs 3123cfb6c0fb9cb14fd08f62de61e9a6b0ef3d38879d66c3498cc8f2144ae562 mingw-w64-i686-boost-libs-1.87.0-3-any.pkg.tar.zst
+openssl 55ad858c1409ae964a03c0f2aacb3326fde8c257b00579fd860e7ad030f2a7bf mingw-w64-i686-openssl-3.6.5-1-any.pkg.tar.zst
+openssl b8ff06d6802843d157f82537cbf7243a3fd97a0276d5700de0e75aa2ad09027b mingw-w64-i686-unbound-1.17.0-2-any.pkg.tar.zst
+openssl 61eb8995a2956b0866b5ddd7c2a618047ccb92310d0a35c2aa075ada9fb19fa8 mingw-w64-i686-ldns-1.8.3-3-any.pkg.tar.zst
+ccache b307b2e4c9152fd4a005e36ff0dd4ed79bcf87866f022b6e770e9ab90a694a08 mingw-w64-i686-ccache-4.14.2-1-any.pkg.tar.zst
+ccache 53b1c5bc6238437f8e595355a6dd069ef2b228026151c33447e2e3589406239e mingw-w64-i686-fmt-12.2.1-1-any.pkg.tar.zst
+ccache 4bc1b12e859a659de8445aa3f28df6b5598a4c455bb9032d1e0288f99b0c44cc mingw-w64-i686-xxhash-0.8.4-1-any.pkg.tar.zst

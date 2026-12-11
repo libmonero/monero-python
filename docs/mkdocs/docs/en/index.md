@@ -22,7 +22,7 @@ Contributions can be made via issues and pull requests on GitHub, or communicate
 - **Wallets**: three implementations of `MoneroWallet`: `MoneroWalletFull`, a wallet file that syncs with a daemon through the wallet of monero-project; `MoneroWalletRpc`, a client of `monero-wallet-rpc`; `MoneroWalletKeys`, the keys and the addresses of a wallet, offline. [Wallet Support](api/wallet_support.md) says what each of them does
 - **Data model**: blocks, transactions, transfers, outputs and the queries that filter them, all serializable to JSON
 - **Utilities**: `MoneroUtils`: the validation of addresses, keys and seeds, amounts in atomic units, payment uris
-- **Platforms**: deb packages for Debian and Ubuntu on amd64, arm64 and armhf, rpm packages for Fedora and Enterprise Linux on x86_64 and aarch64, and wheels for macOS on Apple silicon and for Windows, with every [release](https://github.com/libmonero/monero-python/releases)
+- **Platforms**: deb packages for Debian and Ubuntu on amd64, arm64 and armhf, rpm packages for Fedora and Enterprise Linux on x86_64 and aarch64, and wheels for macOS on Apple silicon and for Windows (64 and 32 bit), with every [release](https://github.com/libmonero/monero-python/releases)
 
 ## A quick look
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Checks the hardening and the exports of the module on Windows. Run it in MSYS2 MINGW64 (it needs objdump and c++filt of binutils, and awk).
+# Checks the hardening and the exports of the module on Windows. Run it in MSYS2 MINGW64 or MINGW32 (it needs objdump and c++filt of binutils, and awk).
 #
-#   check_pe_hardening.sh path/to/monero.cp313-win_amd64.pyd
+#   check_pe_hardening.sh path/to/monero.cp313-win_amd64.pyd    (monero.cp313-win32.pyd for the 32 bit wheel)
 #
-# 1. The flags of the image: ASLR with a high entropy address space (DYNAMIC_BASE, HIGH_ENTROPY_VA) and DEP (NX_COMPAT). mingw-w64 sets them.
+# 1. The flags of the image: ASLR (DYNAMIC_BASE), with a high entropy address space (HIGH_ENTROPY_VA) and DEP (NX_COMPAT). mingw-w64 sets them. A
+#    32 bit image (PE32) has no high entropy address space, that is for 64 bit ones (PE32+), so the flag is not asked of it.
 # 2. The exports: PyInit_monero, and nothing that isn't Boost.Serialization or Boost.Archive. Those are the 1099 symbols that the headers of
 #    Boost mark with BOOST_SYMBOL_EXPORT and that --exclude-libs doesn't remove. The wheel of 0.9.10 has 1100 exports, and no other.
 #
@@ -28,7 +29,13 @@ done
 # fail with SIGPIPE, which pipefail turns into a failure
 headers=$(objdump -p "$library")
 echo "$library"
-for flag in DYNAMIC_BASE HIGH_ENTROPY_VA NX_COMPAT; do
+flags="DYNAMIC_BASE NX_COMPAT"
+if grep -q 'PE32+' <<< "$headers"; then
+  flags="$flags HIGH_ENTROPY_VA"
+elif ! grep -qE '\(PE32\)' <<< "$headers"; then
+  fail "the image is neither PE32 nor PE32+"
+fi
+for flag in $flags; do
   grep -q "$flag" <<< "$headers" || fail "the image has no $flag in its DllCharacteristics"
 done
 

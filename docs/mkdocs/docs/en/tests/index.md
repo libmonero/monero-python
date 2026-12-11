@@ -64,7 +64,7 @@ The CI of each push and pull request (`.github/workflows/ci.yml`) builds the mod
 
 | Job | Tests |
 | --- | --- |
-| `unit tests / windows`, `unit tests / macos-15`, `unit tests / macos-26` | the unit tests, on the wheel of the platform |
+| `unit tests / windows-x86_64`, `unit tests / windows-x86`, `unit tests / macos-15`, `unit tests / macos-26` | the unit tests, on the wheel of the platform (the 32 bit one with a 32 bit Python) |
 | `unit tests / linux-x86_64` | the unit tests, on the module built with coverage |
 | `integration tests / linux-x86_64` | the integration tests, with the network of `tests/docker-compose.yml` |
 | `coverage report` | merges the coverage of the two Linux jobs into the [reports](../coverage.md) |

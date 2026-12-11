@@ -20,7 +20,8 @@ The prebuilt packages of a release, for the system or a Python environment.
 | Fedora 44 | `python3-monero-<version>-1.fc44.<arch>.rpm` | the Python 3 of the system, 3.14 |
 | RHEL, AlmaLinux, Rocky Linux 10 | `python3-monero-<version>-1.el10.<arch>.rpm` | the Python 3 of the system, 3.12 |
 | macOS on Apple silicon | `monero-<version>-cp<python>-cp<python>-macosx_<macos>_arm64.whl` | the one of the name: `cp314` is Python 3.14 |
-| Windows | `monero-<version>-cp<python>-cp<python>-win_amd64.whl` | the one of the name: `cp313` is Python 3.13 |
+| Windows, 64 bit | `monero-<version>-cp<python>-cp<python>-win_amd64.whl` | the one of the name: `cp313` is Python 3.13 |
+| Windows, 32 bit | `monero-<version>-cp<python>-cp<python>-win32.whl` | the same, for a 32 bit Python (`python -c "import struct; print(struct.calcsize('P') * 8)"` prints 32) |
 
 `<arch>` of a deb package is the one that `dpkg --print-architecture` prints: `amd64`, `arm64` or `armhf`. Of an rpm package it is the one
 that `uname -m` prints: `x86_64` or `aarch64`.

@@ -128,6 +128,7 @@ Every [release](https://github.com/libmonero/monero-python/releases) has prebuil
     ```bash
     pip3 install monero-0.9.14-cp313-cp313-win_amd64.whl
     ```
+  On Windows there is a wheel for 64 bit Python (`win_amd64`) and one for 32 bit Python (`win32`).
 
 On anything else, build it from source.
 
@@ -259,6 +260,8 @@ The package is built from [rpm/](https://github.com/libmonero/monero-python/tree
     ```
 
 9. Or run build script: `./bin/build_libmonero_python.sh`
+
+**32 bit:** the steps are for `MSYS2 MINGW64`. CI also builds the module for a 32 bit Python, in `MSYS2 MINGW32`: the mingw32 repo of MSYS2 only has a toolchain left, so [bin/msys2_pins_i686.txt](https://github.com/libmonero/monero-python/blob/main/bin/msys2_pins_i686.txt) pins the libraries from its archive (`bin/install_msys2_pins.sh libs i686`, then `openssl i686`), and monero-project is built with `-D ARCH=i686 -D BUILD_64=OFF` and its `32-bit-toolchain.cmake`. [build-windows.yml](https://github.com/libmonero/monero-python/blob/main/.github/workflows/build-windows.yml) has the steps.
 
 <!-- --8<-- [end:build-windows] -->
 

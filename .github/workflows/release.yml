@@ -117,12 +117,12 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Download windows wheel
+      - name: Download windows wheels
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           github-token: ${{ github.token }}
           run-id: ${{ needs.check.outputs.build_run_id }}
-          name: wheel-windows-x86_64
+          pattern: wheel-windows-*
           path: release-assets
           merge-multiple: true
 

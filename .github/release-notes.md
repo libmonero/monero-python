@@ -18,6 +18,7 @@
 | Fedora (`fc45`, `fc44`) and Enterprise Linux 10 (`el10`: RHEL, AlmaLinux, Rocky Linux) on `x86_64`, `aarch64` | `python3-monero-<version>-1.<dist>.<arch>.rpm`, installed with `sudo dnf install ./<file>`, after `dnf install epel-release` on Enterprise Linux |
 | macOS (Apple silicon) | `monero-<version>-<python>-macosx_26_0_*.whl` on macOS 26 and later, `macosx_15_0_*` on macOS 15 |
 | Windows (x86_64) | `monero-<version>-<python>-win_amd64.whl` |
+| Windows (32 bit, x86) | `monero-<version>-<python>-win32.whl`, for a 32 bit Python |
 | Anything else | `monero-python-<version>.tar.gz`, the source with its submodules (the "Source code" archives of GitHub have none of them) |
 
 `coverage_monero_cpp_html.zip` is the coverage report of the tests.
