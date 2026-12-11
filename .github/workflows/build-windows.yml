@@ -27,6 +27,7 @@ jobs:
       MONERO_BUILD_64: ${{ matrix.build_64 }}
       MONERO_BUILD_TAG: ${{ matrix.build_tag }}
       MONERO_TOOLCHAIN: ${{ matrix.toolchain }}
+      MONERO_CMAKE_ARGS: ${{ matrix.monero_cmake_args }}
 
     strategy:
       fail-fast: false
@@ -38,6 +39,7 @@ jobs:
             build_64: 'ON'
             build_tag: win-x64
             toolchain: 64-bit-toolchain.cmake
+            monero_cmake_args: ''
             ccache_key: ccache-windows
           - arch: x86
             python_arch: x86
@@ -45,6 +47,9 @@ jobs:
             build_64: 'OFF'
             build_tag: win-x32
             toolchain: 32-bit-toolchain.cmake
+            # the Trezor off: with the protobuf 26.1 of the archive its check generates no source, and the configure stops. Windows builds
+            # without the Trezor, and the module only links the protobuf that monero-cpp asks for
+            monero_cmake_args: -D USE_DEVICE_TREZOR=OFF
             ccache_key: ccache-windows-x86
 
     defaults:
@@ -206,6 +211,7 @@ jobs:
             -D BUILD_TAG="$MONERO_BUILD_TAG" \
             -D CMAKE_TOOLCHAIN_FILE="../../cmake/$MONERO_TOOLCHAIN" \
             -D MSYS2_FOLDER=$(cd $MINGW_PREFIX/.. && pwd -W) \
+            $MONERO_CMAKE_ARGS \
             ../../
             make -j$(nproc) wallet cryptonote_protocol
 
