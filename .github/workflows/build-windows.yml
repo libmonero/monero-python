@@ -100,8 +100,9 @@ jobs:
             wget
 
       # What the mingw32 repo still has: the compiler, pkgconf, a cmake that is built static and the ninja that it generates for by default
-      # (without it the configure of monero-cpp fails with no build program). The rest is pinned, below, make included. There is no ntldd,
-      # which nothing here runs. MSYS2 marks MINGW32 as deprecated and has no replacement for it, so the warning is acknowledged
+      # (without it the configure of monero-cpp fails with no build program), and expat, which unbound is built with. The rest is pinned,
+      # below, make included. There is no ntldd, which nothing here runs. MSYS2 marks MINGW32 as deprecated and has no replacement for it,
+      # so the warning is acknowledged
       - name: Install MSYS2 and its MINGW32 packages (the toolchain)
         if: matrix.arch == 'x86'
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
@@ -114,6 +115,7 @@ jobs:
             mingw-w64-i686-pkgconf
             mingw-w64-i686-cmake-bootstrap
             mingw-w64-i686-ninja
+            mingw-w64-i686-expat
             git
             make
             gettext
@@ -168,9 +170,9 @@ jobs:
         run: bin/install_msys2_pins.sh libs i686
 
       # OpenSSL 4 makes X509_get_subject_name() return a const X509_NAME*, which the net_ssl.cpp of monero-project does not build with.
-      # Nothing that is installed here links to it, so it is only that OpenSSL 3 is installed and not 4, with the unbound (1.17.0, the last
-      # that the archive has) and the ldns that it links
-      - name: Install OpenSSL 3.6.5, unbound 1.17.0 and ldns 1.8.3 (pinned, archived)
+      # Nothing that is installed here links to it, so it is only that OpenSSL 3 is installed and not 4. unbound is built below, since the
+      # 1.17.0 that the archive has ends the process in the first lookup of the DNS
+      - name: Install OpenSSL 3.6.5 (pinned, archived)
         if: matrix.arch == 'x86'
         run: bin/install_msys2_pins.sh openssl i686
 
@@ -183,7 +185,7 @@ jobs:
         if: matrix.arch == 'x86'
         run: |
           pacman -Q mingw-w64-i686-gcc mingw-w64-i686-binutils mingw-w64-i686-cmake-bootstrap mingw-w64-i686-openssl mingw-w64-i686-zeromq \
-            mingw-w64-i686-libsodium mingw-w64-i686-unbound mingw-w64-i686-boost mingw-w64-i686-icu mingw-w64-i686-hidapi \
+            mingw-w64-i686-libsodium mingw-w64-i686-expat mingw-w64-i686-boost mingw-w64-i686-icu mingw-w64-i686-hidapi \
             mingw-w64-i686-libusb mingw-w64-i686-protobuf mingw-w64-i686-ccache | bin/job_summary.sh "MSYS2 packages"
 
       - name: Show the versions of the MSYS2 packages
@@ -200,6 +202,12 @@ jobs:
 
       - name: Reset ccache statistics
         run: ccache --zero-stats
+
+      # libunbound.a, which monero-project and the module link, built against the OpenSSL and the expat of MINGW32 and installed in its prefix
+      # (bin/install_static_deps.sh has the version). The 64 bit build has the unbound of the archive, pinned with OpenSSL
+      - name: Build unbound (static)
+        if: matrix.arch == 'x86'
+        run: bin/install_static_deps.sh
 
       - name: Build monero-project (static, Release)
         run: |
