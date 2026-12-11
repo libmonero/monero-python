@@ -1,0 +1,30 @@
+name: Support for armhf
+description: >
+  Makes sure that a 32 bit arm container of the image can run on the runner. Some runners of ubuntu-24.04-arm have a cpu that can not run
+  32 bit arm, such as Neoverse V3, and the armhf container dies there as soon as it starts. Those run the 32 bit code with qemu: much slower,
+  but the job does not fail by the runner that it gets. Where the cpu can, nothing is registered and the container is native. The image is
+  pulled first, so that a pull that fails is not taken for a cpu that can not.
+
+inputs:
+  image:
+    description: The image of the containers that the job runs, which is pulled for linux/arm/v7
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Use qemu for armhf if the cpu of the runner can not run it
+      shell: bash
+      env:
+        DOCKER_IMAGE: ${{ inputs.image }}
+      run: |
+        lscpu | grep -E '^(Model name|CPU op-mode)' || true
+        docker pull --quiet --platform linux/arm/v7 "$DOCKER_IMAGE"
+        run_armhf() { docker run --rm --platform linux/arm/v7 "$DOCKER_IMAGE" true; }
+        if run_armhf; then
+          echo "the cpu runs 32 bit arm, the container is native"
+        else
+          echo "::notice::The cpu of this runner can not run 32 bit arm, armhf runs with qemu"
+          docker run --rm --privileged docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm
+          run_armhf
+        fi

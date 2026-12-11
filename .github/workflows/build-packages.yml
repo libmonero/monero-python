@@ -9,30 +9,12 @@ name: Build Packages
 # ones that can not, armhf is built with qemu.
 # rpm: Fedora 45 and 44 and Enterprise Linux 10, on amd64 and arm64 (the rpm of the second is aarch64). The 32 bit architectures are not
 # built, no release of these distributions has one any more.
+#
+# Called by ci.yml, which has the triggers and the concurrency group (a group here would be the one of the caller, and the jobs of the
+# same run would cancel each other), and by release.yml. test.yml tests the deb packages that it uploads.
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-    paths:
-      - '.github/workflows/build-packages.yml'
-      - 'debian/**'
-      - 'rpm/**'
-      - 'bin/build_monero_cpp.sh'
-      - 'bin/install_static_deps.sh'
-      - 'bin/hardening_flags.sh'
-      - 'bin/check_elf_hardening.sh'
-      - 'CMakeLists.txt'
-      # the packages build the module with pip from it
-      - 'pyproject.toml'
   workflow_dispatch:
   workflow_call:
-
-# A new push to a pull request cancels the previous run. Other events get their own
-# group so they are never cancelled or replaced.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -106,23 +88,12 @@ jobs:
         with:
           key: ccache-${{ env.PACKAGE_DIR == 'debian' && 'deb' || 'rpm' }}-${{ matrix.release }}-${{ matrix.arch }}
 
-      # Some runners of ubuntu-24.04-arm have a cpu that can not run 32 bit arm, such as Neoverse V3, and the armhf container dies there as
-      # soon as it starts. Those run the 32 bit code with qemu: much slower, but the job does not fail by the runner that it gets. Where
-      # the cpu can, nothing is registered and the build is native. The image is pulled first, so that a pull that fails is not taken for a
-      # cpu that can not
+      # on the runners whose cpu can not run 32 bit arm the build is with qemu
       - name: Use qemu for armhf if the cpu of the runner can not run it
         if: matrix.arch == 'armhf'
-        run: |
-          lscpu | grep -E '^(Model name|CPU op-mode)' || true
-          docker pull --quiet --platform linux/arm/v7 "$DOCKER_IMAGE"
-          run_armhf() { docker run --rm --platform linux/arm/v7 "$DOCKER_IMAGE" true; }
-          if run_armhf; then
-            echo "the cpu runs 32 bit arm, the build is native"
-          else
-            echo "::notice::The cpu of this runner can not run 32 bit arm, armhf is built with qemu"
-            docker run --rm --privileged docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm
-            run_armhf
-          fi
+        uses: ./.github/actions/armhf-support
+        with:
+          image: ${{ env.DOCKER_IMAGE }}
 
       # One container for the steps that follow, with the workspace mounted in it: the files that they write (the ccache, the static
       # libraries, the package) are in the workspace of the runner, owned by root, and the cache actions only read them. It stays at

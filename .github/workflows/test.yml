@@ -1,0 +1,417 @@
+name: Test
+
+# Called by ci.yml, after the builds: the tests run on what they built (the wheel that a build uploads is the one that its tests install,
+# the module of Linux is the one that the jobs of Linux download, and the deb packages are the ones that build-packages.yml uploads), so
+# nothing is compiled twice. The caller says what to test: the platforms whose build passed (linux, windows, macos), and the deb packages
+# (packages) in a call of their own, since they take longer to build. The tests of Linux are in two jobs, each with its own nodes and
+# wallets, and a last job merges their coverage: the packages are not built with it, so it comes only from the module of Linux.
+on:
+  workflow_call:
+    inputs:
+      linux:
+        description: Test the module of Linux, and make the coverage reports
+        type: boolean
+        default: false
+      windows:
+        description: Test the wheels of Windows
+        type: boolean
+        default: false
+      macos:
+        description: Test the wheels of macOS
+        type: boolean
+        default: false
+      packages:
+        description: Test the deb packages, on amd64 and armhf
+        type: boolean
+        default: false
+    outputs:
+      coverage:
+        description: "'true' when the coverage reports were made, also when a test failed"
+        value: ${{ jobs.coverage.outputs.made }}
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: unit tests / windows-${{ matrix.arch }}
+    if: ${{ inputs.windows }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # the architecture of the wheel, and the one of the Python that installs it
+        include:
+          - arch: x86_64
+            python_arch: x64
+          - arch: x86
+            python_arch: x86
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # the version is in one file: the wheel that CI builds is for it, and the job that tests the wheel needs the same
+      - name: Install Python (the version of .github/python-version)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .github/python-version
+          architecture: ${{ matrix.python_arch }}
+
+      - name: Download the Windows wheel (${{ matrix.arch }})
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel-windows-${{ matrix.arch }}
+          path: wheelhouse
+
+      - name: Install the test requirements and the wheel
+        shell: bash
+        run: |
+          python -m pip install -r tests/requirements.txt
+          python -m pip install wheelhouse/*.whl
+
+      - name: Run unit tests (pytest)
+        shell: bash
+        env:
+          IN_CONTAINER: "true"
+        run: |
+          python -m pytest -m unit
+
+  macos:
+    name: unit tests / ${{ matrix.os }}
+    if: ${{ inputs.macos }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the macOS wheel (${{ matrix.os }})
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel-${{ matrix.os }}
+          path: wheelhouse
+
+      # the python that the build used, the wheel is for its version
+      # without upgrading what the image has installed and outdated, which is built from source when it has no bottle (see build-macos.yml)
+      - name: Install Python (brew, the version of .github/python-version-macos)
+        timeout-minutes: 10
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: |
+          python_version=$(cat .github/python-version-macos)
+          echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
+          brew install --force-bottle "python@$python_version"
+          brew list --versions "python@$python_version"
+
+      # a virtual environment, as in the build: the python of brew has packages that pip can not replace, and the
+      # versions of the requirements file are pinned
+      - name: Install the test requirements and the wheel in a virtual environment
+        run: |
+          "$(brew --prefix "python@$PYTHON_VERSION")/bin/python$PYTHON_VERSION" -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt wheelhouse/*.whl
+
+      - name: Run unit tests (pytest)
+        run: |
+          pytest -m unit
+
+  # Two jobs cover every test once, by marker: the unit ones, which need nothing, and the integration ones, which run with the nodes and the
+  # wallet rpc servers of docker. Together they are all the tests. Each one uploads its coverage, and the coverage job merges them.
+  # The name of an entry is in the names of files and artifacts, so it has no spaces: lcov splits the path of a tracefile at them,
+  # and the merge of the coverage failed with a name that had one. The title is what the job shows.
+  linux:
+    name: ${{ matrix.title }} / linux-x86_64
+    if: ${{ inputs.linux }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      # what the docker compose commands of the steps work on
+      COMPOSE_FILE: tests/docker-compose.yml
+      TEST_SERVICES: node_1 node_2 xmr_wallet_1 xmr_wallet_2 xmr_wallet_3
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: unit
+            title: unit tests
+            pytest: -m unit tests
+            docker: false
+          - name: integration
+            title: integration tests
+            pytest: -m integration tests
+            docker: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Download the Linux build (module and coverage files)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-linux-x86_64
+
+      # at the root of the workspace: the module in build/, and the .gcno where the tests will write the .gcda
+      - name: Extract the Linux build
+        run: tar -xzf linux-build.tar.gz
+
+      # the module is linked to shared libraries of apt, the ones of the build: the libraries only, not what it takes to build
+      - name: Install apt packages
+        run: bin/install_dependencies_linux.sh test
+
+      - name: Show the versions of the apt libraries
+        run: bin/show_versions_linux.sh | bin/job_summary.sh "apt libraries"
+
+      - name: Install the Python test requirements (tests/requirements.txt)
+        run: pip3 install -r tests/requirements.txt --break-system-packages
+
+      - name: Start the test environment (2 nodes and 3 wallet rpc servers in docker)
+        if: ${{ matrix.docker }}
+        run: |
+          read -r -a services <<< "$TEST_SERVICES"
+          docker compose up -d "${services[@]}"
+          docker compose images
+          sleep 10
+
+      # --durations shows where a shard spends its time, to balance them
+      - name: Run ${{ matrix.title }} (pytest)
+        env:
+          IN_CONTAINER: "true"
+          PYTHONPATH: ${{ github.workspace }}/build
+          COVERAGE_FILE: pytest-coverage-${{ matrix.name }}
+          PYTEST_ARGS: ${{ matrix.pytest }}
+        run: |
+          read -r -a args <<< "$PYTEST_ARGS"
+          pytest --cov=tests --cov-report= --durations=25 "${args[@]}"
+
+      - name: Collect the container logs
+        if: ${{ always() && matrix.docker }}
+        run: |
+          mkdir -p container-logs
+          for svc in $TEST_SERVICES; do
+            docker compose logs --no-color --timestamps "$svc" > "container-logs/$svc.log" 2>&1 || true
+          done
+
+      - name: Upload container logs
+        if: ${{ always() && matrix.docker }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-logs-${{ matrix.name }}
+          # to look at a failure, not to keep
+          retention-days: 14
+          path: container-logs/
+
+      - name: Stop the test environment
+        if: ${{ always() && matrix.docker }}
+        run: docker compose down -v
+
+      - name: Upload the test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-logs-${{ matrix.name }}
+          retention-days: 14
+          path: test_logs/
+
+      # the coverage of this shard, as lcov tracefiles. The coverage job merges them
+      - name: Capture the coverage of the module
+        if: always()
+        run: |
+          lcov --capture --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_full.info
+          lcov --ignore-errors unused,unused --remove coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' '*monero-cpp/*' '*monero-project/*' --output-file coverage.info
+          sed -i "s|$(pwd)/||g" coverage.info
+
+      - name: Capture the coverage of monero-cpp
+        if: always()
+        run: |
+          lcov --capture --directory external/monero-cpp/build --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_monero_cpp_full.info
+          lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
+          sed -i "s|$(pwd)/||g" coverage_monero_cpp.info
+
+      - name: Upload the coverage of the shard
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.name }}
+          # only for the coverage job, and for its reruns
+          retention-days: 7
+          path: |
+            coverage.info
+            coverage_monero_cpp.info
+            pytest-coverage-${{ matrix.name }}
+
+  # The coverage of the tests of all the shards, in the same reports that Tests made (the artifact has the same name, and Codacy and the
+  # release read it). It runs when a shard fails too, with the shards that have it, since a failing test is still reported.
+  coverage:
+    name: coverage report
+    needs: linux
+    if: ${{ !cancelled() && inputs.linux }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      made: ${{ steps.made.outputs.value }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install lcov and the Python test requirements
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov
+          pip3 install -r tests/requirements.txt --break-system-packages
+          lcov --version
+
+      # a folder for each shard, named as the artifact
+      - name: Download the coverage of the shards
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: shards
+
+      # --title is the label of the data, in the "Test:" row and in the title of the page, as text: genhtml escapes it. --header-title is
+      # the banner at the top of every page and is written as it is, so the hash of the commit is there, as a link to the code at it, in a new tab
+      - name: Generate the python bindings coverage report
+        run: |
+          args=()
+          for f in shards/*/coverage.info; do args+=(-a "$f"); done
+          lcov "${args[@]}" --ignore-errors mismatch,mismatch,inconsistent,source,source,corrupt --output-file coverage.info
+          genhtml coverage.info --output-directory coverage_monero_python_bindings_html --ignore-errors mismatch,inconsistent,source,corrupt --title "monero-python bindings" \
+            --header-title "monero-python bindings coverage @ <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA\" target=\"_blank\" rel=\"noopener\">${GITHUB_SHA::7}</a>"
+          lcov --summary coverage.info
+
+      - name: Generate the python tests coverage report
+        run: |
+          coverage combine shards/*/pytest-coverage-*
+          coverage xml
+          coverage html -d coverage_monero_python_tests_html --title "monero-python tests coverage @ ${GITHUB_SHA::7}"
+
+      # the code is the one of the commit of monero-cpp that the submodule points to, in its own repository: the banner links the code at
+      # that commit, and at the one of monero-python that the report was made on
+      - name: Generate the monero-cpp coverage report
+        run: |
+          args=()
+          for f in shards/*/coverage_monero_cpp.info; do args+=(-a "$f"); done
+          lcov "${args[@]}" --ignore-errors mismatch,mismatch,inconsistent,source,source,corrupt --output-file coverage_monero_cpp.info
+          cpp_sha=$(git -C external/monero-cpp rev-parse HEAD)
+          cpp_url=$(git config -f .gitmodules submodule.external/monero-cpp.url)
+          genhtml coverage_monero_cpp.info --output-directory coverage_monero_cpp_html --ignore-errors mismatch,inconsistent,source,corrupt --title "monero-cpp" \
+            --header-title "monero-cpp coverage @ <a href=\"${cpp_url%.git}/tree/$cpp_sha\" target=\"_blank\" rel=\"noopener\">${cpp_sha::7}</a> (monero-python <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA\" target=\"_blank\" rel=\"noopener\">${GITHUB_SHA::7}</a>)"
+          lcov --summary coverage_monero_cpp.info
+
+      - name: Upload the coverage reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports-linux
+          # the default retention: the release downloads it from the run of main, and Codacy reads it when the run ends
+          path: |
+            coverage.info
+            coverage.xml
+            coverage_monero_cpp.info
+            coverage_monero_cpp_html/
+            coverage_monero_python_bindings_html/
+            coverage_monero_python_tests_html/
+
+      - name: Say that the reports were made
+        id: made
+        run: echo "value=true" >> "$GITHUB_OUTPUT"
+
+  # The deb packages that build-packages.yml made, installed in a clean container of their release as a user would, with what they depend on
+  # from the archive, and the unit tests run on the installed module. On the arm runner for armhf, in a 32 bit container (qemu where the cpu
+  # can not run it). It finds what a package is missing: a library that it needs and does not depend on fails here, and not on a machine of
+  # a user. The module has no coverage in a package, so there is none here: the coverage of the module is the one of the Linux jobs.
+  packages:
+    name: unit tests / deb ${{ matrix.release }} (${{ matrix.arch }})
+    if: ${{ inputs.packages }}
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # the releases that build-packages.yml builds: pull requests leave out bookworm
+        release: ${{ fromJSON(github.event_name == 'pull_request' && '["resolute","noble","jammy","trixie"]' || '["resolute","noble","jammy","trixie","bookworm"]') }}
+        arch: [amd64, armhf]
+
+    env:
+      DOCKER_IMAGE: ${{ fromJSON('{"resolute":"ubuntu:26.04","noble":"ubuntu:24.04","jammy":"ubuntu:22.04","trixie":"debian:trixie-slim","bookworm":"debian:bookworm-slim"}')[matrix.release] }}
+      PLATFORM: ${{ matrix.arch == 'armhf' && 'linux/arm/v7' || 'linux/amd64' }}
+      CONTAINER: package-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the deb package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: python3-monero_*-1${{ matrix.release }}1_${{ matrix.arch }}
+          path: packages
+          merge-multiple: true
+
+      - name: Use qemu for armhf if the cpu of the runner can not run it
+        if: matrix.arch == 'armhf'
+        uses: ./.github/actions/armhf-support
+        with:
+          image: ${{ env.DOCKER_IMAGE }}
+
+      - name: Start the container of the release
+        run: |
+          docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
+            --volume "$PWD:/workspace" --workdir /workspace \
+            "$DOCKER_IMAGE" tail -f /dev/null
+
+      # with what it depends on and nothing else of what it was built with
+      - name: Install the package
+        run: |
+          docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
+            apt-get update &&
+            apt-get install -y --no-install-recommends ./packages/python3-monero_*.deb'
+          docker exec "$CONTAINER" python3 -c 'import monero; print(monero.MoneroUtils.get_version())'
+
+      # in a virtual environment that sees the module, which is in the packages of the system. PyYAML is the one of the release (the
+      # 32 bit arm architecture has no wheel of it), and coverage is the newest that the Python of the release takes, which pytest-cov asks
+      # for: the pinned one needs a newer Python than the 3.10 of jammy. gcc and the headers of Python are for the packages of pip that
+      # have no wheel on armhf
+      - name: Install the test requirements
+        run: |
+          docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
+            apt-get install -y --no-install-recommends python3-pip python3-venv python3-yaml python3-dev gcc libc6-dev &&
+            python3 -m venv --system-site-packages /opt/venv &&
+            grep -Ev "^(PyYAML|coverage)==" tests/requirements.txt > /tmp/requirements.txt &&
+            /opt/venv/bin/pip install -r /tmp/requirements.txt'
+
+      - name: Run unit tests (pytest)
+        run: |
+          docker exec --env IN_CONTAINER=true "$CONTAINER" /opt/venv/bin/python -m pytest --durations=25 -m unit tests
+
+      - name: Upload the test logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-logs-deb-${{ matrix.release }}-${{ matrix.arch }}
+          retention-days: 14
+          path: test_logs/

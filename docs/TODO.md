@@ -18,7 +18,7 @@ https://libmonero.github.io/monero-python/dev/        -> the docs of main, with 
 
 ### How the site is published now
 
-- `ci.yml` calls `docs.yml` on `main`, after its `coverage` job. `docs.yml` builds the site, adds the coverage reports of the run in
+- `ci.yml` calls `docs.yml` on `main`, after `test.yml` (which makes the coverage reports) has passed. `docs.yml` builds the site, adds the coverage reports of the run in
   `coverage/` and deploys it with `actions/upload-pages-artifact` and `actions/deploy-pages`.
 - GitHub Pages is set to the source **GitHub Actions** (Settings → Pages). There is no `gh-pages` branch.
 - Each deploy replaces the whole site: it has one version, the one of the last commit of `main`.

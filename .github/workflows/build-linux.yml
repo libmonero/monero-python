@@ -1,7 +1,7 @@
 name: Build Linux
 
 # Called by ci.yml. It builds monero-project, monero-cpp and the module, the last two with the coverage on, and uploads the module
-# with the files that the coverage needs. The tests of ci.yml run on it, in several jobs. The packages of Linux are the deb ones,
+# with the files that the coverage needs. The tests of test.yml run on it, in several jobs. The packages of Linux are the deb ones,
 # which build-packages.yml makes.
 on:
   workflow_call:
@@ -106,7 +106,7 @@ jobs:
           key: ccache-linux-test
 
       # The module, and the .gcno that lcov reads together with the .gcda that the tests write: the ones of monero-cpp and of the module
-      # are the only ones, monero-project is not built with the coverage. The tests of ci.yml extract it at the root of the
+      # are the only ones, monero-project is not built with the coverage. The tests of test.yml extract it at the root of the
       # workspace, where the paths of the .gcda are the ones that the build had.
       - name: Package the build for the tests
         run: |
