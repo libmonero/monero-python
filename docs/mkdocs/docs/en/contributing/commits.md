@@ -43,7 +43,7 @@ evident from what it does.
 | --- | --- | --- |
 | CI (`ci.yml`) | anything but the docs, the README and the workflows that it does not run | builds the module on Linux, macOS and Windows and the packages (`build-packages.yml`), and calls the workflows of the tests (`test-unit.yml`, `test-integration.yml`, `test-packages.yml`), which run the unit tests on each and the integration tests on Linux, and `test-coverage.yml`, which merges the coverage |
 | Docs (`docs.yml`) | the docs, the stubs, the README, the support matrix | checks the code of the examples, builds the site with `--strict` |
-| Build Packages (`build-packages.yml`) | what CI runs on (it calls it) | builds the deb packages of resolute, noble, jammy and trixie, on amd64, arm64 and armhf, and the rpm packages of Fedora 45 and 44 and of Enterprise Linux 10, on amd64 and arm64 |
+| Build Packages (`build-packages.yml`) | what CI runs on (it calls it, once for each format: `deb` or `rpm`) | builds the deb packages of resolute, noble, jammy and trixie, on amd64, arm64 and armhf, and the rpm packages of Fedora 45 and 44 and of Enterprise Linux 10, on amd64 and arm64 |
 | Lint workflows (`lint-workflows.yml`) | `.github/` | actionlint and zizmor |
 | Spelling (`spelling.yml`) | anything | codespell on the files of git; the words that are not typos are in `.codespellrc` |
 | Types (`types.yml`) | anything | pyright on the tests, the scripts and the stubs, with the rules of `.vscode/settings.json` |

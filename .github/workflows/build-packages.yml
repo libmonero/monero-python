@@ -12,9 +12,23 @@ name: Build Packages
 #
 # Called by ci.yml, which has the triggers and the concurrency group (a group here would be the one of the caller, and the jobs of the
 # same run would cancel each other), and by release.yml. test-packages.yml tests the deb packages that it uploads.
+#
+# One call builds one format, the input format: ci.yml calls it twice, so that the list of the jobs of the run has a group for the deb
+# packages and one for the rpm ones, and release.yml too.
 on:
   workflow_dispatch:
+    inputs:
+      format:
+        description: The packages to build
+        type: choice
+        options: [deb, rpm]
+        default: deb
   workflow_call:
+    inputs:
+      format:
+        description: "The packages to build: deb or rpm"
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -29,9 +43,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # pull requests leave out bookworm, everything else (main, tags, manual runs) builds all of them. Every architecture is built each
-        # time: a flag of the compiler that only one of them rejects was found at a release
-        release: ${{ fromJSON(github.event_name == 'pull_request' && '["resolute","noble","jammy","trixie","fedora45","fedora44","el10"]' || '["resolute","noble","jammy","trixie","bookworm","fedora45","fedora44","el10"]') }}
+        # the rpm releases for the rpm, and for the deb the ones that follow: pull requests leave out bookworm, everything else (main, tags,
+        # manual runs) builds all of them. Every architecture is built each time: a flag of the compiler that only one of them rejects was found at a release
+        release: ${{ fromJSON(inputs.format == 'rpm' && '["fedora45","fedora44","el10"]' || github.event_name == 'pull_request' && '["resolute","noble","jammy","trixie"]' || '["resolute","noble","jammy","trixie","bookworm"]') }}
         arch: [amd64, arm64, armhf]
         exclude:
           - { release: fedora45, arch: armhf }

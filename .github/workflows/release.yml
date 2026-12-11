@@ -52,17 +52,29 @@ jobs:
           echo "build_run_id=${run_id}" >> "$GITHUB_OUTPUT"
 
   # the deb and rpm packages, every release and architecture, built again for the tag
-  packages:
-    name: Build packages
+  deb-packages:
+    name: Build .deb packages
     needs: check
     uses: ./.github/workflows/build-packages.yml
+    with:
+      format: deb
+    permissions:
+      contents: read
+      actions: write # build-packages.yml replaces its ccache entries
+
+  rpm-packages:
+    name: Build .rpm packages
+    needs: check
+    uses: ./.github/workflows/build-packages.yml
+    with:
+      format: rpm
     permissions:
       contents: read
       actions: write # build-packages.yml replaces its ccache entries
 
   release:
     name: Publish draft release
-    needs: [check, packages]
+    needs: [check, deb-packages, rpm-packages]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
