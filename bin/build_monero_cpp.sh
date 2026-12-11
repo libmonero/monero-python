@@ -11,8 +11,14 @@
 #   JOBS      parallel jobs for monero-project and monero-cpp, 3 by default
 #   COVERAGE  ON builds monero-cpp with coverage, anything else without it. The build folder is kept between runs, so each run says it:
 #             the value of the last one would stay in its cache
-#   SANITIZE  thread builds monero-cpp, and only it, with ThreadSanitizer, in build-tsan-monero-cpp/ of the root: the build of the module with
-#             ENABLE_TSAN links that one, see "Thread Sanitizer" in the docs. monero-project is the same as for the other builds
+#   SANITIZE  thread builds monero-cpp with ThreadSanitizer, in build-tsan-monero-cpp/ of the root, and monero-project with it too (see
+#             MONERO_PROJECT_VARIANT): the build of the module with ENABLE_TSAN links those, see "Thread Sanitizer" in the docs
+#   MONERO_PROJECT_VARIANT  how monero-project is built, each one in its own folder, build/<variant> of monero-project, so the others stay as
+#             they are. The build of the module is told which with -DMONERO_PROJECT_BUILD=. monero-cpp does not depend on it: its static
+#             library only reads the sources of monero-project.
+#               release  optimized, in build/release: the default, and the one that the module and the packages link
+#               debug    optimized and with the symbols (RelWithDebInfo), in build/debug, for the debugger to step into it
+#               tsan     as debug and with ThreadSanitizer, in build/tsan: the default with SANITIZE=thread. The first build takes hours
 #   OPENSSL_ROOT_DIR  the openssl both projects are built with, they look for brew's otherwise on macOS
 set -euo pipefail
 
@@ -22,6 +28,15 @@ jobs=${JOBS:-3}
 case "${SANITIZE:-}" in
     ""|thread) ;;
     *) echo "SANITIZE is thread or empty, not '$SANITIZE'" >&2; exit 1;;
+esac
+
+variant=${MONERO_PROJECT_VARIANT:-}
+if [ -z "$variant" ]; then
+    if [ "${SANITIZE:-}" = thread ]; then variant=tsan; else variant=release; fi
+fi
+case "$variant" in
+    release|debug|tsan) ;;
+    *) echo "MONERO_PROJECT_VARIANT is release, debug or tsan, not '$variant'" >&2; exit 1;;
 esac
 
 what=${1:-all}
@@ -52,14 +67,24 @@ if [ -n "${OPENSSL_ROOT_DIR:-}" ]; then
     openssl_args+=(-DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR")
 fi
 
-build_monero_project() {
+# in a subshell, so that the flags of the sanitizer are not the ones of monero-cpp when it is not built with it
+build_monero_project() (
+    local build_type=Release
+    if [ "$variant" != release ]; then
+        build_type=RelWithDebInfo
+    fi
+    if [ "$variant" = tsan ]; then
+        # the frame pointers give the stacks of the reports
+        export CFLAGS="${CFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
+        export CXXFLAGS="${CXXFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
+    fi
     # monero-project picks ccache up on its own
     cd "$root/external/monero-cpp/external/monero-project"
-    mkdir -p build/release
-    cd build/release
-    cmake -DSTATIC=ON -DARCH="$arch" -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release ${openssl_args[@]+"${openssl_args[@]}"} ../../
+    mkdir -p "build/$variant"
+    cd "build/$variant"
+    cmake -DSTATIC=ON -DARCH="$arch" -DBUILD_64=ON -DCMAKE_BUILD_TYPE="$build_type" ${openssl_args[@]+"${openssl_args[@]}"} ../../
     make -j"$jobs" wallet cryptonote_protocol
-}
+)
 
 build_monero_cpp() {
     # monero-cpp has to be told to use it

@@ -26,11 +26,13 @@ The module has threads of its own, which the Python tests do not show:
 
 ## What it covers, and what it does not
 
-TSan only sees the code that was built with it. The module, and monero-cpp, are; **monero-project** (`wallet2`, epee, the cryptography)
-and CPython are not, because building monero-project with it is a build of hours that CI would have to repeat. So:
+TSan only sees the code that was built with it. The module, monero-cpp and **monero-project** (`wallet2`, epee, the cryptography) are,
+in the build of VS Code and in `SANITIZE=thread`; CPython is not, and neither is any build of CI, because building monero-project with it is
+a build of hours that CI would have to repeat. Without monero-project (`MONERO_PROJECT_VARIANT=release`, see below):
 
 - a race between two threads of monero-cpp or of the bindings is seen, with both stacks;
-- a race with an access that is inside `wallet2` is not seen, or is seen on one side only, which TSan does not report;
+- a race with an access that is inside `wallet2` is not seen, or is seen on one side only, which TSan does not report; with monero-project
+  built with it, it is seen;
 - the locks of CPython, the GIL included, are `pthread` calls that TSan catches, so it knows what the GIL orders: a module with threads
   that call back into Python, and a callback that takes the GIL, ran without a false report.
 
@@ -40,17 +42,24 @@ one too, and the fix may be to make it atomic.
 ## Building it
 
 In VS Code, the **Build** button has **Module (thread sanitizer)**: `build: monero-python module (thread sanitizer)`. It builds monero-cpp
-with the sanitizer first, in `build-tsan-monero-cpp/` (monero-project is the one of the other builds), then the module in `build-tsan/`.
-They are folders of their own, so the other builds stay as they are. With one job it took 11 minutes for monero-cpp and 15 for the module,
-and one compile took up to 2.4 GB for monero-cpp and 3.6 GB for the module: on a machine with 8 GB close what is not needed first.
+with the sanitizer first, in `build-tsan-monero-cpp/`, after monero-project with it, in `build/tsan/` of its folder (`external/monero-cpp/external/monero-project/`),
+then the module in `build-tsan/`, linked with that one. They are folders of their own, so the other builds, the release of monero-project
+among them, stay as they are. With one job it took 11 minutes for monero-cpp and 15 for the module, and one compile took up to 2.4 GB for
+monero-cpp and 3.6 GB for the module: on a machine with 8 GB close what is not needed first. monero-project is the long one: hours, the first
+time, with one job, and then ccache has its objects. Before it was the one of the release, and monero-cpp took the 11 minutes.
 
 Without VS Code:
 
 ```bash
 SANITIZE=thread ./bin/build_monero_cpp.sh
-cmake -B build-tsan -DENABLE_TSAN=ON -DMONERO_CPP_BUILD="$PWD/build-tsan-monero-cpp" -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+cmake -B build-tsan -DENABLE_TSAN=ON -DMONERO_CPP_BUILD="$PWD/build-tsan-monero-cpp" \
+    -DMONERO_PROJECT_BUILD="$PWD/external/monero-cpp/external/monero-project/build/tsan" -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
 cmake --build build-tsan
 ```
+
+`MONERO_PROJECT_VARIANT=release SANITIZE=thread ./bin/build_monero_cpp.sh` builds only monero-cpp with the sanitizer, with the release of
+monero-project, as before: the build of the module then has no `-DMONERO_PROJECT_BUILD`. `./bin/build_monero_cpp.sh monero-project` builds the
+one and `monero-cpp` the other.
 
 `ENABLE_TSAN` builds the module with `-O1 -g -fsanitize=thread` and no LTO, and monero-cpp is built with `-O2 -g` and the same flag. It does
 not go with `ENABLE_COVERAGE`. It needs GCC's `libtsan`

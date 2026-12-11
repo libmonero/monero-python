@@ -77,14 +77,16 @@
         {
             // the module with the symbols and no optimization, for the debugger of C++, in a folder of its own. As the other build, with the
             // precompiled header of the bindings, which takes about 1 GB there (2.6 GB of memory to make it), and not on Windows. monero-cpp
-            // is built with its symbols too, so the debugger steps into it: that type stays in its cache, so the other builds keep it, and the
-            // first one after a change of the type builds all of monero-cpp again
+            // and monero-project are built with their symbols too, so the debugger steps into them: the type of monero-cpp stays in its
+            // cache, so the other builds keep it, and the first one after a change of the type builds all of monero-cpp again; monero-project
+            // has a folder of its own, build/debug, that the module is linked with. "build: monero-cpp" comes first because it also
+            // configures monero-cpp, and it builds the release of monero-project, which the other builds use
             "label": "build: monero-python module (debug)",
             "type": "shell",
-            "dependsOn": ["build: monero-cpp", "build: monero-cpp with debug info"],
+            "dependsOn": ["build: monero-cpp", "build: monero-project (debug)", "build: monero-cpp with debug info"],
             "dependsOrder": "sequence",
-            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(./bin/monero_jobs.sh)\"",
-            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
+            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/debug\" -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/debug\" -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
@@ -99,9 +101,10 @@
             "problemMatcher": ["$gcc"]
         },
         {
-            // monero-cpp with ThreadSanitizer, which the build of the module with it runs first: it is where the threads of the wallets
-            // are. In a folder of its own, build-tsan-monero-cpp/, so the other builds are not touched; monero-project is the same as for them.
-            // On Windows there is no sanitizer of this kind in the toolchain of the build
+            // monero-cpp and monero-project with ThreadSanitizer, which the build of the module with it runs first: monero-cpp is where
+            // the threads of the wallets are, and monero-project (wallet2, epee) is what they call. In folders of their own,
+            // build-tsan-monero-cpp/ and build/tsan of monero-project, so the other builds are not touched. The first build of monero-project
+            // takes hours, and a compiler of it takes up to 3 GB. On Windows there is no sanitizer of this kind in the toolchain of the build
             "label": "build: monero-cpp (thread sanitizer)",
             "type": "shell",
             "command": "SANITIZE=thread JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_monero_cpp.sh",
@@ -109,14 +112,25 @@
             "problemMatcher": ["$gcc"]
         },
         {
-            // the module with ThreadSanitizer (ENABLE_TSAN in CMakeLists.txt), after monero-cpp with it, in a folder of its own. Python
-            // does not load it as it is: bin/pytest_tsan.sh runs the tests on it, see "Thread Sanitizer" in the docs. With one job it took
-            // 15 minutes, and a compile up to 3.6 GB of memory (2.4 GB for monero-cpp, 11 minutes)
+            // the module with ThreadSanitizer (ENABLE_TSAN in CMakeLists.txt), after monero-cpp and monero-project with it, in a folder of
+            // its own, linked with the build/tsan of monero-project. Python does not load it as it is: bin/pytest_tsan.sh runs the tests on
+            // it, see "Thread Sanitizer" in the docs. With one job it took 15 minutes, and a compile up to 3.6 GB of memory (2.4 GB for
+            // monero-cpp, 11 minutes)
             "label": "build: monero-python module (thread sanitizer)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (thread sanitizer)"],
-            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(./bin/monero_jobs.sh)\"",
+            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/tsan\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(./bin/monero_jobs.sh)\"",
             "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            // monero-project optimized and with the symbols (RelWithDebInfo), in build/debug of its folder, so the debugger steps into
+            // wallet2 and epee too. The build of the module for the debugger runs it. Its objects are not the ones of the release, so a
+            // first build compiles all of it, as long as ccache has nothing
+            "label": "build: monero-project (debug)",
+            "type": "shell",
+            "command": "MONERO_PROJECT_VARIANT=debug JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_monero_cpp.sh monero-project",
+            "windows": { "command": "MONERO_PROJECT_VARIANT=debug ./bin/build_monero_cpp.sh monero-project" },
             "problemMatcher": ["$gcc"]
         },
         {

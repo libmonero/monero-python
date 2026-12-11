@@ -94,9 +94,9 @@ From **Terminal → Run Task**:
 | Task | What it does |
 | --- | --- |
 | `build: monero-python` | builds monero-cpp first, then the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there, and with `-O1` instead of `-O3` (`BINDINGS_O1`), which makes the module compile in about 25% less CPU time and run its python-to-C++ glue a little slower. The first build after a change of these flags compiles the whole module again |
-| `build: monero-python module (debug)` | builds monero-cpp first, with its symbols (`build: monero-cpp with debug info`), then the module with the symbols and no optimization, in `build-debug/`, for the debugger of C++, also with the precompiled header |
+| `build: monero-python module (debug)` | builds monero-cpp first, then monero-project with its symbols (`build: monero-project (debug)`, in its `build/debug/`) and monero-cpp with its symbols (`build: monero-cpp with debug info`), then the module with the symbols and no optimization, in `build-debug/`, linked with that monero-project, for the debugger of C++, also with the precompiled header |
 | `build: monero-python module (coverage)` | builds monero-cpp with the coverage first (`build: monero-cpp (coverage)`), then the module the same way, as CI does on Linux, in `build-coverage/`: [Local Coverage](../running/coverage.md) says how to run the tests on it |
-| `build: monero-python module (thread sanitizer)` | builds monero-cpp with ThreadSanitizer first (`build: monero-cpp (thread sanitizer)`, in `build-tsan-monero-cpp/`), then the module, in `build-tsan/`: [Thread Sanitizer](../running/thread-sanitizer.md) says how to run the tests on it |
+| `build: monero-python module (thread sanitizer)` | builds monero-project and monero-cpp with ThreadSanitizer first (`build: monero-cpp (thread sanitizer)`, in `build/tsan/` of monero-project and in `build-tsan-monero-cpp/`), then the module, in `build-tsan/`: [Thread Sanitizer](../running/thread-sanitizer.md) says how to run the tests on it. The first build takes hours |
 | `clean: monero-python module` | `cmake --build build --target clean`: the objects, the precompiled header and the module of `build/`; a folder that is not there is not an error. monero-cpp is not cleaned |
 | `clean: monero-python module (debug)`, `(coverage)`, `(thread sanitizer)` | the same for `build-debug/`, `build-coverage/` and `build-tsan/` |
 | `rebuild: monero-python` | `clean: monero-python module`, then `build: monero-python`: build/ from scratch. monero-cpp is built first as always, only if it changed |
@@ -105,7 +105,8 @@ From **Terminal → Run Task**:
 | `rebuild: monero-cpp` | `clean: monero-cpp`, then `build: monero-cpp`: with ccache mostly hits, without it hours. Not in the menu either. The module links it again at its next build |
 | `build: monero-cpp` | monero-project and monero-cpp: the builds of the module run it first, and it builds only what changed |
 | `build: monero-cpp (coverage)` | monero-cpp with the coverage of gcov: the build of the module with the coverage runs it first |
-| `build: monero-cpp (thread sanitizer)` | monero-cpp with ThreadSanitizer, in a folder of its own: the build of the module with it runs it first |
+| `build: monero-cpp (thread sanitizer)` | monero-project and monero-cpp with ThreadSanitizer, in folders of their own: the build of the module with it runs it first |
+| `build: monero-project (debug)` | monero-project with its symbols, in `build/debug/` of its folder, to step into `wallet2` and epee: the build of the module for the debugger runs it |
 | `build: monero-cpp with debug info` | monero-cpp with its symbols, to step into it: the build of the module for the debugger runs it. The type of build stays in the cache of monero-cpp, so the other builds keep it |
 | `setup: submodules` | `git submodule update --init --recursive`, after a `git pull` that moves the submodules: then build monero-cpp again |
 | `tests: setup docker` | starts the network of the integration tests |

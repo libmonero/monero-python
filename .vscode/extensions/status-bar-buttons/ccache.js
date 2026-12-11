@@ -12,7 +12,8 @@ const TIMEOUT_MS = 5000;
 const NOT_CACHED = ['could_not_use_precompiled_header', 'unsupported_compiler_option', 'unsupported_code_directive'];
 const HISTORY_KEY = 'ccache.history';
 const MAX_HISTORY = 20;
-// the folders of the builds, from the root of the workspace. monero-cpp has one folder for all its variants but the sanitizer
+// the folders of the builds, from the root of the workspace. monero-cpp has one folder for all its variants but the sanitizer, monero-project
+// one for each variant
 const FOLDERS = [
     { name: 'Module', folder: 'build' },
     { name: 'Module (debug)', folder: 'build-debug' },
@@ -21,6 +22,8 @@ const FOLDERS = [
     { name: 'monero-cpp', folder: 'external/monero-cpp/build' },
     { name: 'monero-cpp (thread sanitizer)', folder: 'build-tsan-monero-cpp' },
     { name: 'monero-project', folder: 'external/monero-cpp/external/monero-project/build/release' },
+    { name: 'monero-project (debug)', folder: 'external/monero-cpp/external/monero-project/build/debug' },
+    { name: 'monero-project (thread sanitizer)', folder: 'external/monero-cpp/external/monero-project/build/tsan' },
 ];
 // the most folders that the search of a compile rule looks into
 const MAX_FOLDERS_SEARCHED = 300;

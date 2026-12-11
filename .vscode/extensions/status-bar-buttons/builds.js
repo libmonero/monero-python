@@ -32,7 +32,7 @@ const TARGETS = [
         name: 'Debug',
         variant: ' (debug)',
         icon: 'bug',
-        description: 'with the symbols and no optimization, and monero-cpp with its symbols, in build-debug/, for the debugger',
+        description: 'with the symbols and no optimization, and monero-cpp and monero-project with their symbols, in build-debug/, for the debugger',
         tasks: {
             build: 'build: monero-python module (debug)',
             rebuild: 'rebuild: monero-python module (debug)',
@@ -54,7 +54,7 @@ const TARGETS = [
         name: 'Thread sanitizer',
         variant: ' (thread sanitizer)',
         icon: 'pulse',
-        description: 'with ThreadSanitizer, and monero-cpp with it, in build-tsan/, for the races between threads',
+        description: 'with ThreadSanitizer, and monero-cpp and monero-project with it, in build-tsan/, for the races between threads',
         tasks: {
             build: 'build: monero-python module (thread sanitizer)',
             rebuild: 'rebuild: monero-python module (thread sanitizer)',
@@ -85,8 +85,9 @@ const BUILDS = [
         task: 'build: monero-cpp (thread sanitizer)',
         name: 'monero-cpp (thread sanitizer)',
         busy: 'Building (thread sanitizer)',
-        description: 'monero-cpp with ThreadSanitizer',
+        description: 'monero-project and monero-cpp with ThreadSanitizer',
     },
+    { task: 'build: monero-project (debug)', name: 'monero-project (debug info)', busy: 'Building (debug)', description: 'monero-project optimized and with the symbols' },
     { task: 'build: monero-cpp with debug info', name: 'monero-cpp (debug info)', busy: 'Building (debug)', description: 'monero-cpp optimized and with the symbols' },
 ];
 // what ccache did in the last build that compiled something, for the tooltip of the button
