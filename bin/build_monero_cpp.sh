@@ -3,6 +3,11 @@
 # CI and the deb package use it on Linux and macOS. Windows has its own toolchain,
 # see .github/workflows/build-windows.yml.
 #
+#   bin/build_monero_cpp.sh [monero-project|monero-cpp]
+#
+# With no argument it builds both, in that order; with one it builds that project only, for a CI that shows each in a step of its own.
+# monero-cpp needs the build of monero-project.
+#
 #   JOBS      parallel jobs for monero-project and monero-cpp, 3 by default
 #   COVERAGE  ON builds monero-cpp with coverage, anything else without it. The build folder is kept between runs, so each run says it:
 #             the value of the last one would stay in its cache
@@ -17,6 +22,12 @@ jobs=${JOBS:-3}
 case "${SANITIZE:-}" in
     ""|thread) ;;
     *) echo "SANITIZE is thread or empty, not '$SANITIZE'" >&2; exit 1;;
+esac
+
+what=${1:-all}
+case "$what" in
+    all|monero-project|monero-cpp) ;;
+    *) echo "usage: $0 [monero-project|monero-cpp]" >&2; exit 2;;
 esac
 
 # monero builds with -march=native unless it is told which cpu to build for, and objects compiled
@@ -41,36 +52,47 @@ if [ -n "${OPENSSL_ROOT_DIR:-}" ]; then
     openssl_args+=(-DOPENSSL_ROOT_DIR="$OPENSSL_ROOT_DIR")
 fi
 
-# monero-project picks ccache up on its own
-cd "$root/external/monero-cpp/external/monero-project"
-mkdir -p build/release
-cd build/release
-cmake -DSTATIC=ON -DARCH="$arch" -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release ${openssl_args[@]+"${openssl_args[@]}"} ../../
-make -j"$jobs" wallet cryptonote_protocol
+build_monero_project() {
+    # monero-project picks ccache up on its own
+    cd "$root/external/monero-cpp/external/monero-project"
+    mkdir -p build/release
+    cd build/release
+    cmake -DSTATIC=ON -DARCH="$arch" -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release ${openssl_args[@]+"${openssl_args[@]}"} ../../
+    make -j"$jobs" wallet cryptonote_protocol
+}
 
-# monero-cpp has to be told to use it
-build_dir="$root/external/monero-cpp/build"
-source_dir=..
-cmake_args=(${openssl_args[@]+"${openssl_args[@]}"})
-if [ "${SANITIZE:-}" = thread ]; then
-    # the sanitizer only for monero-cpp, which is where its threads are; the symbols are for the stacks of its reports. It is a folder of
-    # its own, because the objects of the other build do not have it
-    build_dir="$root/build-tsan-monero-cpp"
-    source_dir="$root/external/monero-cpp"
-    export CFLAGS="${CFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
-    export CXXFLAGS="${CXXFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
-    cmake_args+=(-DCMAKE_BUILD_TYPE=RelWithDebInfo)
+build_monero_cpp() {
+    # monero-cpp has to be told to use it
+    local build_dir="$root/external/monero-cpp/build"
+    local source_dir=..
+    local cmake_args=(${openssl_args[@]+"${openssl_args[@]}"})
+    if [ "${SANITIZE:-}" = thread ]; then
+        # the sanitizer only for monero-cpp, which is where its threads are; the symbols are for the stacks of its reports. It is a folder
+        # of its own, because the objects of the other build do not have it
+        build_dir="$root/build-tsan-monero-cpp"
+        source_dir="$root/external/monero-cpp"
+        export CFLAGS="${CFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
+        export CXXFLAGS="${CXXFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
+        cmake_args+=(-DCMAKE_BUILD_TYPE=RelWithDebInfo)
+    fi
+    mkdir -p "$build_dir"
+    cd "$build_dir"
+    if command -v ccache > /dev/null 2>&1; then
+        cmake_args+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+    fi
+    if [ "${COVERAGE:-OFF}" = ON ]; then
+        cmake_args+=(-DENABLE_COVERAGE=ON)
+    else
+        cmake_args+=(-DENABLE_COVERAGE=OFF)
+    fi
+    cmake "$source_dir" ${cmake_args[@]+"${cmake_args[@]}"}
+    # the static library only, which is the one that the module links
+    cmake --build . --target monero-cpp-static --parallel "$jobs"
+}
+
+if [ "$what" != monero-cpp ]; then
+    build_monero_project
 fi
-mkdir -p "$build_dir"
-cd "$build_dir"
-if command -v ccache > /dev/null 2>&1; then
-    cmake_args+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+if [ "$what" != monero-project ]; then
+    build_monero_cpp
 fi
-if [ "${COVERAGE:-OFF}" = ON ]; then
-    cmake_args+=(-DENABLE_COVERAGE=ON)
-else
-    cmake_args+=(-DENABLE_COVERAGE=OFF)
-fi
-cmake "$source_dir" ${cmake_args[@]+"${cmake_args[@]}"}
-# the static library only, which is the one that the module links
-cmake --build . --target monero-cpp-static --parallel "$jobs"

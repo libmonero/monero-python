@@ -22,7 +22,8 @@ pytest -m unit                          # the unit tests
 ```
 
 `./bin/build_monero_cpp.sh` runs 3 jobs, since a compiler of monero takes up to 1.5 GB of memory: set `JOBS` for more or fewer. With
-[ccache](https://ccache.dev/) installed, the builds of monero and of the module use it on their own.
+[ccache](https://ccache.dev/) installed, the builds of monero and of the module use it on their own. With `monero-project` or `monero-cpp`
+as argument, it builds that one only (`./bin/build_monero_cpp.sh monero-cpp` needs the build of monero-project first).
 
 After a `git pull` that moves the submodules, update them and build monero-cpp again:
 

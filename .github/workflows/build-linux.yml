@@ -199,9 +199,11 @@ jobs:
       - name: Install expat and unbound (static)
         run: docker exec "$CONTAINER" bin/install_static_deps.sh
 
-      # monero-cpp with the coverage
-      - name: Build monero-project and monero-cpp
-        run: docker exec --env JOBS=3 --env COVERAGE=ON "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh
+      - name: Build monero-project
+        run: docker exec --env JOBS=3 "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-project
+
+      - name: Build monero-cpp (with coverage)
+        run: docker exec --env JOBS=3 --env COVERAGE=ON "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-cpp
 
       - name: Build the monero-python module (with coverage)
         run: |
