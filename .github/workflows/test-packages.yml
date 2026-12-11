@@ -70,8 +70,8 @@ jobs:
       - name: Install the package
         run: |
           docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
-            apt-get update &&
-            apt-get install -y --no-install-recommends ./packages/python3-monero_*.deb'
+            apt-get -o Acquire::Retries=6 update &&
+            apt-get -o Acquire::Retries=6 install -y --no-install-recommends ./packages/python3-monero_*.deb'
           docker exec "$CONTAINER" python3 -c 'import monero; print(monero.MoneroUtils.get_version())'
 
       # in a virtual environment that sees the module, which is in the packages of the system. PyYAML is the one of the release (the
@@ -81,7 +81,7 @@ jobs:
       - name: Install the test requirements
         run: |
           docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
-            apt-get install -y --no-install-recommends python3-pip python3-venv python3-yaml python3-dev gcc libc6-dev &&
+            apt-get -o Acquire::Retries=6 install -y --no-install-recommends python3-pip python3-venv python3-yaml python3-dev gcc libc6-dev &&
             python3 -m venv --system-site-packages /opt/venv &&
             grep -Ev "^(PyYAML|coverage)==" tests/requirements.txt > /tmp/requirements.txt &&
             /opt/venv/bin/pip install -r /tmp/requirements.txt'

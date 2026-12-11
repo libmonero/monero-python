@@ -89,6 +89,7 @@ sudo=()
 if [ "$(id -u)" -ne 0 ]; then
   sudo=(sudo)
 fi
-# a mirror or a lookup of the DNS that fails once, which CI has had, would fail the whole job: apt tries a download again
-"${sudo[@]}" apt-get -o Acquire::Retries=3 update
-"${sudo[@]}" apt-get -o Acquire::Retries=3 install -y --no-install-recommends "${packages[@]}"
+# apt already tries 3 times, in 7 seconds, and a lookup of the DNS that failed for longer, which CI has had, failed the job: 6 tries wait
+# a minute
+"${sudo[@]}" apt-get -o Acquire::Retries=6 update
+"${sudo[@]}" apt-get -o Acquire::Retries=6 install -y --no-install-recommends "${packages[@]}"

@@ -32,8 +32,8 @@ jobs:
 
       - name: Install lcov and the Python test requirements
         run: |
-          sudo apt-get update
-          sudo apt-get install -y lcov
+          sudo apt-get -o Acquire::Retries=6 update
+          sudo apt-get -o Acquire::Retries=6 install -y lcov
           pip3 install -r tests/requirements.txt --break-system-packages
           lcov --version
 

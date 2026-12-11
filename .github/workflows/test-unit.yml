@@ -248,7 +248,7 @@ jobs:
       - name: Install the Python test requirements
         run: |
           docker exec "$CONTAINER" sh -c '
-            apt-get install -y --no-install-recommends python3-venv python3-yaml python3-dev gcc libc6-dev &&
+            apt-get -o Acquire::Retries=6 install -y --no-install-recommends python3-venv python3-yaml python3-dev gcc libc6-dev &&
             python3 -m venv --system-site-packages /opt/venv &&
             grep -Ev "^(PyYAML|coverage)==" tests/requirements.txt > /tmp/requirements.txt &&
             /opt/venv/bin/pip install -r /tmp/requirements.txt'

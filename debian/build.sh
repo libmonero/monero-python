@@ -26,10 +26,11 @@ if [ "$deps" = yes ]; then
     export DEBIAN_FRONTEND=noninteractive
     # man-db would rebuild its index after each package that has a page of the manual
     echo "man-db man-db/auto-update boolean false" | debconf-set-selections || true
-    # a mirror or a lookup of the DNS that fails once, which CI has had, would fail the whole job: apt tries a download again
-    apt-get -o Acquire::Retries=3 update
-    apt-get -o Acquire::Retries=3 install -y --no-install-recommends dpkg-dev
-    apt-get -o Acquire::Retries=3 build-dep -y --no-install-recommends ./
+    # apt already tries 3 times, in 7 seconds, and a lookup of the DNS that failed for longer, which CI has had, failed the job: 6 tries wait
+    # a minute
+    apt-get -o Acquire::Retries=6 update
+    apt-get -o Acquire::Retries=6 install -y --no-install-recommends dpkg-dev
+    apt-get -o Acquire::Retries=6 build-dep -y --no-install-recommends ./
 fi
 
 if [ "$build" = yes ]; then
