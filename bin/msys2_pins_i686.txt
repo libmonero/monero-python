@@ -1,18 +1,19 @@
 # The packages of the MSYS2 mingw32 repository that the 32 bit Windows build installs at an exact version, for bin/install_msys2_pins.sh
 # (the pins of the 64 bit build are in msys2_pins.txt, the format and how to update are the same). The mingw32 repo was cut down to a few
-# dozen packages: what is left of it is a toolchain with python, git and meson, and the libraries that monero links (boost, zeromq,
+# dozen packages: what is left of it is a toolchain with python, git and meson, and make, the libraries that monero links (boost, zeromq,
 # libsodium, ICU, hidapi, libusb, unbound and ldns) are only in its archive, at the versions that they had when they were dropped. So here
-# they are all pinned, and what stays in the repo (gcc, binutils, make, pkgconf, cmake-bootstrap, expat, zlib, zstd, xz, bzip2, gcc-libs)
+# they are all pinned, and what stays in the repo (gcc, binutils, pkgconf, cmake-bootstrap, expat, zlib, zstd, xz, bzip2, gcc-libs)
 # is installed with the rest of the MSYS2 packages by the workflow, at the version that the repo has: unlike the 64 bit build the toolchain
 # is not pinned, the archive has no newer libraries that need a runtime other than the one that is there.
 #
-# libs     what monero and the module link, installed together: zeromq needs libsodium, boost-libs needs the ICU that it was built with
+# libs     make, and what monero and the module link, installed together: zeromq needs libsodium, boost-libs needs the ICU that it was built with
 #          (libicuuc76.dll, which boost-libs 1.87.0-3 imports), and ICU 76.1 is the last that the archive has
 # openssl  OpenSSL 3, as in the 64 bit build (4 does not build monero), and the packages that link it: unbound and ldns. The unbound of the
 #          archive is 1.17.0, and libunbound.a is linked in the module
 # ccache   ccache and the two libraries that it imports (libfmt-12.dll, libxxhash.dll), which the repo no longer has
 #
 # A line is `<group> <sha256> <file>`. The packages are `any`, so the same ones that the 64 bit build would take from another repo.
+libs 99ec08ede59a9e70aeb6789afc4d37ee8d3209c5b5efcfb3ffdbcaee04b94562 mingw-w64-i686-make-4.4.1-5-any.pkg.tar.zst
 libs 01d65132e0b8039800aa0652414f98c8e70fa699584ad611863ae3936aa8ea53 mingw-w64-i686-zeromq-4.3.5-3-any.pkg.tar.zst
 libs cd22f3968d13bb9d8a8bd28a5f43c1f8666e7c586811154f977e8d5ceef9fa54 mingw-w64-i686-libsodium-1.0.19-2-any.pkg.tar.zst
 libs 8adaf23abca874288b914d545e66ef94dd3c98a6b695c4e5871fa8c2942da449 mingw-w64-i686-icu-76.1-1-any.pkg.tar.zst

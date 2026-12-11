@@ -91,7 +91,7 @@ jobs:
             base-devel
             wget
 
-      # What the mingw32 repo still has: the toolchain, make, pkgconf and a cmake that is built static. The rest is pinned, below. There is
+      # What the mingw32 repo still has: the compiler, pkgconf and a cmake that is built static. The rest is pinned, below, make included. There is
       # no protobuf: it is for the Trezor, which Windows builds without, and no ntldd, which nothing here runs. MSYS2 marks MINGW32 as
       # deprecated and has no replacement for it, so the warning is acknowledged
       - name: Install MSYS2 and its MINGW32 packages (the toolchain)
@@ -103,7 +103,6 @@ jobs:
           update: true
           install: >-
             mingw-w64-i686-gcc
-            mingw-w64-i686-make
             mingw-w64-i686-pkgconf
             mingw-w64-i686-cmake-bootstrap
             git
@@ -152,9 +151,9 @@ jobs:
         if: matrix.arch == 'x86_64'
         run: bin/install_msys2_pins.sh openssl
 
-      # boost 1.87.0 and the libraries that monero links, from the archive of the mingw32 repo, at the last version that it has of each:
-      # zeromq 4.3.5, libsodium 1.0.19, ICU 76.1 (the one that boost-libs 1.87.0-3 is built with), hidapi 0.15.0 and libusb 1.0.26
-      - name: Install boost 1.87.0, zeromq, libsodium, ICU, hidapi and libusb (pinned, archived)
+      # make 4.4.1 and boost 1.87.0 and the libraries that monero links, from the archive of the mingw32 repo, at the last version that it
+      # has of each: zeromq 4.3.5, libsodium 1.0.19, ICU 76.1 (the one that boost-libs 1.87.0-3 is built with), hidapi 0.15.0 and libusb 1.0.26
+      - name: Install make, boost 1.87.0, zeromq, libsodium, ICU, hidapi and libusb (pinned, archived)
         if: matrix.arch == 'x86'
         run: bin/install_msys2_pins.sh libs i686
 
