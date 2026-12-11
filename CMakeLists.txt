@@ -349,6 +349,14 @@ if (APPLE)
   endif()
 endif()
 
+if (WIN32)
+  # The libunbound.a that bin/install_static_deps.sh builds for 32 bit has symbols of its own that are not defined in it: OpenSSL, the
+  # sockets, GetNetworkParams of iphlpapi and CertOpenStore of crypt32. The linker takes from a static library only the objects that
+  # the ones before it asked for, so what it needs has to come after it, where OPENSSL_LIBRARIES is too early. The import library of
+  # the 64 bit build needs none of them, and they are only more libraries to it.
+  list(APPEND UNBOUND_LIBRARIES ${OPENSSL_LIBRARIES} iphlpapi)
+endif()
+
 ############
 # LibUSB
 ############
