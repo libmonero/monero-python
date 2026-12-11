@@ -138,7 +138,8 @@ jobs:
           retention-days: 7
 
   # The same build in a container of Ubuntu 24.04 for 32 bit arm (armhf), with the scripts of the packages (bin/build_monero_cpp.sh builds
-  # for armv7-a+fp, and linux32 makes the container report armv8l and not the aarch64 of the runner, which configure scripts and cmake go by).
+  # for armv7-a+fp, and bin/linux32_if_needed.sh makes a native container report armv8l and not the aarch64 of the runner, which configure
+  # scripts and cmake go by; with qemu, which a cpu that can not run 32 bit arm needs, it reports armv7l and linux32 fails).
   # Each step runs in the container with docker exec, since the actions of GitHub can not run in one of 32 bit arm. Its tests are the unit
   # ones, which are all that the docker images of the integration tests allow (they have no armhf)
   armhf:
@@ -200,11 +201,11 @@ jobs:
 
       # monero-cpp with the coverage
       - name: Build monero-project and monero-cpp
-        run: docker exec --env JOBS=3 --env COVERAGE=ON "$CONTAINER" linux32 bin/build_monero_cpp.sh
+        run: docker exec --env JOBS=3 --env COVERAGE=ON "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh
 
       - name: Build the monero-python module (with coverage)
         run: |
-          docker exec "$CONTAINER" linux32 sh -c '
+          docker exec "$CONTAINER" bin/linux32_if_needed.sh sh -c '
             cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
             cmake --build build --parallel 3'
 
