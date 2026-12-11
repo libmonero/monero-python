@@ -7,7 +7,10 @@ What pytest prints, what it writes, and how to stop and resume a run.
 
 ## Reading the results
 
-`pytest.ini` runs pytest with `-s -v`: one line for each test, and what the tests print, as it comes. The outcomes:
+`pytest.ini` runs pytest with `-s -v`: one line for each test, and what the tests print, as it comes. At the end of the line, after
+the outcome, is the share of the selected tests that are done, as `PASSED [ 31%]`: pytest hides it with `-s`, and
+`console_output_style = progress-even-when-capture-no` in `pytest.ini` shows it again. A test that runs again shows the same share. The
+outcomes:
 
 | Outcome | Meaning |
 | --- | --- |
