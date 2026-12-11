@@ -89,5 +89,6 @@ sudo=()
 if [ "$(id -u)" -ne 0 ]; then
   sudo=(sudo)
 fi
-"${sudo[@]}" apt-get update
-"${sudo[@]}" apt-get install -y --no-install-recommends "${packages[@]}"
+# a mirror or a lookup of the DNS that fails once, which CI has had, would fail the whole job: apt tries a download again
+"${sudo[@]}" apt-get -o Acquire::Retries=3 update
+"${sudo[@]}" apt-get -o Acquire::Retries=3 install -y --no-install-recommends "${packages[@]}"
