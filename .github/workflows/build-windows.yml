@@ -91,8 +91,9 @@ jobs:
             base-devel
             wget
 
-      # What the mingw32 repo still has: the compiler, pkgconf and a cmake that is built static. The rest is pinned, below, make included. There is
-      # no protobuf: it is for the Trezor, which Windows builds without, and no ntldd, which nothing here runs. MSYS2 marks MINGW32 as
+      # What the mingw32 repo still has: the compiler, pkgconf, a cmake that is built static and the ninja that it generates for by default
+      # (without it the configure of monero-cpp fails with no build program). The rest is pinned, below, make included. There is no
+      # protobuf: it is for the Trezor, which Windows builds without, and no ntldd, which nothing here runs. MSYS2 marks MINGW32 as
       # deprecated and has no replacement for it, so the warning is acknowledged
       - name: Install MSYS2 and its MINGW32 packages (the toolchain)
         if: matrix.arch == 'x86'
@@ -105,6 +106,7 @@ jobs:
             mingw-w64-i686-gcc
             mingw-w64-i686-pkgconf
             mingw-w64-i686-cmake-bootstrap
+            mingw-w64-i686-ninja
             git
             make
             gettext
