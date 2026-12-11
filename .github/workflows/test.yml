@@ -34,7 +34,7 @@ permissions:
 
 jobs:
   windows:
-    name: unit tests / windows-${{ matrix.arch }}
+    name: unit (wheel) / windows-${{ matrix.arch }}
     if: ${{ inputs.windows }}
     runs-on: windows-latest
     timeout-minutes: 30
@@ -82,7 +82,7 @@ jobs:
           python -m pytest -m unit
 
   macos:
-    name: unit tests / ${{ matrix.os }}
+    name: unit (wheel) / ${{ matrix.os }}
     if: ${{ inputs.macos }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -135,7 +135,7 @@ jobs:
   # The name of an entry is in the names of files and artifacts, so it has no spaces: lcov splits the path of a tracefile at them,
   # and the merge of the coverage failed with a name that had one. The title is what the job shows.
   linux:
-    name: ${{ matrix.title }} / linux-x86_64
+    name: ${{ matrix.name }} (coverage) / linux-x86_64
     if: ${{ inputs.linux }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -149,11 +149,9 @@ jobs:
       matrix:
         include:
           - name: unit
-            title: unit tests
             pytest: -m unit tests
             docker: false
           - name: integration
-            title: integration tests
             pytest: -m integration tests
             docker: true
 
@@ -192,7 +190,7 @@ jobs:
           sleep 10
 
       # --durations shows where a shard spends its time, to balance them
-      - name: Run ${{ matrix.title }} (pytest)
+      - name: Run ${{ matrix.name }} tests (pytest)
         env:
           IN_CONTAINER: "true"
           PYTHONPATH: ${{ github.workspace }}/build
@@ -342,7 +340,7 @@ jobs:
   # can not run it). It finds what a package is missing: a library that it needs and does not depend on fails here, and not on a machine of
   # a user. The module has no coverage in a package, so there is none here: the coverage of the module is the one of the Linux jobs.
   packages:
-    name: unit tests / deb ${{ matrix.release }} (${{ matrix.arch }})
+    name: unit (deb) / ${{ contains('resolute noble jammy', matrix.release) && 'ubuntu ' || 'debian ' }}${{ matrix.release }} (${{ matrix.arch }})
     if: ${{ inputs.packages }}
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     timeout-minutes: 90

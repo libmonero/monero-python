@@ -42,7 +42,9 @@ done
 exports=$(sed -n '/Ordinal\/Name Pointer/,$p' <<< "$headers" | awk '/^[ \t]*\[ *[0-9]+\]/ { print $NF }' | sort -u)
 echo "exports: $(wc -l <<< "$exports")"
 grep -qx 'PyInit_monero' <<< "$exports" || fail "PyInit_monero is not exported"
-foreign=$(grep -vx 'PyInit_monero' <<< "$exports" | c++filt | grep -Ev '^((vtable|typeinfo|typeinfo name|guard variable|VTT|construction vtable) for )?((non-virtual |virtual )?thunk to )?boost::(serialization|archive)::' || true)
+# -n: the export table has the names without the underscore that a 32 bit target puts in front of a symbol, and the c++filt of a 32 bit
+# target takes one off by default, which leaves _ZN... undone
+foreign=$(grep -vx 'PyInit_monero' <<< "$exports" | c++filt -n | grep -Ev '^((vtable|typeinfo|typeinfo name|guard variable|VTT|construction vtable) for )?((non-virtual |virtual )?thunk to )?boost::(serialization|archive)::' || true)
 if [ -n "$foreign" ]; then
   fail "the module exports $(wc -l <<< "$foreign") symbols that are not PyInit_monero or of Boost.Serialization and Boost.Archive, such as:"
   head -n 20 <<< "$foreign"

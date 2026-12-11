@@ -53,6 +53,6 @@ Rules-Requires-Root: no
 
 Package: python3-monero
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}
+Depends: python3, ${shlibs:Depends}, ${misc:Depends}
 Description: Python bindings for monero-cpp
  This package provides Python 3 bindings for the monero-cpp library using pybind11.
