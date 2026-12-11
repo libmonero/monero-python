@@ -80,7 +80,9 @@ This package provides Python 3 bindings for the monero-cpp library using pybind1
 # rpm exports, with LTO and annobin, are not the ones that the checks of the hardening were written for
 unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS LDFLAGS RUSTFLAGS LT_SYS_LIBRARY_PATH
 
-ccache --zero-stats || :
+# KEEP_CCACHE_STATS in the environment keeps the statistics of ccache as they are: CI builds monero-project and monero-cpp in steps of its
+# own before, and shows the statistics of all of them
+[ -n "${KEEP_CCACHE_STATS:-}" ] || ccache --zero-stats || :
 JOBS=%{_smp_build_ncpus} sh bin/install_static_deps.sh
 
 # scikit-build-core of pyproject.toml, which is not in every release, in a directory of its own

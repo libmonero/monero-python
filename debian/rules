@@ -27,9 +27,10 @@ unexport CFLAGS CPPFLAGS CXXFLAGS LDFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS
 	dh $@ --buildsystem=none
 
 # static expat and unbound, and scikit-build-core, which is not in every release and
-# which pip refuses to install next to the system packages on the newer ones
+# which pip refuses to install next to the system packages on the newer ones. KEEP_CCACHE_STATS in the environment keeps the statistics of
+# ccache as they are: CI builds monero-project and monero-cpp in steps of its own before, and shows the statistics of all of them
 override_dh_auto_configure:
-	-ccache --zero-stats
+	-[ -n "$$KEEP_CCACHE_STATS" ] || ccache --zero-stats
 	$(LINUX32) env JOBS=$(JOBS) bin/install_static_deps.sh
 	python3 -c 'import scikit_build_core' || pip3 install scikit-build-core || pip3 install --break-system-packages scikit-build-core
 

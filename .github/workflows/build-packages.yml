@@ -2,7 +2,8 @@ name: Build Packages
 
 # Builds the deb packages from debian/ and the rpm packages from rpm/python3-monero.spec, in a container of each release, with the scripts that
 # the README gives for it (debian/build.sh and rpm/build.sh). The steps of a job are the same for both: the container is started once, and each
-# step runs in it with docker exec, so the build dependencies, the static expat and unbound and the package are steps of their own.
+# step runs in it with docker exec, so the build dependencies, the static expat and unbound, monero-project, monero-cpp and the package are
+# steps of their own, as the ones of the Linux build in build-linux.yml.
 #
 # deb: resolute, noble, jammy and trixie on every run, and bookworm too on main, the release (called by release.yml) and the manual runs, each
 # one on amd64, arm64 and armhf. arm64 and armhf are built natively on arm runners, which run 32 bit arm containers. Not all of those can: on the
@@ -122,7 +123,7 @@ jobs:
           docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
             --volume "$PWD:/github/workspace" --workdir /github/workspace \
             --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE \
-            --env STATIC_DEPS_DIR=/github/workspace/static-deps --env BINDINGS_O1 \
+            --env STATIC_DEPS_DIR=/github/workspace/static-deps --env BINDINGS_O1 --env KEEP_CCACHE_STATS=1 \
             "$DOCKER_IMAGE" tail -f /dev/null
 
       # The Build-Depends of debian/control, or the BuildRequires of the spec
@@ -145,9 +146,23 @@ jobs:
       - name: Install expat and unbound (static)
         run: docker exec "$CONTAINER" bin/install_static_deps.sh
 
-      # Builds monero-project, monero-cpp and the module, and makes the package. The ccache is 300M for the rpm and not the 500M of
-      # the other builds: see CCACHE_MAXSIZE above
-      - name: Build the package (dpkg-buildpackage or rpmbuild)
+      # The statistics from here, which the package build keeps (KEEP_CCACHE_STATS above): the ones of monero-project and monero-cpp, and of
+      # the module after them, are the ones of the job. The static libraries are not, they are cached on their own
+      - name: Reset ccache statistics
+        run: docker exec "$CONTAINER" ccache --zero-stats
+
+      # monero-project and monero-cpp, each in a step, with the script that the package build runs again: it finds them built, and only
+      # makes what changed, which is nothing. The parallel jobs are the cpus, as dpkg-buildpackage --jobs=auto and rpmbuild take them.
+      # bin/linux32_if_needed.sh is the linux32 that debian/rules runs it with on armhf
+      - name: Build monero-project
+        run: docker exec --env JOBS="$(nproc)" "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-project
+
+      - name: Build monero-cpp
+        run: docker exec --env JOBS="$(nproc)" "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-cpp
+
+      # Builds the module, which scikit-build-core builds in a folder of its own and finds what the steps above built, and makes the
+      # package. The ccache is 300M for the rpm and not the 500M of the other builds: see CCACHE_MAXSIZE above
+      - name: Build the module and make the package (dpkg-buildpackage or rpmbuild)
         env:
           SNAPSHOT: ${{ steps.version.outputs.snapshot }}
         run: docker exec "$CONTAINER" sh "$PACKAGE_DIR/build.sh" --no-deps "$SNAPSHOT"
