@@ -2,8 +2,8 @@ name: Unit tests
 
 # Called by ci.yml, after the builds: the tests run on what they built (the wheel that a build uploads is the one that its tests install, the
 # module of Linux is the one that the job of Linux downloads), so nothing is compiled twice. The caller says what to test: the platforms whose
-# build passed. The job of Linux runs on the build with the coverage and uploads it, and test-coverage.yml merges it with the one of the integration
-# tests.
+# build passed. The job of Linux on x86_64 runs on the build with the coverage and uploads it, and test-coverage.yml merges it with the one of
+# the integration tests; the one on arm64 runs on a build without it.
 on:
   workflow_call:
     inputs:
@@ -123,10 +123,22 @@ jobs:
 
   # The name of the shard is in the names of files and artifacts, so it has no spaces: lcov splits the path of a tracefile at them
   linux:
-    name: linux-x86_64 (coverage)
+    name: linux-${{ matrix.arch }}${{ matrix.coverage && ' (coverage)' || '' }}
     if: ${{ inputs.linux }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the build with the coverage, which uploads it for test-coverage.yml
+          - arch: x86_64
+            runner: ubuntu-24.04
+            coverage: true
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            coverage: false
 
     steps:
       - name: Checkout repository
@@ -138,7 +150,7 @@ jobs:
       - name: Download the Linux build (module and coverage files)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-linux-x86_64
+          name: build-linux-${{ matrix.arch }}
 
       # at the root of the workspace: the module in build/, and the .gcno where the tests will write the .gcda
       - name: Extract the Linux build
@@ -160,36 +172,39 @@ jobs:
           IN_CONTAINER: "true"
           PYTHONPATH: ${{ github.workspace }}/build
           COVERAGE_FILE: pytest-coverage-unit
+          # the python coverage of the tests is only made on the build with the coverage
+          COV_ARGS: ${{ matrix.coverage && '--cov=tests --cov-report=' || '' }}
           PYTEST_ARGS: -m unit tests
         run: |
           read -r -a args <<< "$PYTEST_ARGS"
-          pytest --cov=tests --cov-report= --durations=25 "${args[@]}"
+          read -r -a cov <<< "$COV_ARGS"
+          pytest "${cov[@]}" --durations=25 "${args[@]}"
 
       - name: Upload the test logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-logs-unit
+          name: test-logs-unit-${{ matrix.arch }}
           retention-days: 14
           path: test_logs/
 
       # the coverage of this shard, as lcov tracefiles. The coverage job merges them
       - name: Capture the coverage of the module
-        if: always()
+        if: ${{ always() && matrix.coverage }}
         run: |
           lcov --capture --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_full.info
           lcov --ignore-errors unused,unused --remove coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' '*monero-cpp/*' '*monero-project/*' --output-file coverage.info
           sed -i "s|$(pwd)/||g" coverage.info
 
       - name: Capture the coverage of monero-cpp
-        if: always()
+        if: ${{ always() && matrix.coverage }}
         run: |
           lcov --capture --directory external/monero-cpp/build --directory build --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov --output-file coverage_monero_cpp_full.info
           lcov --ignore-errors unused,unused --extract coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage_monero_cpp.info
           sed -i "s|$(pwd)/||g" coverage_monero_cpp.info
 
       - name: Upload the coverage of the shard
-        if: always()
+        if: ${{ always() && matrix.coverage }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-unit

@@ -11,8 +11,8 @@ in its comments, what it does and why.
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | CI (`ci.yml`) | every push to `main`, the pull requests that change the code | calls the three builds and then the tests; on `main`, publishes the docs |
-| Unit tests (`test-unit.yml`) | called by CI, after the builds | the unit tests on each platform (Windows 64 and 32 bit, macOS, Linux), on what the builds made. A platform whose build failed is skipped, the others run |
-| Integration tests (`test-integration.yml`) | called by CI, after the build of Linux | the integration tests, with the nodes and wallet servers of `tests/docker-compose.yml` in docker |
+| Unit tests (`test-unit.yml`) | called by CI, after the builds | the unit tests on each platform (Windows 64 and 32 bit, macOS, Linux x86_64 and arm64), on what the builds made. A platform whose build failed is skipped, the others run |
+| Integration tests (`test-integration.yml`) | called by CI, after the build of Linux | the integration tests on Linux x86_64 and arm64, with the nodes and wallet servers of `tests/docker-compose.yml` in docker |
 | Package tests (`test-packages.yml`) | called by CI, after the packages | the deb packages, installed in a clean container of each release on amd64 and armhf, and the unit tests on them: the coverage does not wait for it |
 | Coverage (`test-coverage.yml`) | called by CI, after the unit and the integration tests | merges their coverage into the reports, also when a test failed |
 | Build Linux, Build macOS, Build Windows | called by CI | the module of each platform: on Linux with the coverage, and the lint of the bindings; on macOS and Windows, the wheels (Windows has two jobs, 64 bit and 32 bit, `windows-x86_64` and `windows-x86`) |

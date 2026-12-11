@@ -66,8 +66,10 @@ The CI of each push and pull request (`.github/workflows/ci.yml`) builds the mod
 | --- | --- |
 | `unit tests / windows-x86_64`, `unit tests / windows-x86`, `unit tests / macos-15`, `unit tests / macos-26` | the unit tests, on the wheel of the platform (the 32 bit one with a 32 bit Python) |
 | `unit tests / linux-x86_64 (coverage)` | the unit tests, on the module built with coverage |
+| `unit tests / linux-arm64` | the unit tests, on the module built on an arm64 runner (a release build, no coverage) |
 | `integration tests / linux-x86_64 (coverage)` | the integration tests, with the network of `tests/docker-compose.yml`, on the module built with coverage |
-| `coverage / report` | merges the coverage of the two Linux jobs into the [reports](../coverage.md) |
+| `integration tests / linux-arm64` | the integration tests, with the same network (its images are for arm64 too), on the module built on an arm64 runner |
+| `coverage / report` | merges the coverage of the two x86_64 jobs into the [reports](../coverage.md); arm64 has none |
 | `package tests / deb <distribution> <release> (amd64)`, `package tests / deb <distribution> <release> (armhf)` | the unit tests, on the deb package of each release (resolute, noble, jammy, trixie, and bookworm outside of pull requests), installed in a clean container as a user would. They have no coverage: the module of a package is not built with it, and the reports are the ones of the Linux jobs, which do not wait for them |
 
 - The summary of each test job lists its xfail tests, and the `not_implemented` ones that pass now.

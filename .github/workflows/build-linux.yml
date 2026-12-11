@@ -1,8 +1,9 @@
 name: Build Linux
 
-# Called by ci.yml. It builds monero-project, monero-cpp and the module, the last two with the coverage on, and uploads the module
-# with the files that the coverage needs. The tests of test-unit.yml and test-integration.yml run on it. The packages of Linux are the deb ones,
-# which build-packages.yml makes.
+# Called by ci.yml. It builds monero-project, monero-cpp and the module on x86_64 and on arm64 (a runner of each), and uploads the module. On
+# x86_64 the last two are built with the coverage on, and the upload has the files that the coverage needs: it is the only build that makes the
+# coverage reports. The tests of test-unit.yml and test-integration.yml run on it. The packages of Linux are the deb ones, which
+# build-packages.yml makes.
 on:
   workflow_call:
 
@@ -12,12 +13,32 @@ permissions:
 
 jobs:
   ubuntu:
-    name: linux-x86_64
-    runs-on: ubuntu-24.04
+    name: linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            # the cpu that monero-project builds for: it builds for the one of the runner unless it is told which, and objects compiled on a
+            # runner with newer instructions, restored by ccache or shipped in a package, end in an illegal instruction on another cpu
+            monero_arch: x86-64
+            coverage: "ON"
+            ccache_key: ccache-linux-test
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            monero_arch: armv8-a
+            coverage: "OFF"
+            ccache_key: ccache-linux-arm64
+
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
+      MONERO_ARCH: ${{ matrix.monero_arch }}
+      ENABLE_COVERAGE: ${{ matrix.coverage }}
 
     steps:
       - name: Checkout repository
@@ -38,7 +59,7 @@ jobs:
       - name: Restore ccache
         uses: ./.github/actions/restore-ccache
         with:
-          key: ccache-linux-test
+          key: ${{ matrix.ccache_key }}
 
       - name: Reset ccache statistics
         run: ccache --zero-stats
@@ -62,27 +83,24 @@ jobs:
           cd external/monero-cpp/external/monero-project
           mkdir -p build/release
           cd build/release
-          # monero builds with -march=native unless it is told which cpu to build for, and objects compiled
-          # on a runner with newer instructions, restored by ccache or shipped in a package, end in an illegal
-          # instruction on another cpu
-          cmake -DSTATIC=ON -DARCH=x86-64 -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release ../../
+          cmake -DSTATIC=ON -DARCH="$MONERO_ARCH" -DBUILD_64=ON -DCMAKE_BUILD_TYPE=Release ../../
           make -j3 wallet cryptonote_protocol
           cd ../../../../../../
 
-      - name: Build monero-cpp (with coverage)
+      - name: Build monero-cpp (with coverage on x86_64)
         run: |
           cd external/monero-cpp
           mkdir -p build
           cd build
-          cmake .. -DENABLE_COVERAGE=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake .. -DENABLE_COVERAGE="$ENABLE_COVERAGE" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           # the static library only, which is the one that the module links
           cmake --build . --target monero-cpp-static --parallel 3
           cd ../../../
 
-      - name: Build the monero-python module (with coverage)
+      - name: Build the monero-python module (with coverage on x86_64)
         run: |
           mkdir -p build
-          cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+          cmake -B build -DENABLE_COVERAGE="$ENABLE_COVERAGE" -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
           # a compiler of the module takes more than 2 GB of memory: the runner has enough for 3 at once
           cmake --build build --parallel 3
 
@@ -103,7 +121,7 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         uses: ./.github/actions/save-ccache
         with:
-          key: ccache-linux-test
+          key: ${{ matrix.ccache_key }}
 
       # The module, and the .gcno that lcov reads together with the .gcda that the tests write: the ones of monero-cpp and of the module
       # are the only ones, monero-project is not built with the coverage. The tests of test-unit.yml and test-integration.yml extract it at the root of the
@@ -116,7 +134,7 @@ jobs:
       - name: Upload the Linux build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: build-linux-x86_64
+          name: build-linux-${{ matrix.arch }}
           path: linux-build.tar.gz
           # already compressed
           compression-level: 0
