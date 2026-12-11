@@ -67,7 +67,7 @@ jobs:
           submodules: recursive
 
       # the version is in one file: the wheel that CI builds is for it, and the job that tests the wheel needs the same
-      - name: Install Python (the version of .github/python-version)
+      - name: Install Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .github/python-version
@@ -75,13 +75,13 @@ jobs:
 
       # pybind11 is in them: scikit-build-core adds the site-packages of this Python to the prefix path of cmake, which finds it there. The
       # package of MSYS2 is not installed any more, with the 9 that it takes (python 3.14 among them): 19 seconds
-      - name: Install the Python build requirements (requirements-build.txt)
+      - name: Install build requirements
         shell: bash
         run: |
           python -m pip install -r requirements-build.txt
 
       # unbound is not here: the mingw64 repo dropped it, and the one that the module links comes pinned with OpenSSL, below
-      - name: Install MSYS2 and its MINGW64 packages (openssl and protobuf at the version of the repo)
+      - name: Install MSYS2 and its MINGW64 packages
         if: matrix.arch == 'x86_64'
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
@@ -103,7 +103,7 @@ jobs:
       # (without it the configure of monero-cpp fails with no build program), and expat, which unbound is built with. The rest is pinned,
       # below, make included. There is no ntldd, which nothing here runs. MSYS2 marks MINGW32 as deprecated and has no replacement for it,
       # so the warning is acknowledged
-      - name: Install MSYS2 and its MINGW32 packages (the toolchain)
+      - name: Install MSYS2 and its MINGW32 packages
         if: matrix.arch == 'x86'
         uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
@@ -158,7 +158,7 @@ jobs:
       # The packages of the repo that link to it were rebuilt (-2, -3, -4) and load its DLLs, so they go back with it: unbound and ldns
       # (libunbound.a is linked in the module, and the repo has dropped unbound: this is the only one installed), and the ones that cmake
       # runs with (curl, libarchive, hiredis, libssh2 and ngtcp2), which do not start with OpenSSL 3 otherwise
-      - name: Install OpenSSL 3.6.5 and the packages that go with it (pinned)
+      - name: Install OpenSSL 3.6.5 (pinned)
         if: matrix.arch == 'x86_64'
         run: bin/install_msys2_pins.sh openssl
 
@@ -181,14 +181,14 @@ jobs:
         if: matrix.arch == 'x86'
         run: bin/install_msys2_pins.sh ccache i686
 
-      - name: Show the versions of the MSYS2 packages
+      - name: Show MSYS2 packages versions
         if: matrix.arch == 'x86'
         run: |
           pacman -Q mingw-w64-i686-gcc mingw-w64-i686-binutils mingw-w64-i686-cmake-bootstrap mingw-w64-i686-openssl mingw-w64-i686-zeromq \
             mingw-w64-i686-libsodium mingw-w64-i686-expat mingw-w64-i686-boost mingw-w64-i686-icu mingw-w64-i686-hidapi \
             mingw-w64-i686-libusb mingw-w64-i686-protobuf mingw-w64-i686-ccache | bin/job_summary.sh "MSYS2 packages"
 
-      - name: Show the versions of the MSYS2 packages
+      - name: Show MSYS2 packages versions
         if: matrix.arch == 'x86_64'
         run: |
           pacman -Q mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils mingw-w64-x86_64-cmake mingw-w64-x86_64-openssl mingw-w64-x86_64-zeromq \
@@ -209,7 +209,7 @@ jobs:
         if: matrix.arch == 'x86'
         run: bin/install_static_deps.sh
 
-      - name: Build monero-project (static, Release)
+      - name: Build monero-project
         run: |
           cd external/monero-cpp/external/monero-project
           mkdir -p build/release
@@ -235,7 +235,7 @@ jobs:
           # the static library only, which is the one that the module links
           cmake --build . --target monero-cpp-static --parallel $(nproc)
 
-      - name: Build the monero-python wheel
+      - name: Build monero-python wheel
         run: |
           export WIN_PYTHON_EXE=$(cygpath -u "$pythonLocation/python.exe")
           export CMAKE_BUILD_PARALLEL_LEVEL=$(nproc)
@@ -255,20 +255,20 @@ jobs:
         with:
           key: ${{ matrix.ccache_key }}
 
-      - name: Repair the wheel with delvewheel
+      - name: Repair wheel (delvewheel)
         run: |
           export WIN_PYTHON_EXE=$(cygpath -u "$pythonLocation/python.exe")
           MINGW_BIN_WIN=$(cygpath -w "$MINGW_PREFIX/bin")
           "$WIN_PYTHON_EXE" -m delvewheel repair dist/*.whl -w wheelhouse --add-path "$MINGW_BIN_WIN"
 
       # the flags of the image (ASLR, DEP) and the exports of the module in the wheel that is published
-      - name: Check the hardening of the module in the wheel
+      - name: Check wheel hardening
         run: |
           export WIN_PYTHON_EXE=$(cygpath -u "$pythonLocation/python.exe")
           "$WIN_PYTHON_EXE" -m zipfile -e wheelhouse/*.whl wheel-check
           bash bin/check_pe_hardening.sh wheel-check/monero*.pyd
 
-      - name: Upload the Windows wheel
+      - name: Upload Windows wheel
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheel-windows-${{ matrix.arch }}

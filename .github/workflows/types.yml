@@ -30,7 +30,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -40,8 +40,8 @@ jobs:
             docs/mkdocs/requirements.in
 
       # pyright is the one of the requirements of the docs, with griffe, which a script of the docs imports
-      - name: Install the packages that the code imports
+      - name: Install imported packages
         run: pip install -r tests/requirements.txt -r docs/mkdocs/requirements.in
 
-      - name: Check the types
+      - name: Check types
         run: python bin/check_types.py

@@ -32,26 +32,26 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Download the Linux build (module and coverage files)
+      - name: Download Linux build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build-linux-${{ matrix.arch }}
 
       # at the root of the workspace: the module in build/, and the .gcno where the tests will write the .gcda
-      - name: Extract the Linux build
+      - name: Extract Linux build
         run: tar -xzf linux-build.tar.gz
 
       # the module is linked to shared libraries of apt, the ones of the build: the libraries only, not what it takes to build
-      - name: Install apt packages
+      - name: Install dependencies
         run: bin/install_dependencies_linux.sh test
 
-      - name: Show the versions of the apt libraries
+      - name: Show dependencies versions
         run: bin/show_versions_linux.sh | bin/job_summary.sh "apt libraries"
 
-      - name: Install the Python test requirements (tests/requirements.txt)
+      - name: Install test requirements
         run: pip3 install -r tests/requirements.txt --break-system-packages
 
-      - name: Start the test environment (2 nodes and 3 wallet rpc servers in docker)
+      - name: Set up test environment
         run: |
           read -r -a services <<< "$TEST_SERVICES"
           docker compose up -d "${services[@]}"
@@ -69,7 +69,7 @@ jobs:
           read -r -a args <<< "$PYTEST_ARGS"
           pytest --cov=tests --cov-report= --durations=25 "${args[@]}"
 
-      - name: Collect the container logs
+      - name: Collect container logs
         if: always()
         run: |
           mkdir -p container-logs
@@ -86,11 +86,11 @@ jobs:
           retention-days: 14
           path: container-logs/
 
-      - name: Stop the test environment
+      - name: Stop test environment
         if: always()
         run: docker compose down -v
 
-      - name: Upload the test logs
+      - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -99,11 +99,11 @@ jobs:
           path: test_logs/
 
       # the coverage of this shard, as lcov tracefiles. The coverage job merges them
-      - name: Capture the coverage of the module and of monero-cpp
+      - name: Capture coverage (monero-python, monero-cpp)
         if: always()
         run: bin/capture_coverage.sh
 
-      - name: Upload the coverage of the shard
+      - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

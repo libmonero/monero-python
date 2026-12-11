@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Install lcov and the Python test requirements
+      - name: Install lcov and Python test requirements
         run: |
           sudo apt-get -o Acquire::Retries=6 update
           sudo apt-get -o Acquire::Retries=6 install -y lcov
@@ -38,7 +38,7 @@ jobs:
           lcov --version
 
       # a folder for each shard, named as the artifact
-      - name: Download the coverage of the shards
+      - name: Download coverage
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: coverage-*
@@ -46,7 +46,7 @@ jobs:
 
       # --title is the label of the data, in the "Test:" row and in the title of the page, as text: genhtml escapes it. --header-title is
       # the banner at the top of every page and is written as it is, so the hash of the commit is there, as a link to the code at it, in a new tab
-      - name: Generate the python bindings coverage report
+      - name: Generate python bindings coverage report
         run: |
           args=()
           for f in shards/*/coverage.info; do args+=(-a "$f"); done
@@ -57,7 +57,7 @@ jobs:
 
       # the data of the python tests has the paths of the runner that made it: the workspace of an arm64 or an x86_64 runner, and the
       # /github/workspace of the container of armhf. They are the same files of this workspace
-      - name: Generate the python tests coverage report
+      - name: Generate python tests coverage report
         run: |
           cat > .coveragerc-merge <<EOF
           [paths]
@@ -72,7 +72,7 @@ jobs:
 
       # the code is the one of the commit of monero-cpp that the submodule points to, in its own repository: the banner links the code at
       # that commit, and at the one of monero-python that the report was made on
-      - name: Generate the monero-cpp coverage report
+      - name: Generate monero-cpp coverage report
         run: |
           args=()
           for f in shards/*/coverage_monero_cpp.info; do args+=(-a "$f"); done
@@ -83,7 +83,7 @@ jobs:
             --header-title "monero-cpp coverage @ <a href=\"${cpp_url%.git}/tree/$cpp_sha\" target=\"_blank\" rel=\"noopener\">${cpp_sha::7}</a> (monero-python <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA\" target=\"_blank\" rel=\"noopener\">${GITHUB_SHA::7}</a>)"
           lcov --summary coverage_monero_cpp.info
 
-      - name: Upload the coverage reports
+      - name: Upload coverage reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-reports-linux
@@ -96,6 +96,6 @@ jobs:
             coverage_monero_python_bindings_html/
             coverage_monero_python_tests_html/
 
-      - name: Say that the reports were made
+      - name: Mark coverage reports as made
         id: made
         run: echo "value=true" >> "$GITHUB_OUTPUT"

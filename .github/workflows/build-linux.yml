@@ -44,13 +44,13 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Install apt packages
+      - name: Install dependencies
         run: bin/install_dependencies_linux.sh
 
-      - name: Show the versions of the apt libraries
+      - name: Show dependencies versions
         run: bin/show_versions_linux.sh | bin/job_summary.sh "apt libraries"
 
-      - name: Install the Python build requirements (requirements-build.txt)
+      - name: Install build requirements (requirements-build.txt)
         run: pip3 install -r requirements-build.txt --break-system-packages
 
       - name: Restore ccache
@@ -66,7 +66,7 @@ jobs:
       # the flags of the hardening that it sources, and the system of the runner, which the libraries were built on: change it with the
       # one of runs-on. A pull request saves it too, the entries are 3 MB and the key says what is in them, so there is nothing to replace.
       # After the ccache, which the objects of both go through
-      - name: Cache the static expat and unbound
+      - name: Cache expat and unbound (static)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: static-deps
@@ -75,7 +75,7 @@ jobs:
       - name: Install expat 2.7.1 and unbound 1.22.0 (static)
         run: bin/install_static_deps.sh static-deps
 
-      - name: Build monero-project (static, Release)
+      - name: Build monero-project
         run: |
           cd external/monero-cpp/external/monero-project
           mkdir -p build/release
@@ -84,7 +84,7 @@ jobs:
           make -j3 wallet cryptonote_protocol
           cd ../../../../../../
 
-      - name: Build monero-cpp (with coverage)
+      - name: Build monero-cpp (coverage)
         run: |
           cd external/monero-cpp
           mkdir -p build
@@ -94,7 +94,7 @@ jobs:
           cmake --build . --target monero-cpp-static --parallel 3
           cd ../../../
 
-      - name: Build the monero-python module (with coverage)
+      - name: Build monero-python (coverage)
         run: |
           mkdir -p build
           cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
@@ -104,7 +104,7 @@ jobs:
       # stubgen, pinned because a new version can report more, reads the signatures that pybind11 writes in
       # the docstrings and fails on what is wrong with the bindings: a C++ type that leaked into one, a default
       # that is only a repr, a parameter with no name. The bindings are the same on every platform.
-      - name: Lint the bindings with pybind11-stubgen
+      - name: Lint bindings (pybind11-stubgen)
         env:
           PYTHONPATH: ${{ github.workspace }}/build
         run: python3 bin/lint_bindings.py
@@ -123,12 +123,12 @@ jobs:
       # The module, and the .gcno that lcov reads together with the .gcda that the tests write: the ones of monero-cpp and of the module
       # are the only ones, monero-project is not built with the coverage. The tests of test-unit.yml and test-integration.yml extract it at the root of the
       # workspace, where the paths of the .gcda are the ones that the build had.
-      - name: Package the build for the tests
+      - name: Package linux-${{ matrix.arch }} build
         run: |
           find build external/monero-cpp/build \( -name 'monero*.so' -o -name '*.gcno' \) -print0 | tar --null -czf linux-build.tar.gz -T -
           ls -l linux-build.tar.gz
 
-      - name: Upload the Linux build
+      - name: Upload linux-${{ matrix.arch }} package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-linux-${{ matrix.arch }}
@@ -164,13 +164,13 @@ jobs:
           key: ccache-linux-armhf
 
       # on the runners whose cpu can not run 32 bit arm the build is with qemu
-      - name: Use qemu for armhf if the cpu of the runner can not run it
+      - name: Set up qemu for armhf
         uses: ./.github/actions/armhf-support
         with:
           image: ${{ env.DOCKER_IMAGE }}
 
       # the workspace is mounted in it, so what the steps write (the ccache, the static libraries, the module) is in the one of the runner
-      - name: Start the build container
+      - name: Start build container
         run: |
           docker run --detach --name "$CONTAINER" --platform linux/arm/v7 \
             --volume "$PWD:/github/workspace" --workdir /github/workspace \
@@ -178,19 +178,19 @@ jobs:
             --env STATIC_DEPS_DIR=/github/workspace/static-deps \
             "$DOCKER_IMAGE" tail -f /dev/null
 
-      - name: Install apt packages
+      - name: Install dependencies
         run: docker exec "$CONTAINER" bin/install_dependencies_linux.sh
 
       # --ignore-installed: the wheel of apt (python3-pip needs it) has no RECORD file, so pip can not uninstall it to put the pinned one,
       # and stops. The runner has none of apt, the image of the container does
-      - name: Install the Python build requirements (requirements-build.txt)
+      - name: Install build requirements (requirements-build.txt)
         run: docker exec "$CONTAINER" pip3 install -r requirements-build.txt --break-system-packages --ignore-installed
 
       - name: Reset ccache statistics
         run: docker exec "$CONTAINER" ccache --zero-stats
 
       # as in the job above: the key has the script, the flags that it sources and the image
-      - name: Cache the static expat and unbound
+      - name: Cache expat and unbound (static)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: static-deps
@@ -202,10 +202,10 @@ jobs:
       - name: Build monero-project
         run: docker exec --env JOBS=3 "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-project
 
-      - name: Build monero-cpp (with coverage)
+      - name: Build monero-cpp (coverage)
         run: docker exec --env JOBS=3 --env COVERAGE=ON "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-cpp
 
-      - name: Build the monero-python module (with coverage)
+      - name: Build monero-python (coverage)
         run: |
           docker exec "$CONTAINER" bin/linux32_if_needed.sh sh -c '
             cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
@@ -223,12 +223,12 @@ jobs:
           key: ccache-linux-armhf
 
       # the module, and the .gcno that lcov reads together with the .gcda that the tests write
-      - name: Package the build for the tests
+      - name: Package linux-armhf build
         run: |
           find build external/monero-cpp/build \( -name 'monero*.so' -o -name '*.gcno' \) -print0 | tar --null -czf linux-build.tar.gz -T -
           ls -l linux-build.tar.gz
 
-      - name: Upload the Linux build
+      - name: Upload linux-armhf package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-linux-armhf

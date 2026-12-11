@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       # the token of the run, for the links to GitHub, which answers fewer requests without one
-      - name: Check the links
+      - name: Check links
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./bin/check_links.sh

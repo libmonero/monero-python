@@ -13,7 +13,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Use qemu for armhf if the cpu of the runner can not run it
+    - name: Set up qemu for armhf
       shell: bash
       env:
         DOCKER_IMAGE: ${{ inputs.image }}

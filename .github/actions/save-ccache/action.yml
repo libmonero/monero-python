@@ -14,7 +14,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Delete the previous cache
+    - name: Delete previous cache
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
@@ -27,7 +27,7 @@ runs:
         key=$(printf '%s' "$CACHE_KEY" | jq -sRr @uri)
         gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/caches?key=$key&ref=$ref" > /dev/null || true
 
-    - name: Save the cache
+    - name: Save cache
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ inputs.path }}

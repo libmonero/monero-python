@@ -24,7 +24,7 @@ jobs:
     permissions:
       actions: write # delete the caches
     steps:
-      - name: Delete the caches
+      - name: Delete caches
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

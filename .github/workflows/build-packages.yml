@@ -104,7 +104,7 @@ jobs:
           key: ccache-${{ env.PACKAGE_DIR == 'debian' && 'deb' || 'rpm' }}-${{ matrix.release }}-${{ matrix.arch }}
 
       # on the runners whose cpu can not run 32 bit arm the build is with qemu
-      - name: Use qemu for armhf if the cpu of the runner can not run it
+      - name: Set up qemu for armhf
         if: matrix.arch == 'armhf'
         uses: ./.github/actions/armhf-support
         with:
@@ -113,7 +113,7 @@ jobs:
       # One container for the steps that follow, with the workspace mounted in it: the files that they write (the ccache, the static
       # libraries, the package) are in the workspace of the runner, owned by root, and the cache actions only read them. It stays at
       # /github/workspace, where the ccache of the deb legs already was: the path is in what ccache hashes
-      - name: Start the build container
+      - name: Start build container
         env:
           # the module with -O1 (BINDINGS_O1 of CMakeLists.txt) in the snapshots, which are what main and the pull requests build, and
           # with -O3 in the packages of a release. Its objects are not the same ones in the ccache, so the build of a release compiles
@@ -127,7 +127,7 @@ jobs:
             "$DOCKER_IMAGE" tail -f /dev/null
 
       # The Build-Depends of debian/control, or the BuildRequires of the spec
-      - name: Install the build dependencies
+      - name: Install build dependencies
         env:
           SNAPSHOT: ${{ steps.version.outputs.snapshot }}
         run: docker exec "$CONTAINER" sh "$PACKAGE_DIR/build.sh" --only-deps "$SNAPSHOT"
@@ -137,7 +137,7 @@ jobs:
       # with the folder restored it only copies. The key has what they depend on: the script and the flags of the hardening that it
       # sources, and the release and architecture of the container. A pull request saves it too, the entry is 3 MB and the key says
       # what is in it, so there is nothing to replace. The package build runs the script again, which finds them in /usr/local
-      - name: Cache the static expat and unbound
+      - name: Cache expat and unbound (static)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: static-deps
@@ -162,7 +162,7 @@ jobs:
 
       # Builds the module, which scikit-build-core builds in a folder of its own and finds what the steps above built, and makes the
       # package. The ccache is 300M for the rpm and not the 500M of the other builds: see CCACHE_MAXSIZE above
-      - name: Build the module and make the package (dpkg-buildpackage or rpmbuild)
+      - name: Build monero-python package
         env:
           SNAPSHOT: ${{ steps.version.outputs.snapshot }}
         run: docker exec "$CONTAINER" sh "$PACKAGE_DIR/build.sh" --no-deps "$SNAPSHOT"
@@ -179,7 +179,7 @@ jobs:
         with:
           key: ccache-${{ env.PACKAGE_DIR == 'debian' && 'deb' || 'rpm' }}-${{ matrix.release }}-${{ matrix.arch }}
 
-      - name: Upload the package
+      - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.PACKAGE_DIR == 'debian' && format('python3-monero_{0}-1{1}1_{2}', steps.version.outputs.version, matrix.release, matrix.arch) || format('python3-monero-{0}-1.{1}.{2}', steps.version.outputs.version, env.DIST, env.RPM_ARCH) }}
@@ -193,7 +193,7 @@ jobs:
       # the repositories (rpm/check_install.sh): a library that it needs and the package does not require fails here and not on the
       # machine of a user. After the upload, so that a package that fails can be downloaded and looked at. The release needs this job
       # to succeed
-      - name: Check the package and its hardening
+      - name: Check package hardening
         run: |
           case "$PACKAGE_DIR" in
             debian)

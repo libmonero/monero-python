@@ -47,27 +47,27 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download the deb package
+      - name: Download deb package
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: python3-monero_*-1${{ matrix.release }}1_${{ matrix.arch }}
           path: packages
           merge-multiple: true
 
-      - name: Use qemu for armhf if the cpu of the runner can not run it
+      - name: Set up qemu for armhf
         if: matrix.arch == 'armhf'
         uses: ./.github/actions/armhf-support
         with:
           image: ${{ env.DOCKER_IMAGE }}
 
-      - name: Start the container of the release
+      - name: Start release container
         run: |
           docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
             --volume "$PWD:/workspace" --workdir /workspace \
             "$DOCKER_IMAGE" tail -f /dev/null
 
       # with what it depends on and nothing else of what it was built with
-      - name: Install the package
+      - name: Install monero-python package
         run: |
           docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
             apt-get -o Acquire::Retries=6 update &&
@@ -78,7 +78,7 @@ jobs:
       # 32 bit arm architecture has no wheel of it), and coverage is the newest that the Python of the release takes, which pytest-cov asks
       # for: the pinned one needs a newer Python than the 3.10 of jammy. gcc and the headers of Python are for the packages of pip that
       # have no wheel on armhf
-      - name: Install the test requirements
+      - name: Install test requirements
         run: |
           docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" sh -c '
             apt-get -o Acquire::Retries=6 install -y --no-install-recommends python3-pip python3-venv python3-yaml python3-dev gcc libc6-dev &&
@@ -90,7 +90,7 @@ jobs:
         run: |
           docker exec --env IN_CONTAINER=true "$CONTAINER" /opt/venv/bin/python -m pytest --durations=25 -m unit tests
 
-      - name: Upload the test logs
+      - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -127,14 +127,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download the rpm package
+      - name: Download rpm package
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: python3-monero-*-1.${{ env.DIST }}.${{ env.RPM_ARCH }}
           path: packages
           merge-multiple: true
 
-      - name: Start the container of the release
+      - name: Start release container
         run: |
           docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
             --volume "$PWD:/workspace" --workdir /workspace \
@@ -142,7 +142,7 @@ jobs:
 
       # hidapi, libsodium and protobuf are not in the repositories of an Enterprise Linux, they are in EPEL. The name has a digit after
       # python3-monero-, which leaves out a package of debug information if there is one
-      - name: Install the package
+      - name: Install monero-python package
         run: |
           docker exec --env RPM_ARCH "$CONTAINER" sh -c '
             . /etc/os-release
@@ -155,7 +155,7 @@ jobs:
       # as the deb ones: a virtual environment that sees the module, which is in the packages of the system, with the PyYAML of the release,
       # and the coverage that pytest-cov asks for. gcc and the headers of Python are for a package of pip that has no wheel for the Python
       # of the release
-      - name: Install the test requirements
+      - name: Install test requirements
         run: |
           docker exec "$CONTAINER" sh -c '
             bin/retry.sh dnf -y install python3-pip python3-pyyaml python3-devel gcc &&
@@ -167,7 +167,7 @@ jobs:
         run: |
           docker exec --env IN_CONTAINER=true "$CONTAINER" /opt/venv/bin/python -m pytest --durations=25 -m unit tests
 
-      - name: Upload the test logs
+      - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

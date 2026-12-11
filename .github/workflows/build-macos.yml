@@ -32,7 +32,7 @@ jobs:
         persist-credentials: false
         submodules: recursive
 
-    - name: Install brew formulae (boost@1.85, openssl@3 and the other libraries)
+    - name: Install brew formulae
       # 1 to 2 minutes. `brew install` upgrades the formulae that the image has installed and outdated, and the outdated ones that they
       # depend on: on the Intel runners, which had no bottles, it built openssl@4, xz and cmake from source for the python formula,
       # which the build does not ask to upgrade (18 minutes, the run was cancelled). Not upgrading what the image has, and
@@ -66,7 +66,7 @@ jobs:
         # they get it on the command line, and the module finds it in the environment
         echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
 
-    - name: Show the versions of the brew formulae
+    - name: Show brew formulae versions
       run: |
         {
           brew list --versions "python@$PYTHON_VERSION" boost@1.85 hidapi openssl@3 zmq libpgm expat protobuf ccache
@@ -74,7 +74,7 @@ jobs:
           clang --version | head -n 1
         } | bin/job_summary.sh "brew formulae"
 
-    - name: Create the Python virtual environment and install the build requirements (requirements-build.txt)
+    - name: Set up virtual environment and install build requirements
       run: |
         # a virtual environment: the python of brew has packages that pip can not replace, such as wheel and typing_extensions on the
         # Intel runners that this build had (they have no RECORD file), and the versions of the requirements files are pinned. The next
@@ -87,13 +87,13 @@ jobs:
     # only copies it to /usr/local. The key is the script (version, checksum, flags), the runner, and the versions of the openssl@3
     # and the expat of brew that the library was built against. A pull request saves it too, the entry is small and the key says
     # what is in it, so there is nothing to replace
-    - name: Key of the static unbound
+    - name: Compute key of unbound cache (static)
       id: unbound-key
       run: |
         brew_versions=$(brew list --versions openssl@3 expat | awk '{ printf "%s%s-%s", sep, $1, $2; sep = "_" }')
         echo "versions=$brew_versions" >> "$GITHUB_OUTPUT"
 
-    - name: Cache the static unbound
+    - name: Cache unbound (static)
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: static-deps
@@ -111,7 +111,7 @@ jobs:
     - name: Reset ccache statistics
       run: ccache --zero-stats
 
-    - name: Build monero-project (static, Release)
+    - name: Build monero-project
       run: |
         cd external/monero-cpp/external/monero-project
         mkdir -p build/release
@@ -133,7 +133,7 @@ jobs:
         cmake --build . --target monero-cpp-static --parallel 3
         cd ../../../
 
-    - name: Build the monero-python wheel
+    - name: Build monero-python wheel
       run: |
         mkdir -p build
         # the compilers of the module at once: each one takes much memory, which the arm runner has little of
@@ -151,17 +151,17 @@ jobs:
       with:
         key: ccache-${{ matrix.os }}
 
-    - name: Repair the wheel with delocate
+    - name: Repair wheel (delocate)
       run: |
         delocate-wheel -w wheelhouse -v dist/*.whl
 
     # the canary and the exports of the module in the wheel that is published
-    - name: Check the hardening of the module in the wheel
+    - name: Check wheel hardening
       run: |
         python3 -m zipfile -e wheelhouse/*.whl wheel-check
         bin/check_macho_hardening.sh wheel-check/monero*.so
 
-    - name: Upload the macOS wheel
+    - name: Upload macOS wheel
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: wheel-${{ matrix.os }}

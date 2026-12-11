@@ -39,7 +39,7 @@ jobs:
       # on GitHub (codacy/codacy-coverage-reporter, release 14.1.3, file codacy-coverage-reporter-linux.SHA512SUM). The action of
       # Codacy and its get.sh were not pinned: they change with no commit here, and they ran with the token of the project.
       # To update, set the version, download the binary and the .SHA512SUM of the release, check one against the other and write the hash
-      - name: Download the Codacy reporter
+      - name: Download Codacy reporter
         if: ${{ !cancelled() && steps.download.outcome == 'success' }}
         env:
           REPORTER_VERSION: 14.1.3
