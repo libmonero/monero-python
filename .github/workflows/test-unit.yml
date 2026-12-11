@@ -70,11 +70,13 @@ jobs:
           python -m pytest -m unit
 
       # 32 bit Windows only, and until the unit test that ends the process there (test_sign_and_verify_messages, with a "buffer overflow
-      # detected" of _FORTIFY_SOURCE in a function of monero-project) is fixed: the calls of it one by one, to see which one it is
-      - name: Diagnose the signing of messages
+      # detected" of _FORTIFY_SOURCE) is fixed. It is the call that verifies a message with a name that is not an address, which looks
+      # it up in the DNS: the first lookup of the process starts the resolver of monero-project (libunbound, built by build-windows.yml). The
+      # script runs it again in a few ways, to see in which part of the resolver it ends
+      - name: Diagnose the lookup of the DNS
         if: ${{ failure() && matrix.arch == 'x86' }}
         shell: bash
-        run: python bin/diagnose_message_signing.py || echo "the script ended with exit code $?"
+        run: python bin/diagnose_dns.py
 
   macos:
     name: ${{ matrix.os }}
