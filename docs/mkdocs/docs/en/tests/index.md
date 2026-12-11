@@ -72,6 +72,7 @@ The CI of each push and pull request (`.github/workflows/ci.yml`) builds the mod
 | `integration tests / linux-arm64` | the integration tests, with the same network (its images are for arm64 too), on the module built on an arm64 runner |
 | `coverage / report` | merges the coverage of the two x86_64 jobs into the [reports](../coverage.md); arm64 has none |
 | `package tests / deb <distribution> <release> (amd64)`, `package tests / deb <distribution> <release> (armhf)` | the unit tests, on the deb package of each release (resolute, noble, jammy, trixie, and bookworm outside of pull requests), installed in a clean container as a user would. They have no coverage: the module of a package is not built with it, and the reports are the ones of the Linux jobs, which do not wait for them |
+| `package tests / rpm <release> (amd64)`, `package tests / rpm <release> (arm64)` | the same for the rpm package of each release (fedora45, fedora44, el10), installed in a clean container of its image (with EPEL for el10). No coverage either |
 
 - The summary of each test job lists its xfail tests, and the `not_implemented` ones that pass now.
 - The logs of the tests, and of the containers for the integration tests, are artifacts of the run, for 14 days.

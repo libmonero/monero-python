@@ -53,7 +53,7 @@ jobs:
 
   # the deb and rpm packages, every release and architecture, built again for the tag
   deb-packages:
-    name: Build .deb packages
+    name: Build DEB packages
     needs: check
     uses: ./.github/workflows/build-packages.yml
     with:
@@ -63,7 +63,7 @@ jobs:
       actions: write # build-packages.yml replaces its ccache entries
 
   rpm-packages:
-    name: Build .rpm packages
+    name: Build RPM packages
     needs: check
     uses: ./.github/workflows/build-packages.yml
     with:

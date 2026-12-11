@@ -65,7 +65,7 @@ jobs:
   # the deb and rpm packages, one group for each format, which test-packages.yml tests below (the deb ones). They are built on every run: it is
   # what the tests of the packages run on
   build-deb:
-    name: build .deb packages
+    name: build DEB packages
     permissions:
       contents: read
       actions: write # build-packages.yml replaces its ccache entries
@@ -74,7 +74,7 @@ jobs:
       format: deb
 
   build-rpm:
-    name: build .rpm packages
+    name: build RPM packages
     permissions:
       contents: read
       actions: write # build-packages.yml replaces its ccache entries
@@ -111,13 +111,14 @@ jobs:
   # some runners), and a package that fails does not stop them
   test-packages:
     name: package tests
-    needs: build-deb
+    needs: [build-deb, build-rpm]
     if: ${{ !cancelled() }}
     permissions:
       contents: read
     uses: ./.github/workflows/test-packages.yml
     with:
-      packages: ${{ needs.build-deb.result == 'success' }}
+      deb: ${{ needs.build-deb.result == 'success' }}
+      rpm: ${{ needs.build-rpm.result == 'success' }}
 
   # the coverage of the unit and the integration tests of Linux, merged in the reports. It runs when a test fails too: a failing test is
   # still reported. Not when there is no build of Linux, or no test
