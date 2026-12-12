@@ -49,6 +49,10 @@ requires = [
 ]
 build-backend = "scikit_build_core.build"
 
+# the data of coverage.py, with the rest of the coverage (COVERAGE_FILE, which CI sets, goes first)
+[tool.coverage.run]
+data_file = "coverage/.coverage"
+
 [tool.scikit-build]
 # the defaults of the scikit-build-core of build-system.requires: a newer one does not change the build
 minimum-version = "build-system.requires"

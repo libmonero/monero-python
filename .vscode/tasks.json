@@ -412,7 +412,7 @@
         },
         {
             // the unit tests on the module of build/coverage/, built before by "build: monero-python module (coverage)", with the coverage of
-            // the tests, of the bindings and of monero-cpp, as in CI. The reports are in coverage_html/, which the button "Coverage" of the
+            // the tests, of the bindings and of monero-cpp, as in CI. The reports are in coverage/html/, which the button "Coverage" of the
             // status bar and the popup at the end of the task open in VS Code; Coverage Gutters shows the coverage/coverage.xml of the tests in the editor
             "label": "tests: unit (coverage)",
             "type": "shell",
@@ -606,7 +606,7 @@
             "problemMatcher": []
         },
         {
-            // the tests that failed in the last run of pytest (.pytest_cache), which the popup of a failed test task runs. None failed: no
+            // the tests that failed in the last run of pytest (.cache/pytest), which the popup of a failed test task runs. None failed: no
             // tests run, and the exit code is 5
             "label": "tests: rerun failed",
             "type": "shell",

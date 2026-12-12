@@ -30,7 +30,7 @@ builds it again. Run the tests with `PYTHONPATH=build/coverage pytest -m unit`, 
 ## The reports in one command
 
 `bin/pytest_coverage.sh` runs pytest on the module of `build/coverage/`, with what you give it, and makes the three reports with the commands
-below (`bin/capture_coverage.sh` is the one of CI) in `coverage_html/`:
+below (`bin/capture_coverage.sh` is the one of CI) in `coverage/html/`:
 
 ```bash
 ./bin/pytest_coverage.sh -m unit
@@ -38,7 +38,7 @@ below (`bin/capture_coverage.sh` is the one of CI) in `coverage_html/`:
 KEEP=1 ./bin/pytest_coverage.sh -m integration            # adds the run to what the earlier ones covered
 ```
 
-`coverage_html/index.html` links the report of the tests, the one of the bindings and, if monero-cpp was built with the coverage, the one of
+`coverage/html/index.html` links the report of the tests, the one of the bindings and, if monero-cpp was built with the coverage, the one of
 monero-cpp, each with its share of lines. Without `KEEP=1` a run starts from nothing, and with it the unit tests and then the integration
 ones are in one report, as in CI. `coverage/coverage.xml` is the one of the tests, for the editor (Coverage Gutters); the lcov tracefiles (`coverage.info`, `coverage_monero_cpp.info`) are in `coverage/` too. `PYTHON` and `BUILD_DIR` are the
 interpreter and the folder of the module, if they are not the `.venv` and `build/coverage`. It needs `lcov`, which has `genhtml`.

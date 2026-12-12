@@ -55,4 +55,4 @@ pytest --ff                 # the ones that failed first, then the others
 pytest --sw                 # stepwise: stop at a failure, and start from it the next time
 ```
 
-`--lf`, `--ff` and `--sw` read `.pytest_cache`, which `./bin/cleanup_test_environment.sh` removes.
+`--lf`, `--ff` and `--sw` read `.cache/pytest`, which `./bin/cleanup_test_environment.sh` removes.

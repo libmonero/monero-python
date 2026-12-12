@@ -23,7 +23,7 @@ tests on it (**Unit Tests → Coverage**, the task `tests: unit (coverage)`). Wh
 Coverage** shows the report in a tab of VS Code, and **Open in Browser** in the browser of the system. The **Coverage** button of the
 status bar, which shows while the report exists, opens it again later.
 
-The report is the page `coverage_html/index.html`, which links one report for each of the tests (`tests/`, with coverage.py), of the
+The report is the page `coverage/html/index.html`, which links one report for each of the tests (`tests/`, with coverage.py), of the
 bindings (`src/cpp`) and of monero-cpp, with the share of lines of each; the last one is there only if monero-cpp was built with the
 coverage too, as the build of the module does. [Local Coverage](../running/coverage.md) has the commands behind it, and how to add the
 integration tests to the same report.

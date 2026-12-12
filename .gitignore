@@ -15,7 +15,6 @@ build/*
 static-deps
 dist
 __pycache__
-.pytest_cache
 .venv
 _CPack_Packages
 *.deb

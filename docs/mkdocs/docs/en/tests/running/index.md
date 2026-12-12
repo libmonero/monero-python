@@ -57,5 +57,5 @@ pytest -m integration       # the integration tests, about 45 minutes
 ./bin/cleanup_test_environment.sh
 ```
 
-It removes the containers with their volumes, the wallets of `test_wallets/`, the logs, `.pytest_cache` and the `__pycache__`
+It removes the containers with their volumes, the wallets of `test_wallets/`, the logs, `.cache/pytest` and the `__pycache__`
 folders of the project.

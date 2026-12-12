@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs pytest on the module built with the coverage (ENABLE_COVERAGE, in build/coverage/), and makes the HTML reports of what the run covered
-# in coverage_html/, from the same tracefiles that CI merges (bin/capture_coverage.sh):
+# in coverage/html/, from the same tracefiles that CI merges (bin/capture_coverage.sh):
 #
 #   ./bin/pytest_coverage.sh -m unit
 #   ./bin/pytest_coverage.sh -m integration tests/wallet
@@ -12,7 +12,7 @@
 #   KEEP        1 adds the run to what the earlier ones covered, as the unit tests and then the integration ones in a report; by default each
 #               run starts from nothing
 #
-# coverage_html/index.html links the reports, each one in a folder of its own:
+# coverage/html/index.html links the reports, each one in a folder of its own:
 #
 #   tests/        the Python code of the tests, with coverage.py
 #   bindings/     the C++ code of the bindings, with gcov and lcov
@@ -28,7 +28,7 @@ cd "$root" || exit 1
 
 build_dir=${BUILD_DIR:-build/coverage}
 monero_cpp_dir=external/monero-cpp/build
-out=coverage_html
+out=coverage/html
 if [ -z "${PYTHON:-}" ]; then
     if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
 fi

@@ -1,4 +1,4 @@
-// The coverage report that "tests: unit (coverage)" makes in coverage_html/ (bin/pytest_coverage.sh): the button "Coverage" of the status bar, which
+// The coverage report that "tests: unit (coverage)" makes in coverage/html/ (bin/pytest_coverage.sh): the button "Coverage" of the status bar, which
 // shows once there is one and opens it in VS Code, and the buttons of the popup at the end of the task. VS Code opens a report with the
 // Simple Browser, from a server that this extension runs on the loopback address, since the pages link each other and a webview does not follow them.
 
@@ -11,7 +11,7 @@ const running = require('./running');
 
 // the task that makes the report
 const TASK = 'tests: unit (coverage)';
-const FOLDER = 'coverage_html';
+const FOLDER = 'coverage/html';
 const COMMAND = 'moneroPython.openCoverage';
 
 let index;
