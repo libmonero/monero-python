@@ -14,7 +14,7 @@ class MoneroRpcConnection(SerializableStruct):
     zmq_uri: str | None
     """ZMQ connection uri."""
     timeout_ms: int | None
-    """Connection timeout (milliseconds): `None` waits the default of 3 minutes."""
+    """Connection timeout (milliseconds, from 0 to 2**32 - 1): `None` waits the default of 3 minutes, 0 never times out."""
     ssl_verify: bool
     """Verify the TLS certificate and the hostname of https connections (default true)."""
     uri: str | None
@@ -98,7 +98,7 @@ class MoneroRpcConnection(SerializableStruct):
         :param str proxy_uri: proxy uri.
         :param str zmq_uri: ZMQ uri.
         :param int priority: priority of the connection.
-        :param int|None timeout_ms: connection timeout in milliseconds.
+        :param int|None timeout_ms: connection timeout in milliseconds, from 0 to 2**32 - 1 (default `None`: 3 minutes, 0 never times out).
         """
         ...
 

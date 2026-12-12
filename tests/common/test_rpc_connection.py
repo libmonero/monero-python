@@ -445,3 +445,46 @@ class TestMoneroRpcConnectionRequests(BaseTestClass):
         assert len(results) == num_threads
         # one at a time, they would take num_threads * delay
         assert elapsed < delay * (num_threads - 1), f"{num_threads} requests of {delay} s took {elapsed:.2f} s"
+
+
+@pytest.mark.unit
+class TestMoneroRpcConnectionTimeout(BaseTestClass):
+    """Rpc connection timeout unit tests."""
+
+    # Can set the timeout and go back to the default with None, like the constructor
+    def test_timeout_ms_setter(self) -> None:
+        connection: MoneroRpcConnection = MoneroRpcConnection("http://127.0.0.1:28081")
+        assert connection.timeout_ms is None
+        connection.timeout_ms = 5000
+        assert connection.timeout_ms == 5000
+        connection.timeout_ms = None
+        assert connection.timeout_ms is None
+        # 0 never times out and is not the default
+        connection.timeout_ms = 0
+        assert connection.timeout_ms == 0
+        connection.timeout_ms = 2**32 - 1
+        assert connection.timeout_ms == 2**32 - 1
+
+    # Can reject a timeout that does not fit in 32 bits, which the constructor rejects too, and keep the one that is set
+    @pytest.mark.parametrize("timeout_ms", [2**32, 2**32 + 5000, 2**64, -1])
+    def test_timeout_ms_out_of_range(self, timeout_ms: int) -> None:
+        with pytest.raises(TypeError):
+            MoneroRpcConnection("http://127.0.0.1:28081", timeout_ms=timeout_ms)
+        connection: MoneroRpcConnection = MoneroRpcConnection("http://127.0.0.1:28081", timeout_ms=5000)
+        with pytest.raises(TypeError):
+            connection.timeout_ms = timeout_ms
+        assert connection.timeout_ms == 5000
+
+    # Can apply the timeout of the connection to its requests, until it is set back to None
+    def test_timeout_ms_applies_to_the_requests(self) -> None:
+        with FakeRawRpcServer(response_delay=0.5) as server:
+            server.set_response("/json_rpc", {"jsonrpc": "2.0", "id": "0", "result": {"status": "OK"}})
+            connection: MoneroRpcConnection = MoneroRpcConnection(server.uri)
+
+            connection.timeout_ms = 100
+            with pytest.raises(MoneroError, match=r"Network error: no response from .* \(timeout: 100ms\)"):
+                connection.send_json_request("get_info")
+
+            # None is the timeout of 3 minutes again, not a timeout of 0
+            connection.timeout_ms = None
+            assert connection.send_json_request("get_info") == {"status": "OK"}
