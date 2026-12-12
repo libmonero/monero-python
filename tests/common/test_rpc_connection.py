@@ -358,6 +358,34 @@ class TestMoneroRpcConnectionRequests(BaseTestClass):
         else:
             assert request == parameters
 
+    # Can refuse the parameters that JSON cannot hold, instead of sending them changed or without them
+    @pytest.mark.parametrize("kind", ["json", "path", "binary"])
+    @pytest.mark.parametrize("parameters", [
+        {"a": float("nan")}, {"a": float("inf")}, {"nested": [{"a": [-float("inf")]}]},
+        {"a": 2**64}, {"a": 2**70}, {"a": -2**63 - 1}, {"nested": [{"a": [2**100]}]},
+    ], ids=["nan", "inf", "nested inf", "2**64", "2**70", "below int64", "nested 2**100"])
+    def test_send_request_refuses_parameters_that_json_cannot_hold(self, kind: str, parameters: dict[str, Any]) -> None:
+        method, path, response = REQUESTS[kind]
+        with FakeRawRpcServer() as server:
+            server.set_response(path, response)
+            with pytest.raises(ValueError):
+                get_sender(MoneroRpcConnection(server.uri), kind)(method, parameters)
+            assert server.requests == []
+
+    # Can send the integers at the limits of 64 bits as they are
+    @pytest.mark.parametrize("kind", ["json", "path"])
+    def test_send_request_integers_at_the_limits(self, kind: str) -> None:
+        method, path, response = REQUESTS[kind]
+        parameters: dict[str, Any] = {"min": -2**63, "max": 2**64 - 1, "list": [0, -1, 2**63], "float": 1.5}
+        with FakeRawRpcServer() as server:
+            server.set_response(path, response)
+            get_sender(MoneroRpcConnection(server.uri), kind)(method, parameters)
+            body: bytes = server.requests[-1][1]
+        sent: Any = json.loads(body)
+        sent = sent["params"] if kind == "json" else sent
+        assert sent == parameters
+        assert all(type(value) is int for value in (sent["min"], sent["max"], *sent["list"]))
+
     # Can raise the error of a response with its code and message
     @pytest.mark.parametrize("kind", ["json", "path"])
     def test_send_request_raises_the_error_response(self, kind: str) -> None:

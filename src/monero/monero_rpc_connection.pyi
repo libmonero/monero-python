@@ -190,6 +190,7 @@ class MoneroRpcConnection(SerializableStruct):
         :returns object | None: the result of the response, `None` if it has none.
         :raises MoneroRpcError: if the response is an error, with its code and message.
         :raises MoneroError: if the server does not answer, or the response is not valid JSON.
+        :raises ValueError: if the parameters have a NaN or an infinity, or an integer that does not fit in 64 bits, which JSON cannot hold: nothing is sent.
         """
         ...
 
@@ -205,6 +206,7 @@ class MoneroRpcConnection(SerializableStruct):
         :returns object | None: the response, `None` if it is a JSON-RPC one.
         :raises MoneroRpcError: if the response is an error, with its code and message.
         :raises MoneroError: if the server does not answer, or the response is not valid JSON.
+        :raises ValueError: if the parameters have a NaN or an infinity, or an integer that does not fit in 64 bits, which JSON cannot hold: nothing is sent.
         """
         ...
 
@@ -216,6 +218,7 @@ class MoneroRpcConnection(SerializableStruct):
         :param object|None parameters: are the request parameters (default `None`).
         :param int|None timeout_ms: request timeout in milliseconds.
         :returns bytes | None: the request's deserialized binary response.
+        :raises ValueError: if the parameters have a NaN or an infinity, or an integer that does not fit in 64 bits: nothing is sent.
         """
         ...
 

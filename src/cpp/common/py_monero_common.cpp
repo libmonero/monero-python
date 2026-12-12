@@ -165,7 +165,32 @@ py::str PyGenUtils::repr(const py::object& self, const std::string& json) {
 
 PyMoneroRequestParams::PyMoneroRequestParams(const boost::optional<py::object>& py_params) {
   if (py_params == boost::none || py_params->is_none()) return;
-  m_json = py::module_::import("json").attr("dumps")(py_params.get()).cast<std::string>();
+  py::module_ json = py::module_::import("json");
+
+  // NaN and infinity are not JSON: dumps writes them as NaN, which rapidjson does not parse, and the parameters would all be lost
+  m_json = json.attr("dumps")(py_params.get(), py::arg("allow_nan") = false).cast<std::string>();
+
+  // an integer that is not an int64 or a uint64 would be parsed by rapidjson as a double, and sent as one, changed: it is refused. The
+  // numbers are checked as they are parsed back, as they are written, so that the ones of any depth are
+  auto check_int = py::cpp_function([](const std::string& digits) {
+    py::object value = py::reinterpret_steal<py::object>(PyLong_FromString(digits.c_str(), nullptr, 10));
+    if (!value) throw py::error_already_set();
+    PyLong_AsLongLong(value.ptr());
+    if (PyErr_Occurred()) {
+      PyErr_Clear();
+      PyLong_AsUnsignedLongLong(value.ptr());
+      if (PyErr_Occurred()) {
+        PyErr_Clear();
+        throw py::value_error("The integer " + digits + " of the parameters of the request does not fit in 64 bits");
+      }
+    }
+    return value;
+  });
+  json.attr("loads")(*m_json, py::arg("parse_int") = check_int);
+
+  rapidjson::Document doc;
+  doc.Parse(m_json->c_str());
+  if (doc.HasParseError()) throw monero_error("The parameters of the request are not valid JSON");
 }
 
 rapidjson::Value PyMoneroRequestParams::to_rapidjson_val(rapidjson::Document::AllocatorType& allocator) const {
