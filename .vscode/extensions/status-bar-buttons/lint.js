@@ -142,7 +142,7 @@ function report({ name, sources, log }, exitCode) {
 
 function activate(context) {
     createMenuButton(context, {
-        priority: 50.1,
+        priority: 49.9,
         name: 'Lint',
         key: 'lint',
         command: COMMAND,

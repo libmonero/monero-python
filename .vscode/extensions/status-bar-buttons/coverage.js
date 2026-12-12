@@ -73,7 +73,7 @@ function activate(context) {
     index = path.join(folder.uri.fsPath, FOLDER, 'index.html');
     server = createServer(path.join(folder.uri.fsPath, FOLDER));
 
-    const show = createButton(context, 49.8, 'Coverage');
+    const show = createButton(context, 50.0, 'Coverage');
     function render() {
         const made = madeAt();
         show({

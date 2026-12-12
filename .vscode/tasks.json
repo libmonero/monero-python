@@ -37,7 +37,7 @@
         {
             // monero-project and monero-cpp, which the builds of the module run first: it builds only what changed, as after an update of
             // the submodules. Without the coverage, and with the type of build that "monero-cpp with debug info" left in the cache, if run
-            // The builds run as many compilers at once as bin/monero_jobs.sh says: the number of the button Jobs of the status bar, else
+            // The builds run as many compilers at once as bin/monero_jobs.sh says: the number of the Jobs entry of the menu of the button Build, else
             // MONERO_JOBS, else 3, because one compiler of monero takes up to 1.5 GB of memory. They run at a low priority (nice), so
             // the machine stays usable. On Windows, where these commands are not, they are the plain ones
             "label": "build: monero-cpp",

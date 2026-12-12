@@ -1,9 +1,11 @@
-// The button "Build", whose menu builds, rebuilds or cleans one of the variants of the module of .vscode/tasks.json, and the end of every build: a popup with the
+// The button "Build", whose menu builds, rebuilds or cleans one of the variants of the module of .vscode/tasks.json, and has the number of jobs and the docs, and the end of every build: a popup with the
 // result and the time of the ones that failed or that were long, and the tests of the Testing panel read again after a build of the
 // module, which they can not import while it is linked.
 
 const vscode = require('vscode');
 const ccache = require('./ccache');
+const docs = require('./docs');
+const jobs = require('./jobs');
 const memory = require('./memory');
 const { createActionMenu, createMenuButton } = require('./menu');
 const { reportFailure, reportSuccess } = require('./report');
@@ -94,18 +96,30 @@ const BUILDS = [
 let lastCcache;
 
 function activate(context) {
-    createMenuButton(context, {
+    const render = createMenuButton(context, {
         priority: 50.4,
         name: 'Build',
         command: 'moneroPython.build',
         icon: 'gear',
         items: BUILDS,
-        menu: createActionMenu(context, { key: 'build', title: 'Build', actions: ACTIONS, targets: TARGETS, tasks: BUILDS.map(build => build.task) }),
-        tooltip: 'build, rebuild or clean the module, for the tests, the debugger, the coverage or the thread sanitizer',
-        footer: () => (lastCcache ? `\n\nLast build: ${lastCcache}` : ''),
+        menu: createActionMenu(context, {
+            key: 'build',
+            title: 'Build',
+            actions: ACTIONS,
+            targets: TARGETS,
+            tasks: BUILDS.map(build => build.task),
+            // after the actions: the number of compilers, and the docs
+            extras: () => [jobs.entry(), docs.entry()].filter(Boolean),
+        }),
+        tooltip: 'build, rebuild or clean the module, for the tests, the debugger, the coverage or the thread sanitizer; the menu also has the number of jobs and the docs',
+        footer: () => `${lastCcache ? `\n\nLast build: ${lastCcache}` : ''}${jobs.footer()}${docs.footer()}`,
         busyText: build => build.busy,
         busyTooltip: build => `${build.name}: ${build.description}`,
+        // the docs that are built, which the button stops with a click
+        otherBusy: docs.busy,
     });
+    // a new number of jobs
+    jobs.onChange(render);
 
     // a clean is quick: only a failure is worth a popup
     running.onResult(/^clean: /, ({ name, exitCode, time }) => {

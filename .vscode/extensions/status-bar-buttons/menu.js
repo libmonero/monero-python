@@ -46,15 +46,26 @@ function createMenu(context, { key, title, placeHolder, items }) {
 //   actions  [{ id, name, description, icon }]
 //   targets  [{ name, description, icon, tasks: { <action id>: task } }]
 //   tasks    the tasks of the button, which a task of another button may not wait for
-function createActionMenu(context, { key, title, actions, targets, tasks }) {
+//   extras   a function of the entries that follow the actions, for what is not an action on a variant: [{ label, description, run }]
+function createActionMenu(context, { key, title, actions, targets, tasks, extras }) {
     const stateKey = `lastTarget.${key}`;
     const last = () => targets.find(target => target.name === context.workspaceState.get(stateKey));
 
     async function choose() {
-        const action = (await vscode.window.showQuickPick(
-            actions.map(action => ({ label: `$(${action.icon}) ${action.name}`, description: action.description, action })),
+        const entries = extras?.() ?? [];
+        const first = await vscode.window.showQuickPick(
+            [
+                ...actions.map(action => ({ label: `$(${action.icon}) ${action.name}`, description: action.description, action })),
+                ...(entries.length > 0 ? [{ label: '', kind: vscode.QuickPickItemKind.Separator }] : []),
+                ...entries.map(entry => ({ label: entry.label, description: entry.description, entry })),
+            ],
             { title, placeHolder: 'What to do' },
-        ))?.action;
+        );
+        if (first?.entry) {
+            await first.entry.run();
+            return;
+        }
+        const action = first?.action;
         if (!action) {
             return;
         }
@@ -92,10 +103,12 @@ function createActionMenu(context, { key, title, actions, targets, tasks }) {
 //   command    the id of the command of its menu
 //   tooltip    what it does, to which the last choice is added; footer() adds more
 //   busyText   the text next to the spinning icon, by default the name and the one of the task, but not "All"
+//   otherBusy  a function of what the button shows while something that is not one of its tasks runs, as the docs that are built:
+//              { text, tooltip, command }, or nothing
 //   failed     the task that failed, by default the last of its tasks that ended if it failed
 //   menu       its menu, by default the one of createMenu on the items
 // Returns the function that renders it, for what changes with no task that starts or ends.
-function createMenuButton(context, { priority, name, key, command, icon, placeHolder, items, tooltip, footer, busyText, busyTooltip, failed, menu: customMenu }) {
+function createMenuButton(context, { priority, name, key, command, icon, placeHolder, items, tooltip, footer, busyText, busyTooltip, failed, otherBusy, menu: customMenu }) {
     const show = createButton(context, priority, name);
     const menu = customMenu ?? createMenu(context, { key, title: name, placeHolder, items });
     const tasks = items.map(item => item.task);
@@ -103,11 +116,12 @@ function createMenuButton(context, { priority, name, key, command, icon, placeHo
     const render = () => {
         const busy = items.find(item => running.isRunning(item.task));
         const text = busyText ?? (item => (item.name === 'All' ? name : `${name} ${item.name}`));
+        const other = busy ? undefined : otherBusy?.();
         show({
-            text: busy ? `$(sync~spin) ${text(busy)}` : `$(${icon}) ${name}`,
-            tooltip: busy ? (busyTooltip ?? (item => item.description))(busy) : `${tooltip}${menu.hint()}${footer?.() ?? ''}`,
-            command: busy ? running.runCommand(name, busy.task) : command,
-            waitsFor: busy ? undefined : running.blocker(tasks),
+            text: busy ? `$(sync~spin) ${text(busy)}` : other ? other.text : `$(${icon}) ${name}`,
+            tooltip: busy ? (busyTooltip ?? (item => item.description))(busy) : other ? other.tooltip : `${tooltip}${menu.hint()}${footer?.() ?? ''}`,
+            command: busy ? running.runCommand(name, busy.task) : other ? other.command : command,
+            waitsFor: busy || other ? undefined : running.blocker(tasks),
             failed: failed ? failed() : running.failure(tasks),
         });
     };

@@ -1,7 +1,7 @@
 // The memory that is left while a build runs, on Linux: a button next to Build that shows it every 2 seconds, yellow when it is low and
 // red when it is very low. A click does nothing: when it is very low, once for each time, a popup asks whether to stop the build or to
 // change the jobs, before the machine swaps until it freezes or earlyoom kills a compiler. The lowest value of each build goes to the
-// popup of its end, to choose the number of jobs of the button Jobs.
+// popup of its end, to choose the number of jobs of the menu of the button Build.
 
 const fs = require('fs');
 const vscode = require('vscode');

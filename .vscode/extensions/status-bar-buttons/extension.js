@@ -20,6 +20,8 @@ function activate(context) {
     running.activate(context);
     ccache.init(context);
     docker.activate(context);
+    // before Build, whose button shows the jobs and the docs
+    jobs.activate(context);
     docs.activate(context);
     lint.activate(context);
     tests.activate(context);
@@ -27,7 +29,6 @@ function activate(context) {
     venv.activate(context);
     builds.activate(context);
     ccacheView.activate(context);
-    jobs.activate(context);
     memory.activate(context);
 }
 

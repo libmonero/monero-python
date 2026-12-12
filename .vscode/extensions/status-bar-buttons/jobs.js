@@ -1,12 +1,12 @@
-// The button Jobs: how many compilers the builds of .vscode/tasks.json run at once. The choice is written in .cache/monero-jobs, which
-// bin/monero_jobs.sh reads before MONERO_JOBS and before 3, so it applies from the next build, with no reload and with no change of
-// the settings. The button waits while a build runs, as the others. The tasks of Windows run 3 jobs, and have no button.
+// The setting Jobs of the button Build: how many compilers the builds of .vscode/tasks.json run at once. The choice is written in
+// .cache/monero-jobs, which bin/monero_jobs.sh reads before MONERO_JOBS and before 3, so it applies from the next build, with no
+// reload and with no change of the settings. It can not be changed while a build runs. The tasks of Windows run 3 jobs, and have no
+// setting.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const vscode = require('vscode');
-const { createButton } = require('./button');
 const running = require('./running');
 
 const COMMAND = 'moneroPython.setJobs';
@@ -57,109 +57,126 @@ async function askNumber(now) {
     return whole(value);
 }
 
+// the folder of the workspace and the file of the choice, once it is active; undefined on Windows
+let file;
+const listeners = [];
+
+const available = () => file !== undefined;
+
+const fromFile = () => {
+    try {
+        return whole(fs.readFileSync(file, 'utf8').split('\n')[0]);
+    } catch {
+        return undefined;
+    }
+};
+// the one of the settings of the terminal, where the docs say to put it, or of the environment of VS Code
+const fromEnvironment = () => {
+    const key = process.platform === 'darwin' ? 'osx' : 'linux';
+    return whole(vscode.workspace.getConfiguration('terminal.integrated.env').get(key)?.MONERO_JOBS) ?? whole(process.env.MONERO_JOBS);
+};
+// the same order as bin/monero_jobs.sh
+function current() {
+    const chosen = fromFile();
+    if (chosen) {
+        return { jobs: chosen, source: 'the button' };
+    }
+    const environment = fromEnvironment();
+    return environment ? { jobs: environment, source: 'MONERO_JOBS' } : { jobs: DEFAULT, source: 'the default' };
+}
+
+const changed = () => listeners.forEach(listener => listener());
+
+// the number that the choice says, to write; null to remove the file; undefined if there is none
+async function resolve(choice, now) {
+    if (choice.reset) {
+        return null;
+    }
+    return choice.other ? askNumber(now) : choice.jobs;
+}
+
+function choose() {
+    const { jobs: now } = current();
+    const { items, placeholder } = menuItems(now, fromFile() !== undefined);
+    const pick = vscode.window.createQuickPick();
+    pick.title = 'Compilers at once in the builds';
+    pick.placeholder = placeholder;
+    pick.items = items;
+    pick.activeItems = items.filter(item => item.jobs === now);
+    pick.onDidAccept(async () => {
+        const [choice] = pick.selectedItems;
+        pick.hide();
+        if (!choice) {
+            return;
+        }
+        // a build may have started while the menu was open
+        const building = running.runningMatching(BUILD)[0];
+        if (building) {
+            vscode.window.showWarningMessage(`Jobs waits for "${building}" to end`);
+            return;
+        }
+        const jobs = await resolve(choice, now);
+        if (jobs === undefined) {
+            return;
+        }
+        if (jobs === null) {
+            fs.rmSync(file, { force: true });
+        } else {
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, `${jobs}\n`);
+        }
+        changed();
+        vscode.window.setStatusBarMessage(`Builds run ${jobsText(current().jobs)} from the next one`, 4000);
+    });
+    pick.onDidHide(() => pick.dispose());
+    pick.show();
+}
+
+// for the menu of Build: nothing on Windows
+function entry() {
+    if (!available()) {
+        return undefined;
+    }
+    const { jobs, source } = current();
+    return {
+        label: `$(dashboard) Jobs: ${jobs}`,
+        description: `compilers at once in the builds (${source}), from the next build`,
+        run: choose,
+    };
+}
+
+// for the tooltip of Build
+function footer() {
+    if (!available()) {
+        return '';
+    }
+    const { jobs, source } = current();
+    return `\n\nThe builds run ${jobs} ${jobs === 1 ? 'compiler' : 'compilers'} at once (${source}). Change it in the menu, from the next build.`;
+}
+
+const onChange = listener => listeners.push(listener);
+
 function activate(context) {
     if (process.platform === 'win32') {
         return;
     }
     const cwd = vscode.workspace.workspaceFolders[0].uri.fsPath;
-    const file = path.join(cwd, '.cache', 'monero-jobs');
-    const show = createButton(context, 50.38, 'Jobs');
-
-    const fromFile = () => {
-        try {
-            return whole(fs.readFileSync(file, 'utf8').split('\n')[0]);
-        } catch {
-            return undefined;
-        }
-    };
-    // the one of the settings of the terminal, where the docs say to put it, or of the environment of VS Code
-    const fromEnvironment = () => {
-        const key = process.platform === 'darwin' ? 'osx' : 'linux';
-        return whole(vscode.workspace.getConfiguration('terminal.integrated.env').get(key)?.MONERO_JOBS) ?? whole(process.env.MONERO_JOBS);
-    };
-    // the same order as bin/monero_jobs.sh
-    function current() {
-        const chosen = fromFile();
-        if (chosen) {
-            return { jobs: chosen, source: 'the button' };
-        }
-        const environment = fromEnvironment();
-        return environment ? { jobs: environment, source: 'MONERO_JOBS' } : { jobs: DEFAULT, source: 'the default' };
-    }
-
-    function render() {
-        const { jobs, source } = current();
-        const compilers = jobs === 1 ? 'compiler' : 'compilers';
-        show({
-            text: `$(dashboard) Jobs ${jobs}`,
-            tooltip: `The builds run ${jobs} ${compilers} at once (${source}). Click to change it, from the next build.`,
-            command: COMMAND,
-            // the build that runs keeps its own number: a change now would look as if it applied to it
-            waitsFor: running.runningMatching(BUILD)[0],
-        });
-    }
-
-    // the number that the choice says, to write; null to remove the file; undefined if there is none
-    async function resolve(choice, now) {
-        if (choice.reset) {
-            return null;
-        }
-        return choice.other ? askNumber(now) : choice.jobs;
-    }
-
-    function choose() {
-        const { jobs: now } = current();
-        const { items, placeholder } = menuItems(now, fromFile() !== undefined);
-        const pick = vscode.window.createQuickPick();
-        pick.title = 'Compilers at once in the builds';
-        pick.placeholder = placeholder;
-        pick.items = items;
-        pick.activeItems = items.filter(item => item.jobs === now);
-        pick.onDidAccept(async () => {
-            const [choice] = pick.selectedItems;
-            pick.hide();
-            if (!choice) {
-                return;
-            }
-            // a build may have started while the menu was open
-            const building = running.runningMatching(BUILD)[0];
-            if (building) {
-                vscode.window.showWarningMessage(`Jobs waits for "${building}" to end`);
-                return;
-            }
-            const jobs = await resolve(choice, now);
-            if (jobs === undefined) {
-                return;
-            }
-            if (jobs === null) {
-                fs.rmSync(file, { force: true });
-            } else {
-                fs.mkdirSync(path.dirname(file), { recursive: true });
-                fs.writeFileSync(file, `${jobs}\n`);
-            }
-            render();
-            vscode.window.setStatusBarMessage(`Builds run ${jobsText(current().jobs)} from the next one`, 4000);
-        });
-        pick.onDidHide(() => pick.dispose());
-        pick.show();
-    }
+    file = path.join(cwd, '.cache', 'monero-jobs');
 
     // a terminal, or another window, may write it
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(cwd, '.cache/monero-jobs'));
-    running.onChange(render);
     context.subscriptions.push(
         vscode.commands.registerCommand(COMMAND, choose),
         watcher,
-        watcher.onDidCreate(render),
-        watcher.onDidChange(render),
-        watcher.onDidDelete(render),
+        watcher.onDidCreate(changed),
+        watcher.onDidChange(changed),
+        watcher.onDidDelete(changed),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration('terminal.integrated.env')) {
-                render();
+                changed();
             }
         }),
     );
-    render();
 }
 
-module.exports = { activate };
+module.exports = { activate, entry, footer, onChange };
