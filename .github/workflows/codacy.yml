@@ -57,7 +57,7 @@ jobs:
           # the commit that CI ran on, which is the head of the pull request. A manual run has no workflow_run
           COMMIT_UUID: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          ./codacy-coverage-reporter report --language python --coverage-reports coverage.xml --partial --commit-uuid "$COMMIT_UUID"
-          ./codacy-coverage-reporter report --language cpp --coverage-reports coverage.info --partial --commit-uuid "$COMMIT_UUID"
-          ./codacy-coverage-reporter report --language c --coverage-reports coverage.info --partial --commit-uuid "$COMMIT_UUID"
+          ./codacy-coverage-reporter report --language python --coverage-reports coverage/coverage.xml --partial --commit-uuid "$COMMIT_UUID"
+          ./codacy-coverage-reporter report --language cpp --coverage-reports coverage/coverage.info --partial --commit-uuid "$COMMIT_UUID"
+          ./codacy-coverage-reporter report --language c --coverage-reports coverage/coverage.info --partial --commit-uuid "$COMMIT_UUID"
           ./codacy-coverage-reporter final --commit-uuid "$COMMIT_UUID"

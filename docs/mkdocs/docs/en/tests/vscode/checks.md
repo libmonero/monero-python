@@ -28,5 +28,5 @@ bindings (`src/cpp`) and of monero-cpp, with the share of lines of each; the las
 coverage too, as the build of the module does. [Local Coverage](../running/coverage.md) has the commands behind it, and how to add the
 integration tests to the same report.
 
-The task writes `coverage.xml` too. With Coverage Gutters, **Coverage Gutters: Display Coverage** (or **Watch**) colors the lines of the
+The task writes `coverage/coverage.xml` too. With Coverage Gutters, **Coverage Gutters: Display Coverage** (or **Watch**) colors the lines of the
 tests that the run covered, in the editor.

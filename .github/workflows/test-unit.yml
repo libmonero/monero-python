@@ -220,8 +220,8 @@ jobs:
           # only for the coverage job, and for its reruns
           retention-days: 7
           path: |
-            coverage.info
-            coverage_monero_cpp.info
+            coverage/coverage.info
+            coverage/coverage_monero_cpp.info
             pytest-coverage-unit-${{ matrix.arch }}
 
   # The module that build-linux.yml built for 32 bit arm, in a clean container of the image that it was built in, as test-packages.yml runs
@@ -301,6 +301,6 @@ jobs:
           name: coverage-unit-armhf
           retention-days: 7
           path: |
-            coverage.info
-            coverage_monero_cpp.info
+            coverage/coverage.info
+            coverage/coverage_monero_cpp.info
             pytest-coverage-unit-armhf

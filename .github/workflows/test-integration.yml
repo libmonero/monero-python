@@ -111,6 +111,6 @@ jobs:
           # only for the coverage job, and for its reruns
           retention-days: 7
           path: |
-            coverage.info
-            coverage_monero_cpp.info
+            coverage/coverage.info
+            coverage/coverage_monero_cpp.info
             pytest-coverage-integration-${{ matrix.arch }}

@@ -48,12 +48,13 @@ jobs:
       # the banner at the top of every page and is written as it is, so the hash of the commit is there, as a link to the code at it, in a new tab
       - name: Generate python bindings coverage report
         run: |
+          mkdir -p coverage
           args=()
-          for f in shards/*/coverage.info; do args+=(-a "$f"); done
-          lcov "${args[@]}" --ignore-errors mismatch,mismatch,inconsistent,source,source,corrupt --output-file coverage.info
-          genhtml coverage.info --output-directory coverage_monero_python_bindings_html --ignore-errors mismatch,inconsistent,source,corrupt --title "monero-python bindings" \
+          for f in shards/*/coverage/coverage.info; do args+=(-a "$f"); done
+          lcov "${args[@]}" --ignore-errors mismatch,mismatch,inconsistent,source,source,corrupt --output-file coverage/coverage.info
+          genhtml coverage/coverage.info --output-directory coverage_monero_python_bindings_html --ignore-errors mismatch,inconsistent,source,corrupt --title "monero-python bindings" \
             --header-title "monero-python bindings coverage @ <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA\" target=\"_blank\" rel=\"noopener\">${GITHUB_SHA::7}</a>"
-          lcov --summary coverage.info
+          lcov --summary coverage/coverage.info
 
       # the data of the python tests has the paths of the runner that made it: the workspace of an arm64 or an x86_64 runner, the
       # /github/workspace of the container of armhf, and the ones of macOS and Windows (the drive of the workspace, D: at the moment, is a ?).
@@ -70,7 +71,7 @@ jobs:
               ?:\\a\\*\\*\\tests
           EOF
           coverage combine --rcfile .coveragerc-merge shards/*/pytest-coverage-*
-          coverage xml
+          coverage xml -o coverage/coverage.xml
           coverage html -d coverage_monero_python_tests_html --title "monero-python tests coverage @ ${GITHUB_SHA::7}"
 
       # the code is the one of the commit of monero-cpp that the submodule points to, in its own repository: the banner links the code at
@@ -78,13 +79,13 @@ jobs:
       - name: Generate monero-cpp coverage report
         run: |
           args=()
-          for f in shards/*/coverage_monero_cpp.info; do args+=(-a "$f"); done
-          lcov "${args[@]}" --ignore-errors mismatch,mismatch,inconsistent,source,source,corrupt --output-file coverage_monero_cpp.info
+          for f in shards/*/coverage/coverage_monero_cpp.info; do args+=(-a "$f"); done
+          lcov "${args[@]}" --ignore-errors mismatch,mismatch,inconsistent,source,source,corrupt --output-file coverage/coverage_monero_cpp.info
           cpp_sha=$(git -C external/monero-cpp rev-parse HEAD)
           cpp_url=$(git config -f .gitmodules submodule.external/monero-cpp.url)
-          genhtml coverage_monero_cpp.info --output-directory coverage_monero_cpp_html --ignore-errors mismatch,inconsistent,source,corrupt --title "monero-cpp" \
+          genhtml coverage/coverage_monero_cpp.info --output-directory coverage_monero_cpp_html --ignore-errors mismatch,inconsistent,source,corrupt --title "monero-cpp" \
             --header-title "monero-cpp coverage @ <a href=\"${cpp_url%.git}/tree/$cpp_sha\" target=\"_blank\" rel=\"noopener\">${cpp_sha::7}</a> (monero-python <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA\" target=\"_blank\" rel=\"noopener\">${GITHUB_SHA::7}</a>)"
-          lcov --summary coverage_monero_cpp.info
+          lcov --summary coverage/coverage_monero_cpp.info
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -92,9 +93,9 @@ jobs:
           name: coverage-reports-linux
           # the default retention: the release downloads it from the run of main, and Codacy reads it when the run ends
           path: |
-            coverage.info
-            coverage.xml
-            coverage_monero_cpp.info
+            coverage/coverage.info
+            coverage/coverage.xml
+            coverage/coverage_monero_cpp.info
             coverage_monero_cpp_html/
             coverage_monero_python_bindings_html/
             coverage_monero_python_tests_html/

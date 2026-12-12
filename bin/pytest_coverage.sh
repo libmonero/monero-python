@@ -19,7 +19,7 @@
 #   monero-cpp/   the C++ code of monero-cpp, when it was built with the coverage too: the build of the module with the coverage does it, and
 #                 the next build without it builds monero-cpp again
 #
-# coverage.xml, for the editor (Coverage Gutters), has the coverage of the tests. The exit code is the one of pytest, or 3 if the tests
+# coverage/coverage.xml, for the editor (Coverage Gutters), has the coverage of the tests; the tracefiles of lcov are in coverage/ too. The exit code is the one of pytest, or 3 if the tests
 # passed and the reports could not be made.
 set -uo pipefail
 
@@ -56,8 +56,9 @@ else
     find "$build_dir" "$monero_cpp_dir" -name '*.gcda' -delete 2> /dev/null
     rm -rf "$out"
 fi
+mkdir -p coverage
 
-PYTHONPATH=$build_dir "$PYTHON" -m pytest "${cov_args[@]}" --cov-report=xml:coverage.xml --cov-report="html:$out/tests" \
+PYTHONPATH=$build_dir "$PYTHON" -m pytest "${cov_args[@]}" --cov-report=xml:coverage/coverage.xml --cov-report="html:$out/tests" \
     --cov-report=term:skip-covered "$@"
 status=$?
 
@@ -97,14 +98,14 @@ make_reports() {
     BUILD_DIR=$build_dir SKIP_MONERO_CPP=$((1 - monero_cpp)) ./bin/capture_coverage.sh || return 1
 
     local ignore=mismatch,inconsistent,source,corrupt
-    if ! genhtml coverage.info --output-directory "$out/bindings" --ignore-errors "$ignore" --title "monero-python bindings"; then
+    if ! genhtml coverage/coverage.info --output-directory "$out/bindings" --ignore-errors "$ignore" --title "monero-python bindings"; then
         [ "$stale" = 1 ] && echo "genhtml stopped, as the module is older than its sources: build it again and run the tests again" >&2
         return 1
     fi
-    add_row Bindings bindings "the C++ code of the Python bindings (<code>src/cpp</code>), with gcov and lcov" "$(lines_of coverage.info)"
+    add_row Bindings bindings "the C++ code of the Python bindings (<code>src/cpp</code>), with gcov and lcov" "$(lines_of coverage/coverage.info)"
     if [ "$monero_cpp" = 1 ]; then
-        genhtml coverage_monero_cpp.info --output-directory "$out/monero-cpp" --ignore-errors "$ignore" --title "monero-cpp" || return 1
-        add_row monero-cpp monero-cpp "the C++ code of monero-cpp (<code>external/monero-cpp/src</code>)" "$(lines_of coverage_monero_cpp.info)"
+        genhtml coverage/coverage_monero_cpp.info --output-directory "$out/monero-cpp" --ignore-errors "$ignore" --title "monero-cpp" || return 1
+        add_row monero-cpp monero-cpp "the C++ code of monero-cpp (<code>external/monero-cpp/src</code>)" "$(lines_of coverage/coverage_monero_cpp.info)"
     fi
 }
 
