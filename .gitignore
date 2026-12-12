@@ -10,7 +10,7 @@
 # made by bin/generate_typings.sh
 typings
 # the builds of the module, in a folder for each variant (release, debug, coverage, tsan), see .vscode/tasks.json
-build/*
+/build/
 # the static expat and unbound that CI keeps in its cache, see bin/install_static_deps.sh
 static-deps
 dist
@@ -24,14 +24,8 @@ test_wallets
 .github/instructions/codacy.instructions.md
 .idea
 .codacy
-coverage*
-# where the coverage writes coverage.xml and the lcov tracefiles (*.info)
-coverage/
-# the page of the docs that links the coverage reports, not a report
-!docs/mkdocs/docs/**/coverage.md
-# the code of the button of the report, in the extension of the status bar
-!.vscode/extensions/status-bar-buttons/coverage*.js
-.coverage
+# all that the coverage makes: the data of coverage.py, coverage.xml, the lcov tracefiles and the HTML reports
+/coverage/
 .cache
 monero.log
 # the logs of the tests, of pytest and of monero-cpp

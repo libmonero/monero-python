@@ -8,7 +8,7 @@ The coverage on your machine, as CI makes it. The reports of CI are on the [Cove
 The coverage of the Python code of the tests, as in CI:
 
 ```bash
-pytest -m unit --cov=tests --cov-report=html:coverage_tests_html
+pytest -m unit --cov=tests --cov-report=html:coverage/tests_html
 pytest -m unit --cov=tests --cov-report=term:skip-covered       # the files that are not fully covered, in the console
 pytest -m unit --cov=tests --cov-report=xml:coverage/coverage.xml   # for the editor (Coverage Gutters)
 ```
@@ -59,7 +59,7 @@ lcov --capture --directory build/release --output-file coverage/coverage_full.in
     --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov
 lcov --remove coverage/coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' --output-file coverage/coverage.info \
     --ignore-errors unused,unused
-genhtml coverage/coverage.info --output-directory coverage_bindings_html
+genhtml coverage/coverage.info --output-directory coverage/bindings_html
 ```
 
 monero-cpp:
@@ -69,7 +69,7 @@ lcov --capture --directory external/monero-cpp/build --directory build/release -
     --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov
 lcov --extract coverage/coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage/coverage_monero_cpp.info \
     --ignore-errors unused,unused
-genhtml coverage/coverage_monero_cpp.info --output-directory coverage_monero_cpp_html
+genhtml coverage/coverage_monero_cpp.info --output-directory coverage/monero_cpp_html
 ```
 
-Every file and folder that starts with `coverage` is ignored by git, and so is the folder `coverage/`. The reports of CI are on the [Coverage](../../coverage.md) page.
+The folder `coverage/` is ignored by git. The reports of CI are on the [Coverage](../../coverage.md) page.
