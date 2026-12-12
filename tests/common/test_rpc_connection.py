@@ -561,7 +561,10 @@ class TestMoneroRpcConnectionState(BaseTestClass):
             ticker: threading.Thread = threading.Thread(target=tick)
             request.start()
             ticker.start()
-            sleep(0.2)
+            # the rate of the ticker while the request waits, which is not the 100 a second that it asks for: sleep() sleeps longer on some systems
+            # (macOS ticks about 30 times a second here), and it is what the ticker does when nothing holds the GIL that is compared with
+            window: float = 0.2
+            sleep(window)
             before: int = ticks[0]
             start: float = monotonic()
             getattr(connection, name)()
@@ -572,4 +575,6 @@ class TestMoneroRpcConnectionState(BaseTestClass):
             request.join()
         # if it waited for the request, the other threads ran meanwhile: the server of this process answered it, and the ticker ticked
         assert elapsed < 4, f"it took {elapsed:.2f} s: the server could not answer"
-        assert during >= int(elapsed * 100 * 0.3), f"the ticker ticked {during} times in {elapsed:.2f} s"
+        assert before > 0, "the ticker did not tick while the request waited"
+        expected: float = before / window * elapsed
+        assert during >= expected * 0.3, f"the ticker ticked {during} times in {elapsed:.2f} s, and {expected:.0f} were expected"
