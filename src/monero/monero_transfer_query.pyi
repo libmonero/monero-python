@@ -51,6 +51,17 @@ class MoneroTransferQuery(MoneroTransfer):
         """
         ...
 
+    @staticmethod
+    def is_contextual(query: MoneroTransferQuery) -> bool:
+        """
+        Indicate if a transfer query needs the context of the other transfers, inputs or outputs of the tx to be fulfilled: its tx query
+        has `is_incoming` or `is_outgoing` set, or an `input_query` or an `output_query`.
+
+        :param MoneroTransferQuery query: the query to check.
+        :returns bool: `True` if the query needs that context, `False` if it does not or if it has no tx query.
+        """
+        ...
+
     def __init__(
         self, *,
         account_index: int | None = None,

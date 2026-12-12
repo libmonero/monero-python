@@ -7,6 +7,7 @@ from monero import (
     MoneroDestination,
     MoneroIncomingTransfer,
     MoneroOutgoingTransfer,
+    MoneroOutputQuery,
     MoneroTransfer,
     MoneroTransferQuery,
     MoneroTxQuery,
@@ -217,6 +218,22 @@ class TestMoneroWalletModelTransferQuery(BaseTestClass):
         with pytest.raises(RuntimeError) as exc_info:
             MoneroTransferQuery().meets_criteria(None, False) # pyright: ignore[reportArgumentType]
         assert str(exc_info.value) == "nullptr given to monero_transfer_query::meets_criteria()"
+
+    @pytest.mark.parametrize("criterion", ["is_incoming", "is_outgoing", "input_query", "output_query"])
+    def test_transfer_query_is_contextual(self, criterion: str) -> None:
+        query: MoneroTransferQuery = MoneroTransferQuery()
+        assert MoneroTransferQuery.is_contextual(query) is False  # without a tx query
+
+        tx_query: MoneroTxQuery = MoneroTxQuery()
+        query.tx_query = tx_query
+        assert MoneroTransferQuery.is_contextual(query) is False
+
+        setattr(tx_query, criterion, MoneroOutputQuery() if criterion.endswith("_query") else True)
+        assert MoneroTransferQuery.is_contextual(query) is True
+
+        # what the tx query decontextualizes is what the transfer query needed
+        MoneroTxQuery.decontextualize(tx_query)
+        assert MoneroTransferQuery.is_contextual(query) is False
 
     def test_transfer_query_deserialize(self) -> None:
         query: MoneroTransferQuery = MoneroTransferQuery()

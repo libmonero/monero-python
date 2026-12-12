@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 
 import pytest
-from monero import MoneroKeyImage, MoneroOutputQuery, MoneroOutputWallet, MoneroTxQuery, MoneroTxWallet
+from monero import MoneroKeyImage, MoneroOutputQuery, MoneroOutputWallet, MoneroTransferQuery, MoneroTxQuery, MoneroTxWallet
 
 from utils import AssertUtils, BaseTestClass
 
@@ -187,6 +187,22 @@ class TestMoneroWalletModelOutputQuery(BaseTestClass):
         with pytest.raises(RuntimeError) as exc_info:
             MoneroOutputQuery().meets_criteria(None, False) # pyright: ignore[reportArgumentType]
         assert str(exc_info.value) == "nullptr given to monero_output_query::meets_criteria()"
+
+    @pytest.mark.parametrize("criterion", ["is_incoming", "is_outgoing", "transfer_query"])
+    def test_output_query_is_contextual(self, criterion: str) -> None:
+        query: MoneroOutputQuery = MoneroOutputQuery()
+        assert MoneroOutputQuery.is_contextual(query) is False  # without a tx query
+
+        # the output query that the tx query has is not a context: it is this one
+        tx_query: MoneroTxQuery = MoneroTxQuery()
+        query.set_tx_query(tx_query, True)
+        assert MoneroOutputQuery.is_contextual(query) is False
+
+        setattr(tx_query, criterion, MoneroTransferQuery() if criterion == "transfer_query" else True)
+        assert MoneroOutputQuery.is_contextual(query) is True
+
+        MoneroTxQuery.decontextualize(tx_query)
+        assert MoneroOutputQuery.is_contextual(query) is False
 
     def test_output_query_deserialize(self) -> None:
         query: MoneroOutputQuery = MoneroOutputQuery()

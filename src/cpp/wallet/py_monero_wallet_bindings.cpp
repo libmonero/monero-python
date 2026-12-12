@@ -517,6 +517,9 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_static("deserialize_from_block", [](const std::string& transfer_query_json) {
       MONERO_CATCH_AND_RETHROW(monero_transfer_query::deserialize_from_block(transfer_query_json));
     }, py::arg("transfer_query_json"))
+    .def_static("is_contextual", [](const monero_transfer_query& query) {
+      MONERO_CATCH_AND_RETHROW(monero_transfer_query::is_contextual(query));
+    }, py::arg("query"))
     .def_readwrite("incoming", &monero_transfer_query::m_is_incoming)
     .def_property("outgoing",
       [](const monero_transfer_query& self) { return self.is_outgoing(); },
@@ -587,6 +590,9 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_static("deserialize_from_block", [](const std::string& output_query_json) {
       MONERO_CATCH_AND_RETHROW(monero_output_query::deserialize_from_block(output_query_json));
     }, py::arg("output_query_json"))
+    .def_static("is_contextual", [](const monero_output_query& query) {
+      MONERO_CATCH_AND_RETHROW(monero_output_query::is_contextual(query));
+    }, py::arg("query"))
     .def_readwrite("subaddress_indices", &monero_output_query::m_subaddress_indices)
     .def_readwrite("min_amount", &monero_output_query::m_min_amount)
     .def_readwrite("max_amount", &monero_output_query::m_max_amount)

@@ -46,6 +46,17 @@ class MoneroOutputQuery(MoneroOutputWallet):
         """
         ...
 
+    @staticmethod
+    def is_contextual(query: MoneroOutputQuery) -> bool:
+        """
+        Indicate if an output query needs the context of the transfers of the tx to be fulfilled: its tx query has `is_incoming` or
+        `is_outgoing` set, or a `transfer_query`.
+
+        :param MoneroOutputQuery query: the query to check.
+        :returns bool: `True` if the query needs that context, `False` if it does not or if it has no tx query.
+        """
+        ...
+
     def __init__(
         self, *,
         key_image: MoneroKeyImage | None = None,
