@@ -188,6 +188,9 @@ class TestUtils(ABC):
 
         # parse general config
         nettype_str: str = parser.get('general', 'network_type')
+        # the seeds and the keys of the tests are public, and what mainnet receives at their addresses is anyone's
+        if nettype_str.lower() in ("mainnet", "main"):
+            raise ValueError("The tests do not run on mainnet: network_type of the config is regtest, testnet or stagenet")
         cls.TEST_NON_RELAYS = parser.getboolean('general', 'test_non_relays')
         cls.TEST_RELAYS = parser.getboolean('general', 'test_relays')
         cls.TEST_NOTIFICATIONS = parser.getboolean('general', 'test_notifications')
