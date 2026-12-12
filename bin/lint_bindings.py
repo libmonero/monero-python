@@ -87,7 +87,7 @@ def type_members(node: ast.expr) -> set[str]:
         outer = ast.unparse(node.value).split('.')[-1]
         if outer == 'Optional':
             return type_members(node.slice) | {'None'}
-        if outer == 'ClassVar':
+        if outer in ('ClassVar', 'Final'):
             return type_members(node.slice)
         args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
         inner = [' | '.join(sorted(type_members(a))) for a in args]
