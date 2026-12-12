@@ -90,6 +90,9 @@ spent only once it is unlocked ([When an output can be spent](../../api/glossary
   above.
 - They hold that thread while they run: a slow listener delays the sync. Hand long work to a queue, and return.
 - An exception raised in a listener does not reach the code that started the sync: catch it in the listener.
+- A wallet or a daemon keeps the listeners that are added to it alive, so a listener that nothing else references goes on being called, and
+  it is let go of by `remove_listener` (or `remove_listeners` for a daemon), or when the wallet is freed. A listener that references its
+  wallet keeps it alive until it is removed: remove it before dropping the wallet.
 - The objects that a listener gets are freed by the wallet once it returns: `output.tx` is then `None`. A listener copies what it
   needs, as above, and does not keep the object ([Memory](../../api/architecture.md#memory)).
 

@@ -22,6 +22,7 @@ class _HeaderRecorder(MoneroDaemonListener):
     def __init__(self, heights: list[int]) -> None:
         super().__init__()
         self._heights: list[int] = heights
+        self.daemon: MoneroDaemonRpc | None = None
 
     @override
     def on_block_header(self, header: MoneroBlockHeader) -> None:
@@ -95,6 +96,108 @@ class TestMoneroDaemonListenerLifetime(BaseTestClass):
             del daemon
             gc.collect()
             assert listener_ref() is None, "The listener is kept alive after its daemon is gone"
+
+    # The daemon lets go of a listener that is removed, once the poller has notified it
+    def test_listener_is_released_when_removed(self) -> None:
+        heights: list[int] = []
+        with FakeDaemonRpcServer() as server:
+            daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+            daemon.set_poll_period_in_ms(20)
+            listener: _HeaderRecorder = _HeaderRecorder(heights)
+            listener_ref: weakref.ref[_HeaderRecorder] = weakref.ref(listener)
+            # the same listener many times is one listener of the daemon
+            for _ in range(50):
+                daemon.add_listener(listener)
+            assert len(daemon.get_listeners()) == 1
+            deadline: float = monotonic() + 10
+            while len(heights) < 2 and monotonic() < deadline:
+                sleep(0.02)
+            assert len(heights) >= 2, f"The listener was notified {len(heights)} times"
+
+            daemon.remove_listener(listener)
+            del listener
+            gc.collect()
+            assert listener_ref() is None, "The daemon keeps alive a listener that was removed"
+            # and the poller does not call it any more
+            notified: int = len(heights)
+            sleep(0.2)
+            assert len(heights) == notified
+
+    # remove_listeners lets go of all of them, and a daemon that has another listener keeps it
+    def test_remove_listeners_releases_all_of_them(self) -> None:
+        heights: list[int] = []
+        with FakeDaemonRpcServer() as server:
+            daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+            daemon.set_poll_period_in_ms(20)
+            first: _HeaderRecorder = _HeaderRecorder(heights)
+            second: _HeaderRecorder = _HeaderRecorder(heights)
+            first_ref: weakref.ref[_HeaderRecorder] = weakref.ref(first)
+            second_ref: weakref.ref[_HeaderRecorder] = weakref.ref(second)
+            other: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+            other.set_poll_period_in_ms(20)
+            other.add_listener(second)
+            daemon.add_listener(first)
+            daemon.add_listener(second)
+            deadline: float = monotonic() + 10
+            while len(heights) < 4 and monotonic() < deadline:
+                sleep(0.02)
+            assert len(heights) >= 4, f"The listeners were notified {len(heights)} times"
+
+            daemon.remove_listeners()
+            del first, second
+            gc.collect()
+            assert first_ref() is None, "The daemon keeps alive a listener that remove_listeners removed"
+            assert second_ref() is not None, "The other daemon does not keep alive its listener"
+            other.remove_listeners()
+            gc.collect()
+            assert second_ref() is None
+
+    # A listener that has the daemon, and the daemon that has it, are freed once it is removed
+    def test_listener_that_references_its_daemon_is_freed_after_remove(self) -> None:
+        heights: list[int] = []
+        with FakeDaemonRpcServer() as server:
+            daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+            daemon.set_poll_period_in_ms(20)
+            listener: _HeaderRecorder = _HeaderRecorder(heights)
+            listener.daemon = daemon
+            daemon_ref: weakref.ref[MoneroDaemonRpc] = weakref.ref(daemon)
+            listener_ref: weakref.ref[_HeaderRecorder] = weakref.ref(listener)
+            daemon.add_listener(listener)
+            deadline: float = monotonic() + 10
+            while len(heights) < 2 and monotonic() < deadline:
+                sleep(0.02)
+            daemon.remove_listener(listener)
+            del daemon, listener
+            gc.collect()
+            assert listener_ref() is None
+            assert daemon_ref() is None, "The daemon is kept alive by its removed listener"
+
+    # Listeners added and removed while the poller notifies: none is called after it is removed, and none is kept
+    def test_listeners_added_and_removed_while_the_poller_notifies(self) -> None:
+        heights: list[int] = []
+        with FakeDaemonRpcServer() as server:
+            daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+            daemon.set_poll_period_in_ms(5)
+            kept: _HeaderRecorder = _HeaderRecorder(heights)
+            daemon.add_listener(kept)
+            deadline: float = monotonic() + 10
+            while len(heights) < 3 and monotonic() < deadline:
+                sleep(0.01)
+            assert len(heights) >= 3, f"The listener was notified {len(heights)} times"
+
+            refs: list[weakref.ref[_HeaderRecorder]] = []
+            for i in range(100):
+                listener: _HeaderRecorder = _HeaderRecorder([])
+                refs.append(weakref.ref(listener))
+                daemon.add_listener(listener)
+                if i % 3 == 0:
+                    sleep(0.002)
+                daemon.remove_listener(listener)
+                del listener
+            gc.collect()
+            assert all(ref() is None for ref in refs), "The daemon keeps alive listeners that were removed"
+            assert len(daemon.get_listeners()) == 1
+            daemon.remove_listeners()
 
     # The daemon is destroyed while its poller waits for the node
     def test_daemon_is_destroyed_with_a_request_in_flight(self) -> None:

@@ -53,6 +53,7 @@
  */
 #include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
+#include "py_monero_listeners.h"
 #include "wallet/py_monero_wallet.h"
 #include "wallet/monero_wallet_rpc.h"
 #include "wallet/monero_wallet_keys.h"
@@ -1064,11 +1065,30 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.get_height_by_date(year, month, day));
     }, py::arg("year"), py::arg("month"), py::arg("day"), py::call_guard<py::gil_scoped_release>())
     .def("add_listener", [](monero_wallet& self, monero_wallet_listener& listener) {
-      MONERO_CATCH_AND_RETHROW(self.add_listener(listener));
-    }, py::arg("listener"), py::keep_alive<1, 2>(), py::call_guard<py::gil_scoped_release>())
+      // the wallet keeps the listener alive (see py_monero_listeners.h): before the call, so the poller never has one that is not kept
+      py::object owner = py_listeners::wrapper(self);
+      py::object held = py_listeners::wrapper(listener);
+      const bool added = py_listeners::add(owner, held);
+      try {
+        py::gil_scoped_release release;
+        MONERO_CATCH_AND_RETHROW(self.add_listener(listener));
+      } catch (...) {
+        // refused (the wallet is closed): not kept
+        if (added) py_listeners::remove(owner, held);
+        throw;
+      }
+    }, py::arg("listener"))
     .def("remove_listener", [](monero_wallet& self, monero_wallet_listener& listener) {
-      MONERO_CATCH_AND_RETHROW(self.remove_listener(listener));
-    }, py::arg("listener"), py::call_guard<py::gil_scoped_release>())
+      py::object owner = py_listeners::wrapper(self);
+      py::object held = py_listeners::wrapper(listener);
+      {
+        // it returns when no callback of the poller is running with the listener, which can then be let go of
+        py::gil_scoped_release release;
+        // the macro returns, and what follows the call has to run
+        [&]() { MONERO_CATCH_AND_RETHROW(self.remove_listener(listener)); }();
+      }
+      py_listeners::remove(owner, held);
+    }, py::arg("listener"))
     .def("get_listeners", [](monero_wallet& self) {
       MONERO_CATCH_AND_RETHROW(self.get_listeners());
     }, py::call_guard<py::gil_scoped_release>())

@@ -61,6 +61,8 @@ class MoneroWallet(ABC):
         """
         Register a listener receive wallet notifications.
 
+        The wallet keeps the listener alive until it is removed, and adding it again does nothing.
+
         :param MoneroWalletListener listener: is the listener to receive wallet notifications.
         :raises MoneroError: if the wallet is closed, or if it does not implement the method (MoneroWalletKeys; see the Wallet support page).
         """
@@ -1290,6 +1292,8 @@ class MoneroWallet(ABC):
     def remove_listener(self, listener: MoneroWalletListener) -> None:
         """
         Unregister a listener to receive wallet notifications.
+
+        It returns when no notification of the listener is running, and the wallet lets go of the listener: with no other reference it is freed.
 
         :param MoneroWalletListener listener: is the listener to unregister.
         :raises MoneroError: if it does not implement the method (MoneroWalletKeys; see the Wallet support page).

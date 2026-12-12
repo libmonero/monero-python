@@ -45,6 +45,8 @@ class MoneroDaemon:
         """
         Register a listener to receive daemon notifications.
 
+        The daemon keeps the listener alive until it is removed, and adding it again does nothing.
+
         :param MoneroDaemonListener listener: the listener to register.
         """
         ...
@@ -779,12 +781,18 @@ class MoneroDaemon:
         """
         Unregister a listener to receive daemon notifications.
 
+        It returns when no notification of the listener is running, and the daemon lets go of the listener: with no other reference it is freed.
+
         :param MoneroDaemonListener listener: a previously registered listener to be unregistered.
         """
         ...
 
     def remove_listeners(self) -> None:
-        """Unregister all listeners registered with the daemon."""
+        """
+        Unregister all listeners registered with the daemon, and let go of them.
+
+        It returns when no notification is running.
+        """
         ...
 
     def reset_download_limit(self) -> int:

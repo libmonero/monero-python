@@ -53,6 +53,7 @@
  */
 #include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
+#include "py_monero_listeners.h"
 #include "daemon/py_monero_daemon.h"
 #include "daemon/monero_daemon_rpc.h"
 // monero_tx_height_comparator, for the order of the txs
@@ -854,14 +855,38 @@ void py_monero_bind_daemon(py::module_& m) {
   t.py_monero_daemon
     .def(py::init<>())
     .def("add_listener", [](monero_daemon& self, monero_daemon_listener& listener) {
-      MONERO_CATCH_AND_RETHROW(self.add_listener(listener));
-    }, py::arg("listener"), py::keep_alive<1, 2>(), py::call_guard<py::gil_scoped_release>())
+      // the daemon keeps the listener alive (see py_monero_listeners.h): before the call, so the poller never has one that is not kept
+      py::object owner = py_listeners::wrapper(self);
+      py::object held = py_listeners::wrapper(listener);
+      const bool added = py_listeners::add(owner, held);
+      try {
+        py::gil_scoped_release release;
+        MONERO_CATCH_AND_RETHROW(self.add_listener(listener));
+      } catch (...) {
+        if (added) py_listeners::remove(owner, held);
+        throw;
+      }
+    }, py::arg("listener"))
     .def("remove_listener", [](monero_daemon& self, monero_daemon_listener& listener) {
-      MONERO_CATCH_AND_RETHROW(self.remove_listener(listener));
-    }, py::arg("listener"), py::call_guard<py::gil_scoped_release>())
+      py::object owner = py_listeners::wrapper(self);
+      py::object held = py_listeners::wrapper(listener);
+      {
+        // it returns when no callback of the poller is running with the listener, which can then be let go of
+        py::gil_scoped_release release;
+        // the macro returns, and what follows the call has to run
+        [&]() { MONERO_CATCH_AND_RETHROW(self.remove_listener(listener)); }();
+      }
+      py_listeners::remove(owner, held);
+    }, py::arg("listener"))
     .def("remove_listeners", [](monero_daemon& self) {
-      MONERO_CATCH_AND_RETHROW(self.remove_listeners());
-    }, py::call_guard<py::gil_scoped_release>())
+      py::object owner = py_listeners::wrapper(self);
+      {
+        py::gil_scoped_release release;
+        // the macro returns, and what follows the call has to run
+        [&]() { MONERO_CATCH_AND_RETHROW(self.remove_listeners()); }();
+      }
+      py_listeners::clear(owner);
+    })
     .def("get_listeners", [](monero_daemon& self) {
       MONERO_CATCH_AND_RETHROW(self.get_listeners());
     }, py::call_guard<py::gil_scoped_release>())
