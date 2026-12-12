@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run_id=$(gh run list --repo "${{ github.repository }}" --workflow ci.yml \
-            --branch main --status success --limit 200 --json databaseId,headSha \
+            --branch main --event push --status success --limit 200 --json databaseId,headSha \
             --jq ".[] | select(.headSha == \"${{ github.sha }}\") | .databaseId" | head -n1)
           if [ -z "$run_id" ]; then
             echo "::error::No successful CI run on main for commit ${{ github.sha }}. Push to main and wait for it to build and pass before tagging."
