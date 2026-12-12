@@ -26,6 +26,10 @@ endif
 # module set their own and are built the same way outside of the package
 unexport CFLAGS CPPFLAGS CXXFLAGS LDFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS
 
+# the version of scikit-build-core that pip installs when the system has none: the one of requirements-build.txt, which CI builds with too
+SKBUILD_CORE := $(shell sed -n 's/^\(scikit-build-core==[0-9][0-9.]*\).*/\1/p' requirements-build.txt)
+$(if $(SKBUILD_CORE),,$(error scikit-build-core has no version in requirements-build.txt))
+
 %:
 	dh $@ --buildsystem=none
 
@@ -35,7 +39,7 @@ unexport CFLAGS CPPFLAGS CXXFLAGS LDFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS
 override_dh_auto_configure:
 	-[ -n "$$KEEP_CCACHE_STATS" ] || ccache --zero-stats
 	$(LINUX32) env JOBS=$(JOBS) bin/install_static_deps.sh
-	python3 -c 'import scikit_build_core' || pip3 install scikit-build-core || pip3 install --break-system-packages scikit-build-core
+	python3 -c 'import scikit_build_core' || pip3 install $(SKBUILD_CORE) || pip3 install --break-system-packages $(SKBUILD_CORE)
 
 override_dh_auto_build:
 	$(LINUX32) env JOBS=$(JOBS) bin/build_monero_cpp.sh

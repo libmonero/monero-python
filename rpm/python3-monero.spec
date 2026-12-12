@@ -85,8 +85,11 @@ unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS LDFLAGS RUSTFLAGS LT_SYS_LIBRARY_P
 [ -n "${KEEP_CCACHE_STATS:-}" ] || ccache --zero-stats || :
 JOBS=%{_smp_build_ncpus} sh bin/install_static_deps.sh
 
-# scikit-build-core of pyproject.toml, which is not in every release, in a directory of its own
-%{python3} -m pip install --quiet --target %{_builddir}/scikit-build-core scikit-build-core
+# scikit-build-core of pyproject.toml, which is not in every release, in a directory of its own, at the version of requirements-build.txt that CI
+# builds with too. There are no hashes: pip would need them for the dependencies of scikit-build-core too
+skbuild_core=$(sed -n 's/^\(scikit-build-core==[0-9][0-9.]*\).*/\1/p' requirements-build.txt)
+[ -n "$skbuild_core" ] || { echo "scikit-build-core has no version in requirements-build.txt" >&2; exit 1; }
+%{python3} -m pip install --quiet --target %{_builddir}/scikit-build-core "$skbuild_core"
 
 JOBS=%{_smp_build_ncpus} bin/build_monero_cpp.sh
 
