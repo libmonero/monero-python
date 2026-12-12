@@ -55,8 +55,9 @@ jobs:
             --header-title "monero-python bindings coverage @ <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA\" target=\"_blank\" rel=\"noopener\">${GITHUB_SHA::7}</a>"
           lcov --summary coverage.info
 
-      # the data of the python tests has the paths of the runner that made it: the workspace of an arm64 or an x86_64 runner, and the
-      # /github/workspace of the container of armhf. They are the same files of this workspace
+      # the data of the python tests has the paths of the runner that made it: the workspace of an arm64 or an x86_64 runner, the
+      # /github/workspace of the container of armhf, and the ones of macOS and Windows (the drive of the workspace, D: at the moment, is a ?).
+      # They are the same files of this workspace. Windows and macOS have no data of C++: the lcov files are the ones of Linux
       - name: Generate python tests coverage report
         run: |
           cat > .coveragerc-merge <<EOF
@@ -65,6 +66,8 @@ jobs:
               $GITHUB_WORKSPACE/tests
               /home/runner/work/*/*/tests
               /github/workspace/tests
+              /Users/runner/work/*/*/tests
+              ?:\\a\\*\\*\\tests
           EOF
           coverage combine --rcfile .coveragerc-merge shards/*/pytest-coverage-*
           coverage xml

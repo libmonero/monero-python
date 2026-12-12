@@ -4,7 +4,8 @@ name: Unit tests
 # module of Linux is the one that the job of Linux downloads), so nothing is compiled twice. The caller says what to test: the platforms whose
 # build passed, for Windows and macOS. The jobs of Linux run always, on the build with the coverage of their architecture, and upload it:
 # test-coverage.yml merges it with the one of the integration tests. The one whose build failed stops when it downloads it, and the other
-# architectures are not affected.
+# architectures are not affected. The jobs of Windows and macOS upload the coverage of the Python code of the tests (coverage.py) and no
+# other: the wheels that they test are the ones that are released, not builds with the coverage of the C++
 on:
   workflow_call:
     inputs:
@@ -62,12 +63,14 @@ jobs:
           python -m pip install -r tests/requirements.txt
           python -m pip install wheelhouse/*.whl
 
+      # the name of the data file has the platform: test-coverage.yml combines the files of all the shards
       - name: Run unit tests (pytest)
         shell: bash
         env:
           IN_CONTAINER: "true"
+          COVERAGE_FILE: pytest-coverage-unit-windows-${{ matrix.arch }}
         run: |
-          python -m pytest -m unit
+          python -m pytest --cov=tests --cov-report= -m unit
 
       # 32 bit Windows only, and until the unit test that ends the process there (test_sign_and_verify_messages, with a "buffer overflow
       # detected" of _FORTIFY_SOURCE) is fixed. It is the call that verifies a message with a name that is not an address, which looks
@@ -77,6 +80,16 @@ jobs:
         if: ${{ failure() && matrix.arch == 'x86' }}
         shell: bash
         run: python bin/diagnose_dns.py
+
+      # when the tests fail too, as the ones of Linux. Not when the process ended with them (the one of 32 bit above), which writes nothing
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-unit-windows-${{ matrix.arch }}
+          # only for the coverage job, and for its reruns
+          retention-days: 7
+          path: pytest-coverage-unit-windows-${{ matrix.arch }}
 
   macos:
     name: ${{ matrix.os }}
@@ -124,8 +137,19 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt wheelhouse/*.whl
 
       - name: Run unit tests (pytest)
+        env:
+          COVERAGE_FILE: pytest-coverage-unit-${{ matrix.os }}
         run: |
-          pytest -m unit
+          pytest --cov=tests --cov-report= -m unit
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-unit-${{ matrix.os }}
+          # only for the coverage job, and for its reruns
+          retention-days: 7
+          path: pytest-coverage-unit-${{ matrix.os }}
 
   # The name of the shard is in the names of files and artifacts, so it has no spaces: lcov splits the path of a tracefile at them
   linux:
