@@ -431,6 +431,7 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_readwrite("address", &monero_destination::m_address)
     .def_readwrite("amount", &monero_destination::m_amount)
     .def("copy", [](const std::shared_ptr<monero_destination>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_destination>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     });
@@ -449,8 +450,9 @@ void py_monero_bind_wallet(py::module_& m) {
     })
     .def("merge", [](const std::shared_ptr<monero_transfer>& self, const std::shared_ptr<monero_transfer>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"))
+    }, py::arg("other").none(false))
     .def("copy", [](const std::shared_ptr<monero_transfer>& self) {
+      require_self(self);
       auto tgt = std::make_shared<PyMoneroTransfer>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     });
@@ -469,8 +471,9 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_readwrite("num_suggested_confirmations", &monero_incoming_transfer::m_num_suggested_confirmations)
     .def("merge", [](const std::shared_ptr<monero_incoming_transfer>& self, const std::shared_ptr<monero_incoming_transfer>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"))
+    }, py::arg("other").none(false))
     .def("copy", [](const std::shared_ptr<monero_incoming_transfer>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_incoming_transfer>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
@@ -493,8 +496,9 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_readwrite("destinations", &monero_outgoing_transfer::m_destinations)
     .def("merge", [](const std::shared_ptr<monero_outgoing_transfer>& self, const std::shared_ptr<monero_outgoing_transfer>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"))
+    }, py::arg("other").none(false))
     .def("copy", [](const std::shared_ptr<monero_outgoing_transfer>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_outgoing_transfer>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     });
@@ -549,6 +553,7 @@ void py_monero_bind_wallet(py::module_& m) {
         }
       })
     .def("copy", [](const std::shared_ptr<monero_transfer_query>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_transfer_query>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
@@ -567,12 +572,13 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_readwrite("is_spent", &monero_output_wallet::m_is_spent)
     .def_readwrite("is_frozen", &monero_output_wallet::m_is_frozen)
     .def("copy", [](const std::shared_ptr<monero_output_wallet>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_output_wallet>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_output_wallet>& self,  const std::shared_ptr<monero_output_wallet>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"))
+    }, py::arg("other").none(false))
     .def("__lt__", [](const monero_output_wallet& a, const monero_output_wallet& b){
       monero_output_comparator comp;
       return comp(a, b);
@@ -613,6 +619,7 @@ void py_monero_bind_wallet(py::module_& m) {
       }
     }, py::arg("tx_query"), py::arg("output_query"))
     .def("copy", [](const std::shared_ptr<monero_output_query>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_output_query>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
@@ -672,12 +679,13 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.filter_outputs_wallet(query));
     }, py::arg("query"))
     .def("copy", [](const std::shared_ptr<monero_tx_wallet>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_tx_wallet>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_tx_wallet> &self, const std::shared_ptr<monero_tx_wallet>& tgt) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, tgt));
-    }, py::arg("tgt"));
+    }, py::arg("tgt").none(false));
 
   // monero_tx_query
   def_keyword_init(t.py_monero_tx_query, std::tuple_cat(monero_tx_wallet_keywords(), std::make_tuple(
@@ -723,6 +731,7 @@ void py_monero_bind_wallet(py::module_& m) {
         PyMoneroUtils::set_query(self, self->m_output_query, val);
       })
     .def("copy", [](const std::shared_ptr<monero_tx_query>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_tx_query>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
@@ -731,7 +740,7 @@ void py_monero_bind_wallet(py::module_& m) {
     }, py::arg("tx"), py::arg("query_children") = true)
     .def_static("decontextualize", [](const std::shared_ptr<monero_tx_query>& query) {
       MONERO_CATCH_AND_RETHROW(monero_tx_query::decontextualize(query));
-    }, py::arg("query"));
+    }, py::arg("query").none(false));
 
   // monero_tx_set
   def_keyword_init(t.py_monero_tx_set,
@@ -1179,6 +1188,7 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.export_key_images(all));
     }, py::arg("all") = false, py::call_guard<py::gil_scoped_release>())
     .def("import_key_images", [](monero_wallet& self, const std::vector<std::shared_ptr<monero_key_image>>& key_images, uint64_t offset) {
+      require_no_none(key_images, "key_images");
       MONERO_CATCH_AND_RETHROW(self.import_key_images(key_images, offset));
     }, py::arg("key_images"), py::arg("offset") = 0, py::call_guard<py::gil_scoped_release>())
     .def("get_new_key_images_from_last_import", [](monero_wallet& self) {
@@ -1406,16 +1416,16 @@ void py_monero_bind_wallet(py::module_& m) {
   t.py_monero_wallet_rpc
     .def(py::init([](const std::shared_ptr<monero_rpc_connection>& rpc_connection) {
       return make_gil_free_holder(new monero_wallet_rpc(rpc_connection));
-    }), py::arg("rpc_connection"), py::call_guard<py::gil_scoped_release>())
+    }), py::arg("rpc_connection").none(false), py::call_guard<py::gil_scoped_release>())
     .def(py::init([](const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy_uri, const std::string& zmq_uri, const boost::optional<uint32_t>& timeout) {
       return make_gil_free_holder(new monero_wallet_rpc(uri, username, password, proxy_uri, zmq_uri, timeout));
     }), py::arg("uri") = "", py::arg("username") = "", py::arg("password") = "", py::arg("proxy_uri") = "", py::arg("zmq_uri") = "", py::arg("timeout_ms") = py::none(), py::call_guard<py::gil_scoped_release>())
     .def("create_wallet", [](monero_wallet_rpc& self, const std::shared_ptr<monero_wallet_config>& config) {
       MONERO_CATCH_AND_RETHROW(self.create_wallet(config));
-    }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
+    }, py::arg("config").none(false), py::call_guard<py::gil_scoped_release>())
     .def("open_wallet", [](monero_wallet_rpc& self, const std::shared_ptr<monero_wallet_config>& config) {
       MONERO_CATCH_AND_RETHROW(self.open_wallet(config));
-    }, py::arg("config"), py::call_guard<py::gil_scoped_release>())
+    }, py::arg("config").none(false), py::call_guard<py::gil_scoped_release>())
     .def("open_wallet", [](monero_wallet_rpc& self, const std::string& name, const std::string& password) {
       MONERO_CATCH_AND_RETHROW(self.open_wallet(name, password));
     }, py::arg("name"), py::arg("password"), py::call_guard<py::gil_scoped_release>())
@@ -1453,7 +1463,7 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_static("compare", [](const std::shared_ptr<monero_tx>& tx1, const std::shared_ptr<monero_tx>& tx2) {
       monero_tx_height_comparator tx_comp;
       MONERO_CATCH_AND_RETHROW(tx_comp(tx1, tx2));
-    }, py::arg("tx1"), py::arg("tx2"));
+    }, py::arg("tx1").none(false), py::arg("tx2").none(false));
 
   // incoming transfer comparator
   t.py_incoming_transfer_comparator

@@ -44,9 +44,9 @@ class TestMoneroWalletInterface(BaseTestClass):
         call(wallet)
 
     def test_relay_txs_none_tx_raises(self, wallet: MoneroWallet) -> None:
-        with pytest.raises(RuntimeError) as exc_info:
+        # None is not a tx: the list is refused before the wallet sees it
+        with pytest.raises(TypeError):
             wallet.relay_txs([None]) # pyright: ignore[reportCallIssue, reportArgumentType]
-        assert str(exc_info.value) == "Tx metadata is not initialized"
 
     def test_relay_txs_uninitialized_metadata_raises(self, wallet: MoneroWallet) -> None:
         tx: MoneroTxWallet = MoneroTxWallet()

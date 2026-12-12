@@ -100,11 +100,46 @@ namespace {
   template <typename T> struct is_shared_ptr : std::false_type {};
   template <typename T> struct is_shared_ptr<std::shared_ptr<T>> : std::true_type {};
 
+  // the vectors of the objects of the model do not take None: it would be a null shared_ptr in them, and monero-cpp dereferences what they
+  // hold. It is a TypeError wherever an element comes in, as it is for an argument that is not optional: the constructor from an iterable,
+  // append, extend, insert and the assignment of an item. The overloads of bind_vector take None, so these go before them: one that takes
+  // only None for the methods of one element, and one that takes the iterable and checks each element for the two that take several
+  template <typename Vector, typename Class_>
+  void reject_none(Class_ cl) {
+    using T = typename Vector::value_type;
+    using DiffType = typename Vector::difference_type;
+    constexpr const char* message = "the elements of a vector must not be None";
+
+    auto elements = [](const py::iterable& it) {
+      Vector items;
+      items.reserve(py::len_hint(it));
+      for (py::handle h : it) {
+        if (h.is_none()) throw py::type_error(message);
+        items.push_back(h.cast<T>());
+      }
+      return items;
+    };
+
+    cl.def(py::init([elements](const py::iterable& it) {
+      return new Vector(elements(it));
+    }), py::prepend());
+    // the elements are all checked before one is added, so a list with None in it does not extend the vector halfway, and extending a
+    // vector with itself does not loop
+    cl.def("extend", [elements](Vector& v, const py::iterable& it) {
+      Vector items = elements(it);
+      v.insert(v.end(), items.begin(), items.end());
+    }, py::arg("L"), "Extend the list by appending all elements of the given list", py::prepend());
+    cl.def("append", [](Vector&, const py::none&) { throw py::type_error(message); }, py::arg("x"), "Add an item to the end of the list", py::prepend());
+    cl.def("insert", [](Vector&, DiffType, const py::none&) { throw py::type_error(message); }, py::arg("i"), py::arg("x"), "Insert an item at a given position.", py::prepend());
+    cl.def("__setitem__", [](Vector&, DiffType, const py::none&) { throw py::type_error(message); }, py::prepend());
+  }
+
   // the vectors of the objects of the model compare them by value with their __eq__, like a list and like contains() and equals() of
   // monero-java: bind_vector compares their shared_ptr, so an object equal to one of the vector would not be in it. != is derived from
-  // __eq__ once bind_vector's is removed
+  // __eq__ once bind_vector's is removed. The ones of shared_ptr do not take None either, see reject_none()
   template <typename Vector, typename Class_>
   void compare_by_value(Class_ cl) {
+    if constexpr (is_shared_ptr<typename Vector::value_type>::value) reject_none<Vector>(cl);
     py::dict attrs = cl.attr("__dict__");
     for (const char* name : {"__contains__", "count", "remove", "__eq__", "__ne__"}) {
       if (attrs.contains(name)) py::delattr(cl, name); // the vectors of a class without == do not have them

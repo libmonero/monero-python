@@ -153,12 +153,13 @@ void py_monero_bind_daemon(py::module_& m) {
     .def_readwrite("reward", &monero_block_header::m_reward)
     .def_readwrite("pow_hash", &monero_block_header::m_pow_hash)
     .def("copy", [](const std::shared_ptr<monero_block_header>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_block_header>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_block_header>& self, const std::shared_ptr<monero_block_header>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"));
+    }, py::arg("other").none(false));
 
   // monero_block (needs: monero_tx)
   def_keyword_init(t.py_monero_block, std::tuple_cat(monero_block_header_keywords(), std::make_tuple(
@@ -176,12 +177,13 @@ void py_monero_bind_daemon(py::module_& m) {
     .def_readwrite("txs", &monero_block::m_txs)
     .def_readwrite("tx_hashes", &monero_block::m_tx_hashes)
     .def("copy", [](const std::shared_ptr<monero_block>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_block>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_block>& self, const std::shared_ptr<monero_block>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"));
+    }, py::arg("other").none(false));
 
   // monero_block_template
   py::class_<monero_block_template, serializable_struct, std::shared_ptr<monero_block_template>> py_monero_block_template(m, "MoneroBlockTemplate");
@@ -778,19 +780,20 @@ void py_monero_bind_daemon(py::module_& m) {
     .def_readwrite("max_used_block_hash", &monero_tx::m_max_used_block_hash)
     .def_readwrite("signatures", &monero_tx::m_signatures)
     .def("copy", [](const std::shared_ptr<monero_tx>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_tx>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_tx>& self, const std::shared_ptr<monero_tx>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"))
+    }, py::arg("other").none(false))
     .def("get_height", [](monero_tx& self) {
       MONERO_CATCH_AND_RETHROW(self.get_height());
     })
     .def("__lt__", [](const std::shared_ptr<monero_tx>& a, const std::shared_ptr<monero_tx>& b){
       monero_tx_height_comparator comp;
       return comp(a, b);
-    });
+    }, py::arg("other").none(false), py::is_operator());
 
   // monero_key_image
   def_keyword_init(t.py_monero_key_image,
@@ -806,12 +809,13 @@ void py_monero_bind_daemon(py::module_& m) {
     .def_readwrite("hex", &monero_key_image::m_hex)
     .def_readwrite("signature", &monero_key_image::m_signature)
     .def("copy", [](const std::shared_ptr<monero_key_image>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_key_image>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_key_image>& self, const std::shared_ptr<monero_key_image>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"));
+    }, py::arg("other").none(false));
 
   // monero_output
   def_keyword_init(t.py_monero_output, monero_output_keywords());
@@ -830,12 +834,13 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.is_locked());
     })
     .def("copy", [](const std::shared_ptr<monero_output>& self) {
+      require_self(self);
       auto tgt = std::make_shared<monero_output>();
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_output>& self, const std::shared_ptr<monero_output>& other) {
       MONERO_CATCH_AND_RETHROW(self->merge(self, other));
-    }, py::arg("other"));
+    }, py::arg("other").none(false));
 
   // monero_daemon_listener
   t.py_monero_daemon_listener
@@ -843,7 +848,7 @@ void py_monero_bind_daemon(py::module_& m) {
     .def_readwrite("last_header", &monero_daemon_listener::m_last_header)
     .def("on_block_header", [](monero_daemon_listener& self, const std::shared_ptr<monero_block_header>& header) {
       MONERO_CATCH_AND_RETHROW(self.on_block_header(header));
-    }, py::arg("header"));
+    }, py::arg("header").none(false));
 
   // monero_daemon
   t.py_monero_daemon
@@ -882,6 +887,7 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.calculate_pow(major_version, height, block_blob, seed_hash));
     }, py::arg("major_version"), py::arg("height"), py::arg("block_blob"), py::arg("seed_hash"), py::call_guard<py::gil_scoped_release>())
     .def("add_auxiliary_pow", [](monero_daemon& self, const std::string& block_template_blob, const std::vector<std::shared_ptr<monero_auxiliary_pow>>& aux_pow) {
+      require_no_none(aux_pow, "aux_pow");
       MONERO_CATCH_AND_RETHROW(self.add_auxiliary_pow(block_template_blob, aux_pow));
     }, py::arg("block_template_blob"), py::arg("aux_pow"), py::call_guard<py::gil_scoped_release>())
     .def("get_last_block_header", [](monero_daemon& self) {
@@ -1038,11 +1044,12 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.get_peer_bans());
     }, py::call_guard<py::gil_scoped_release>())
     .def("set_peer_bans", [](monero_daemon& self, const std::vector<std::shared_ptr<monero_ban>>& bans) {
+      require_no_none(bans, "bans");
       MONERO_CATCH_AND_RETHROW(self.set_peer_bans(bans));
     }, py::arg("bans"), py::call_guard<py::gil_scoped_release>())
     .def("set_peer_ban", [](monero_daemon& self, const std::shared_ptr<monero_ban>& ban) {
       MONERO_CATCH_AND_RETHROW(self.set_peer_ban(ban));
-    }, py::arg("ban"), py::call_guard<py::gil_scoped_release>())
+    }, py::arg("ban").none(false), py::call_guard<py::gil_scoped_release>())
     .def("get_peer_ban", [](monero_daemon& self, const std::string& address) {
       MONERO_CATCH_AND_RETHROW(self.get_peer_ban(address));
     }, py::arg("address"), py::call_guard<py::gil_scoped_release>())
@@ -1108,7 +1115,7 @@ void py_monero_bind_daemon(py::module_& m) {
   t.py_monero_daemon_rpc
     .def(py::init([](const std::shared_ptr<monero_rpc_connection>& rpc) {
       return make_gil_free_holder(new monero_daemon_rpc(rpc));
-    }), py::arg("rpc"), py::call_guard<py::gil_scoped_release>())
+    }), py::arg("rpc").none(false), py::call_guard<py::gil_scoped_release>())
     .def(py::init([](const std::string& uri, const std::string& username, const std::string& password, const std::string& proxy_uri, const std::string& zmq_uri, const boost::optional<uint32_t>& timeout) {
       return make_gil_free_holder(new monero_daemon_rpc(uri, username, password, proxy_uri, zmq_uri, timeout));
     }), py::arg("uri"), py::arg("username") = "", py::arg("password") = "", py::arg("proxy_uri") = "", py::arg("zmq_uri") = "", py::arg("timeout_ms") = py::none(), py::call_guard<py::gil_scoped_release>())
