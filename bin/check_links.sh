@@ -6,6 +6,9 @@
 #   ./bin/check_links.sh [options of lychee]   as -vv, which shows where each redirect goes
 #
 #   GITHUB_TOKEN  a token for the links to GitHub, which answers fewer requests without one: export GITHUB_TOKEN=$(gh auth token)
+#   LINKS_REF     a branch, a tag or a commit of this repository, pushed: the links to its files and folders, which are to main so that
+#                 they are right once a change is merged, are checked there. A file that a pull request adds and links does not have
+#                 main yet. CI gives the head commit of a pull request; without it, main is checked.
 set -euo pipefail
 
 # not updated by Dependabot: a new version can report more
@@ -52,16 +55,23 @@ if [ ! -x "$lychee" ]; then
     install -m 755 "$tmp/$binary" "$lychee"
 fi
 
+# the links of the form https://github.com/libmonero/monero-python/blob/main/..., and tree and raw, go to LINKS_REF instead
+remap=()
+if [ -n "${LINKS_REF:-}" ] && [ "$LINKS_REF" != main ]; then
+    repository=https://github.com/libmonero/monero-python
+    remap=(--remap "^${repository//./\\.}/(blob|tree|raw)/main/ $repository/\$1/$LINKS_REF/")
+fi
+
 cd "$root"
 # lychee.toml of the root is read on its own
 if [ -z "${GITHUB_STEP_SUMMARY:-}" ]; then
-    exec "$lychee" --no-progress "$@" "${inputs[@]}"
+    exec "$lychee" --no-progress ${remap[@]+"${remap[@]}"} "$@" "${inputs[@]}"
 fi
 
 # in CI, the report goes to the summary of the run as well
 report=$(mktemp)
 status=0
-"$lychee" --no-progress "$@" "${inputs[@]}" 2>&1 | tee "$report" || status=$?
+"$lychee" --no-progress ${remap[@]+"${remap[@]}"} "$@" "${inputs[@]}" 2>&1 | tee "$report" || status=$?
 { echo '### Links'; echo; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 rm -f "$report"
 exit "$status"

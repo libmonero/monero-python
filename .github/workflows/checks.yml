@@ -137,10 +137,13 @@ jobs:
         with:
           persist-credentials: false
 
-      # the token of the run, for the links to GitHub, which answers fewer requests without one
+      # the token of the run, for the links to GitHub, which answers fewer requests without one. The links to the files of the repository are to
+      # main, so that they are right once a change is merged: a pull request that adds a file and links it is checked at its head commit, which
+      # has the file. A push to main, the weekly run and a run by hand have no pull request, and check main.
       - name: Check links
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          LINKS_REF: ${{ github.event.pull_request.head.sha }}
         run: ./bin/check_links.sh
 
   # actionlint reads the workflows (the syntax, the expressions, the shell scripts with shellcheck, the inputs of the actions) and zizmor looks

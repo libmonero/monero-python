@@ -131,5 +131,9 @@ front matter.
 | `./bin/check_spelling.sh` | the spelling, with the words that are not typos in `.codespellrc` |
 | `./bin/check_links.sh` | the links to the web, which CI checks every week |
 
+The links to the files and the folders of this repository are to `main`, so that they are right once a change is merged. A file that a
+change adds has not got there yet: CI checks the links of a pull request at its head commit, and on your machine
+`LINKS_REF=<branch or commit> ./bin/check_links.sh` does, for a branch that you pushed.
+
 CI builds the site, and checks the examples, on every pull request that changes the docs, the stubs or `README.md`
 ([Continuous Integration](ci.md)).
