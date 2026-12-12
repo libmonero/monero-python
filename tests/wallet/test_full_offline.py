@@ -92,6 +92,23 @@ class TestMoneroWalletFullOffline(BaseTestClass):
         finally:
             wallet.close()
 
+    # Can ask for a shutdown, with the syncing started and again, and then close the wallet, which a shutdown that is asked after it does nothing to
+    def test_request_shutdown(self) -> None:
+        config: MoneroWalletConfig = MoneroWalletConfig(
+            path="", password=Utils.WALLET_PASSWORD, network_type=MoneroNetworkType.MAINNET
+        )
+        wallet: MoneroWalletFull = MoneroWalletFull.create_wallet(config)
+        try:
+            wallet.start_syncing(100)
+            wallet.request_shutdown()
+            wallet.request_shutdown()
+            assert wallet.is_closed() is False
+        finally:
+            wallet.close()
+        assert wallet.is_closed() is True
+        wallet.request_shutdown()
+        assert wallet.is_closed() is True
+
     # Can export and import wallet files
     def test_export_and_import_wallet_files(self) -> None:
         config: MoneroWalletConfig = MoneroWalletConfig(

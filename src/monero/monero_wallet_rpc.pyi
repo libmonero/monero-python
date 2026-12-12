@@ -1,5 +1,7 @@
 import typing
 
+from .monero_account import MoneroAccount
+from .monero_subaddress import MoneroSubaddress
 from .monero_wallet import MoneroWallet
 from .monero_wallet_config import MoneroWalletConfig
 from .monero_rpc_connection import MoneroRpcConnection
@@ -55,6 +57,135 @@ class MoneroWalletRpc(MoneroWallet):
         Get the wallet's RPC connection.
 
         :returns MoneroRpcConnection | None: the wallet's rpc connection.
+        """
+        ...
+
+    @typing.overload
+    def get_account(self, account_idx: int) -> MoneroAccount:
+        """
+        Get an account without subaddress information.
+
+        :param int account_idx: specifies the account to get.
+        :returns MoneroAccount: the retrieved account.
+        """
+        ...
+
+    @typing.overload
+    def get_account(self, account_idx: int, include_subaddresses: bool) -> MoneroAccount:
+        """
+        Get an account.
+
+        :param int account_idx: specifies the account to get.
+        :param bool include_subaddresses: specifies if subaddresses should be included.
+        :returns MoneroAccount: the retrieved account.
+        """
+        ...
+
+    @typing.overload
+    def get_account(self, account_idx: int, include_subaddresses: bool, skip_balances: bool) -> MoneroAccount:
+        """
+        Get an account, with or without the request of the balances of its subaddresses.
+
+        :param int account_idx: specifies the account to get.
+        :param bool include_subaddresses: specifies if subaddresses should be included.
+        :param bool skip_balances: specifies if the request of the balances of the subaddresses is skipped, which makes the call faster: their balances are not set.
+        :returns MoneroAccount: the retrieved account.
+        """
+        ...
+
+    @typing.overload
+    def get_accounts(self) -> list[MoneroAccount]:
+        """
+        Get all accounts.
+
+        :returns list[MoneroAccount]: all accounts within the wallet.
+        """
+        ...
+
+    @typing.overload
+    def get_accounts(self, include_subaddresses: bool) -> list[MoneroAccount]:
+        """
+        Get all accounts.
+
+        :param bool include_subaddresses: specifies if subaddresses should be included.
+        :returns list[MoneroAccount]: all accounts within the wallet.
+        """
+        ...
+
+    @typing.overload
+    def get_accounts(self, tag: str) -> list[MoneroAccount]:
+        """
+        Get accounts with a given tag.
+
+        :param str tag: is the tag for filtering accounts, all accounts if empty.
+        :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
+        """
+        ...
+
+    @typing.overload
+    def get_accounts(self, include_subaddresses: bool, tag: str) -> list[MoneroAccount]:
+        """
+        Get accounts with a given tag.
+
+        :param bool include_subaddresses: specifies if subaddresses should be included.
+        :param str tag: is the tag for filtering accounts, all accounts if empty.
+        :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
+        """
+        ...
+
+    @typing.overload
+    def get_accounts(self, include_subaddresses: bool, tag: str, skip_balances: bool) -> list[MoneroAccount]:
+        """
+        Get accounts with a given tag, with or without the request of the balances of their subaddresses.
+
+        :param bool include_subaddresses: specifies if subaddresses should be included.
+        :param str tag: is the tag for filtering accounts, all accounts if empty.
+        :param bool skip_balances: specifies if the request of the balances of the subaddresses is skipped, which makes the call faster: their balances are not set.
+        :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
+        """
+        ...
+
+    def get_balances(self, account_idx: int | None = None, subaddress_idx: int | None = None) -> MoneroSubaddress:
+        """
+        Get the balance and the unlocked balance of the wallet, of an account or of a subaddress.
+
+        :param int|None account_idx: is the index of the account, the whole wallet if `None`.
+        :param int|None subaddress_idx: is the index of the subaddress within the account, the whole account if `None`. It needs `account_idx`.
+        :returns MoneroSubaddress: the balances, in its `balance` and `unlocked_balance`, and nothing else.
+        :raises MoneroError: if `subaddress_idx` is given without `account_idx`.
+        """
+        ...
+
+    @typing.overload
+    def get_subaddresses(self, account_idx: int) -> list[MoneroSubaddress]:
+        """
+        Get all subaddresses in an account.
+
+        :param int account_idx: specifies the account to get subaddresses within.
+        :returns list[MoneroSubaddress]: the retrieved subaddresses.
+        """
+        ...
+
+    @typing.overload
+    def get_subaddresses(self, account_idx: int, subaddress_indices: list[int]) -> list[MoneroSubaddress]:
+        """
+        Get subaddresses in an account.
+
+        :param int account_idx: specifies the account to get subaddresses within.
+        :param list[int] subaddress_indices: are specific subaddresses to get (optional).
+        :returns list[MoneroSubaddress]: the retrieved subaddresses.
+        """
+        ...
+
+    @typing.overload
+    def get_subaddresses(self, account_idx: int, subaddress_indices: list[int], skip_balances: bool) -> list[MoneroSubaddress]:
+        """
+        Get subaddresses in an account, with or without the request of their balances.
+
+        :param int account_idx: specifies the account to get subaddresses within.
+        :param list[int] subaddress_indices: are specific subaddresses to get, all if empty.
+        :param bool skip_balances: specifies if the request of the balances is skipped, which makes the call faster: they are not set.
+        :returns list[MoneroSubaddress]: the retrieved subaddresses.
         """
         ...
 

@@ -8,6 +8,8 @@ from .monero_output import MoneroOutput
 class MoneroTx(SerializableStruct):
     """Models a Monero transaction on the blockchain."""
 
+    DEFAULT_ID: typing.Final[str]
+    """Default tx id, the hash of 64 zeros that a daemon gives to a tx that is not in a block."""
     DEFAULT_PAYMENT_ID: typing.Final[str]
     """Default tx payment id"""
     block: MoneroBlock | None

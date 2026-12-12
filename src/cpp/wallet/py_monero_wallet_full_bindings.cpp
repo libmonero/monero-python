@@ -90,6 +90,10 @@ void py_monero_bind_wallet_full(py::module_& m) {
     .def_static("get_default_ringdb_path", [](monero_network_type nettype) {
       MONERO_CATCH_AND_RETHROW(get_default_ringdb_path(static_cast<cryptonote::network_type>(nettype)));
     }, py::arg("nettype"))
+    // stops the syncing and aborts the requests to the daemon, as close() does first: without the GIL, as the sync thread takes it to notify the python listeners
+    .def("request_shutdown", [](monero_wallet_full& self) {
+      MONERO_CATCH_AND_RETHROW(self.request_shutdown());
+    }, py::call_guard<py::gil_scoped_release>())
     // the buffers wait for the sync, whose thread takes the GIL to notify the python listeners
     .def("get_keys_file_buffer", [](monero_wallet_full& self, const std::string& password, bool view_only) -> py::bytes {
       MONERO_CATCH_AND_RETHROW(py::bytes(call_without_gil([&] { return self.get_keys_file_buffer(password, view_only); })));

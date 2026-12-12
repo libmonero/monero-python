@@ -54,5 +54,8 @@ Opening a wallet closes the one that was open. [`close`][monero.MoneroWallet.clo
   [`set_poll_period_in_ms`][monero.MoneroWalletRpc.set_poll_period_in_ms].
 - What the server can not do through its RPC, the client can not either: the network type of the wallet, moving its files
   ([Wallet Support](wallet_support.md)).
+- The subaddresses of an account (`get_account`, `get_accounts` and `get_subaddresses`) cost a request for their addresses and another for
+  their balances: with `skip_balances=True` the second is left out, and their balances are not set.
+  [`get_balances`][monero.MoneroWalletRpc.get_balances] gives the balance of the wallet, of an account or of a subaddress in one request.
 
 ::: monero.MoneroWalletRpc

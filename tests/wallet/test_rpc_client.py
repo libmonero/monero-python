@@ -8,8 +8,8 @@ from typing_extensions import override
 
 import pytest
 from monero import (
-    MoneroError, MoneroOutputWallet, MoneroRpcError, MoneroTxConfig, MoneroTxPriority, MoneroTxQuery, MoneroWalletConfig,
-    MoneroWalletListener, MoneroWalletRpc
+    MoneroAccount, MoneroError, MoneroOutputWallet, MoneroRpcError, MoneroSubaddress, MoneroTxConfig, MoneroTxPriority, MoneroTxQuery,
+    MoneroWalletConfig, MoneroWalletListener, MoneroWalletRpc
 )
 
 from utils import BaseTestClass, FakeWalletRpcServer
@@ -70,6 +70,14 @@ def _balance(*unlocked: int) -> dict[str, Any]:
             }
             for index, value in enumerate(unlocked)
         ]
+    }
+
+
+def _addresses(count: int) -> dict[str, Any]:
+    """The result of `get_address` of an account that has this many subaddresses."""
+    return {
+        "address": ADDRESS,
+        "addresses": [{"address": ADDRESS, "address_index": index, "label": "", "used": True} for index in range(count)]
     }
 
 
@@ -423,5 +431,102 @@ class TestMoneroWalletRpcClient(BaseTestClass):
             count, params = self._sweep(server, True)
         assert [p["subaddr_indices"] for p in params] == [[0], [2]]
         assert count == 2
+
+    # Can get the balances of the wallet, of an account and of a subaddress
+    def test_get_balances(self) -> None:
+        with FakeMethodRpcServer() as server:
+            accounts: dict[str, Any] = _accounts(0, 1)
+            for account, balance, unlocked in zip(accounts["subaddress_accounts"], (30, 5), (20, 5)):
+                account["balance"] = balance
+                account["unlocked_balance"] = unlocked
+            server.set_method("get_accounts", accounts)
+            # the response for an account, then the one for a subaddress, which only has it
+            server.set_method_sequence("get_balance", [_balance(7, 3), _balance(3)])
+            wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
+
+            # the wallet is the sum of its accounts, from the list of the accounts
+            balances: MoneroSubaddress = wallet.get_balances()
+            assert (balances.balance, balances.unlocked_balance) == (35, 25)
+            assert server.methods == ["get_accounts"]
+
+            balances = wallet.get_balances(0)
+            assert (balances.balance, balances.unlocked_balance) == (10, 10)
+            balances = wallet.get_balances(account_idx=0, subaddress_idx=1)
+            assert (balances.balance, balances.unlocked_balance) == (3, 3)
+            params: list[Any] = server.get_params("get_balance")
+            assert [(p["account_index"], p.get("address_indices")) for p in params] == [(0, None), (0, [1])]
+
+    # Can raise an error for the balances of a subaddress without its account
+    def test_get_balances_of_a_subaddress_without_account(self) -> None:
+        with FakeMethodRpcServer() as server:
+            with pytest.raises(MoneroError) as exc_info:
+                MoneroWalletRpc(server.uri).get_balances(subaddress_idx=1)
+            assert server.methods == []
+        assert str(exc_info.value) == "Must provide account index with subaddress index"
+
+    # Can skip the request of the balances of the subaddresses of an account
+    def test_get_subaddresses_skip_balances(self) -> None:
+        with FakeMethodRpcServer() as server:
+            server.set_method("get_address", _addresses(3))
+            server.set_method("get_balance", _balance(10, 0, 20))
+            wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
+
+            subaddresses: list[MoneroSubaddress] = list(wallet.get_subaddresses(0, [], True))
+            assert server.methods == ["get_address"]
+            assert [subaddress.index for subaddress in subaddresses] == [0, 1, 2]
+            assert [subaddress.balance for subaddress in subaddresses] == [None, None, None]
+
+            # as keywords, and without skipping them
+            subaddresses = list(wallet.get_subaddresses(account_idx=0, subaddress_indices=[], skip_balances=False))
+            assert server.methods == ["get_address", "get_address", "get_balance"]
+            assert [subaddress.balance for subaddress in subaddresses] == [10, 0, 20]
+
+    # Can skip the request of the balances of the subaddresses of an account that it gets
+    def test_get_account_skip_balances(self) -> None:
+        with FakeMethodRpcServer() as server:
+            server.set_method("get_accounts", _accounts(0))
+            server.set_method("get_address", _addresses(2))
+            server.set_method("get_balance", _balance(4, 6))
+            wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
+
+            account: MoneroAccount = wallet.get_account(0, True, True)
+            assert "get_balance" not in server.methods
+            assert [subaddress.balance for subaddress in account.subaddresses] == [None, None]
+
+            account = wallet.get_account(0, True, skip_balances=False)
+            assert "get_balance" in server.methods
+            assert [subaddress.balance for subaddress in account.subaddresses] == [4, 6]
+
+    # Can skip the request of the balances of the subaddresses of the accounts that it gets
+    def test_get_accounts_skip_balances(self) -> None:
+        with FakeMethodRpcServer() as server:
+            server.set_method("get_accounts", _accounts(0, 1))
+            server.set_method("get_address", _addresses(2))
+            server.set_method("get_balance", _balance(4, 6))
+            wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
+
+            accounts: list[MoneroAccount] = list(wallet.get_accounts(True, "", True))
+            assert "get_balance" not in server.methods
+            assert [account.index for account in accounts] == [0, 1]
+            assert [subaddress.balance for account in accounts for subaddress in account.subaddresses] == [None] * 4
+
+            wallet.get_accounts(include_subaddresses=True, tag="", skip_balances=False)
+            assert "get_balance" in server.methods
+
+    # Can still get the accounts and the subaddresses with the overloads of the interface, which the ones with the balances do not hide
+    def test_get_accounts_and_subaddresses_of_the_interface(self) -> None:
+        with FakeMethodRpcServer() as server:
+            server.set_method("get_accounts", _accounts(0, 1))
+            server.set_method("get_address", _addresses(2))
+            server.set_method("get_balance", _balance(1, 2))
+            wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
+            assert [account.index for account in wallet.get_accounts()] == [0, 1]
+            assert [account.index for account in wallet.get_accounts(True)] == [0, 1]
+            assert [account.index for account in wallet.get_accounts("")] == [0, 1]
+            assert [account.index for account in wallet.get_accounts(True, "")] == [0, 1]
+            assert wallet.get_account(1).index == 1
+            assert wallet.get_account(1, True).index == 1
+            assert len(wallet.get_subaddresses(0)) == 2
+            assert len(wallet.get_subaddresses(0, [0, 1])) == 2
 
     #endregion

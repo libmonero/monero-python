@@ -71,4 +71,9 @@ A sync from far away takes long: the `restore_height` of a restored wallet saves
 `close(True)` saves it first. A wallet closed without saving loses what it synced since its last save, and syncs it again when it is
 opened.
 
+[`request_shutdown`][monero.MoneroWalletFull.request_shutdown] is the first thing that `close` does, on its own: it stops the sync and
+cancels the requests to the daemon that are waiting, and leaves the wallet open. It is for a program that closes the wallet from one thread
+while the others are in a call that waits for the daemon: it makes those calls end sooner. It has to stop the new calls itself, and keep the wallet until
+the active ones return, and then `close` the wallet.
+
 ::: monero.MoneroWalletFull

@@ -737,6 +737,7 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(monero_tx::deserialize(json));
     }, py::arg("json"))
     .def_property_readonly_static("DEFAULT_PAYMENT_ID", [](py::object /* self */) { return monero_tx::DEFAULT_PAYMENT_ID; })
+    .def_property_readonly_static("DEFAULT_ID", [](py::object /* self */) { return monero_tx::DEFAULT_ID; })
     .def_readwrite("block", &monero_tx::m_block)
     .def_readwrite("hash", &monero_tx::m_hash)
     .def_readwrite("version", &monero_tx::m_version)

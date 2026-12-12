@@ -22,6 +22,11 @@ logger: logging.Logger = logging.getLogger("TestMoneroDaemonModelTxs")
 class TestMoneroDaemonModelTxs(BaseTestClass):
     """Daemon txs model unit tests."""
 
+    def test_tx_default_id_and_payment_id(self) -> None:
+        assert MoneroTx.DEFAULT_ID == "0" * 64
+        assert MoneroTx.DEFAULT_PAYMENT_ID == "0" * 16
+        assert MoneroTx().DEFAULT_ID == MoneroTx.DEFAULT_ID
+
     def test_tx_deserialize(self) -> None:
         tx: MoneroTx = MoneroTx()
         tx.hash = "a" * 64

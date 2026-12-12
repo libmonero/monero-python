@@ -81,6 +81,15 @@ class MoneroWalletFull(MoneroWallet):
         """
         ...
 
+    def request_shutdown(self) -> None:
+        """
+        Permanently cancel the requests to the daemon and the syncing, in preparation for `close()`, which does it first. It does
+        nothing if the wallet is closed.
+
+        The caller has to prevent new operations and keep the wallet alive until the active calls finish.
+        """
+        ...
+
     def get_cache_file_buffer(self) -> bytes:
         """
         Get wallet cache file without using filesystem.
