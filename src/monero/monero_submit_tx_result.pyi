@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_rpc_payment_info import MoneroRpcPaymentInfo
 
@@ -35,7 +35,7 @@ class MoneroSubmitTxResult(MoneroRpcPaymentInfo):
     sanity_check_failed: bool | None
     """Indicates if the transaction sanity check has failed."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroSubmitTxResult:
         """

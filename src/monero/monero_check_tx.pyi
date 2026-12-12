@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_check import MoneroCheck
 
@@ -13,7 +13,7 @@ class MoneroCheckTx(MoneroCheck):
     received_amount: int | None
     """Amount received in the transaction."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroCheckTx:
         """

@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_rpc_payment_info import MoneroRpcPaymentInfo
 
@@ -17,7 +17,7 @@ class MoneroDaemonNetworkStats(MoneroRpcPaymentInfo):
     total_bytes_out: int | None
     """Total number of bytes sent."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroDaemonNetworkStats:
         """

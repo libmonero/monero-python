@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .serializable_struct import SerializableStruct
 from .monero_network_type import MoneroNetworkType
@@ -86,7 +86,7 @@ class MoneroWalletConfig(SerializableStruct):
         """
         ...
 
-    @typing.override
+    @override
     def __repr__(self) -> str:
         """
         Represent this config as its json, with the password, the seed, its offset, the private keys and the password of its

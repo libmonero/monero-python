@@ -89,7 +89,7 @@ class MoneroUtils(ABC):
         """
         Get distinct blocks from outputs.
 
-        :param list[MoneroOutputWallet] outputs: Outputs to get blocks from.
+        :param Sequence[MoneroOutputWallet] outputs: Outputs to get blocks from.
         :returns list[MoneroBlock]: Distinct blocks obtained from outputs.
         """
         ...
@@ -99,7 +99,7 @@ class MoneroUtils(ABC):
         """
         Get distinct blocks from transfers.
 
-        :param list[MoneroTransfer] transfers: Transfers to get blocks from.
+        :param Sequence[MoneroTransfer] transfers: Transfers to get blocks from.
         :returns list[MoneroBlock]: Distinct blocks obtained from transfers.
         """
         ...
@@ -109,7 +109,7 @@ class MoneroUtils(ABC):
         """
         Get distinct blocks from transactions.
 
-        :param list[MoneroTxWallet] txs: Transactions to get blocks from.
+        :param Sequence[MoneroTxWallet] txs: Transactions to get blocks from.
         :returns list[MoneroBlock]: Distinct blocks obtained from transactions.
         """
         ...
@@ -132,7 +132,7 @@ class MoneroUtils(ABC):
         """
         Free each of the given blocks. See `free(block)`.
 
-        :param list[MoneroBlock] blocks: blocks to free.
+        :param Sequence[MoneroBlock] blocks: blocks to free.
         """
         ...
     @staticmethod
@@ -152,7 +152,7 @@ class MoneroUtils(ABC):
         Free the distinct blocks referenced by the given transactions. See
         `get_blocks_from_txs` and `free(block)`.
 
-        :param list[MoneroTxWallet] txs: transactions whose blocks should be freed.
+        :param Sequence[MoneroTxWallet] txs: transactions whose blocks should be freed.
         """
         ...
     @staticmethod
@@ -162,7 +162,7 @@ class MoneroUtils(ABC):
         Free the distinct blocks referenced by the given transfers. See
         `get_blocks_from_transfers` and `free(block)`.
 
-        :param list[MoneroTransfer] transfers: transfers whose blocks should be freed.
+        :param Sequence[MoneroTransfer] transfers: transfers whose blocks should be freed.
         """
         ...
     @staticmethod
@@ -172,7 +172,7 @@ class MoneroUtils(ABC):
         Free the distinct blocks referenced by the given outputs. See
         `get_blocks_from_outputs` and `free(block)`.
 
-        :param list[MoneroOutputWallet] outputs: outputs whose blocks should be freed.
+        :param Sequence[MoneroOutputWallet] outputs: outputs whose blocks should be freed.
         """
         ...
 

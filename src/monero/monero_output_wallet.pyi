@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_output import MoneroOutput
 from .monero_key_image import MoneroKeyImage
@@ -16,7 +16,7 @@ class MoneroOutputWallet(MoneroOutput):
     subaddress_index: int | None
     """The index of the subaddress that owns this output."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroOutputWallet:
         """
@@ -56,7 +56,7 @@ class MoneroOutputWallet(MoneroOutput):
         """
         ...
 
-    @typing.override
+    @override
     def copy(self) -> MoneroOutputWallet:
         """
         Copy current output wallet.

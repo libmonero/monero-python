@@ -1,3 +1,5 @@
+import typing
+
 from .serializable_struct import SerializableStruct
 from .monero_block import MoneroBlock
 from .monero_output import MoneroOutput
@@ -6,7 +8,7 @@ from .monero_output import MoneroOutput
 class MoneroTx(SerializableStruct):
     """Models a Monero transaction on the blockchain."""
 
-    DEFAULT_PAYMENT_ID: str
+    DEFAULT_PAYMENT_ID: typing.Final[str]
     """Default tx payment id"""
     block: MoneroBlock | None
     """Block including the transaction."""

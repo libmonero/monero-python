@@ -107,7 +107,6 @@ from .monero_multisig_sign_result import MoneroMultisigSignResult
 from .monero_network_type import MoneroNetworkType
 from .monero_transfer import MoneroTransfer
 from .monero_outgoing_transfer import MoneroOutgoingTransfer
-from .monero_incoming_transfer import MoneroIncomingTransfer
 from .monero_output import MoneroOutput
 from .monero_output_distribution_entry import MoneroOutputDistributionEntry
 from .monero_output_histogram_entry import MoneroOutputHistogramEntry

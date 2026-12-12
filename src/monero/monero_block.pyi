@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_block_header import MoneroBlockHeader
 from .monero_tx import MoneroTx
@@ -16,7 +16,7 @@ class MoneroBlock(MoneroBlockHeader):
     txs: list[MoneroTx]
     """List of non-coinbase transactions in the block."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroBlock:
         """
@@ -84,12 +84,12 @@ class MoneroBlock(MoneroBlockHeader):
         """
         ...
 
-    @typing.override
+    @override
     def copy(self) -> MoneroBlock:
         """
         Copy current block.
 
-        :returns MoneroBlockHeader: copied block.
+        :returns MoneroBlock: copied block.
         """
         ...
 

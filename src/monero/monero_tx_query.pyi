@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_tx_wallet import MoneroTxWallet
 from .monero_output_query import MoneroOutputQuery
@@ -63,7 +63,7 @@ class MoneroTxQuery(MoneroTxWallet):
         """
         ...
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroTxQuery:
         """
@@ -201,7 +201,7 @@ class MoneroTxQuery(MoneroTxWallet):
         """
         ...
 
-    @typing.override
+    @override
     def copy(self) -> MoneroTxQuery:
         """
         Copy current transaction query.

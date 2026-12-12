@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_peer import MoneroPeer
 from .monero_rpc_payment_info import MoneroRpcPaymentInfo
@@ -24,7 +24,7 @@ class MoneroDaemonSyncInfo(MoneroRpcPaymentInfo):
     target_height: int | None
     """Target height the node is syncing from (will be 0 if node is fully synced)."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroDaemonSyncInfo:
         """

@@ -170,7 +170,10 @@ class MoneroDaemon:
          sequential, next go in pow(2,n) offset, like 2, 4, 8, 16, 32, 64 and so on, and
          the last one is always the genesis block, which is required or the request fails.
         :returns MoneroGetBlockHashesResult: the requested hashes plus their start height
-         and the daemon's current chain height.
+         and the daemon's current chain height; the hash range starts at and includes the
+         last one the daemon has in common with `block_hashes` (not the one after it); if
+         `block_hashes[0]` already matches the daemon's tip, exactly one hash (the tip itself)
+         comes back.
         """
         ...
 
@@ -196,8 +199,8 @@ class MoneroDaemon:
         """
         Get block headers for the given range.
 
-        :param int start_height: is the start height lower bound inclusive (optional).
-        :param int end_height: is the end height upper bound inclusive (optional).
+        :param int|None start_height: is the start height lower bound inclusive (optional).
+        :param int|None end_height: is the end height upper bound inclusive (optional).
         :returns list[MoneroBlockHeader]: block headers in the given range.
         """
         ...
@@ -219,11 +222,19 @@ class MoneroDaemon:
         :param list[str] block_hashes: a short chain history; first 10 block hashes go
          sequential, next go in pow(2,n) offset, and the last one is always the genesis block.
         :param int start_height: the start height to resume from; when non-zero the daemon
-         skips the search for the last common block and uses it as-is.
+         skips the search for the last common block and uses it as-is, ignoring `block_hashes`,
+         except when `block_hashes[0]` already matches the daemon's tip, which short-circuits
+         to an empty result (see the return value) before `start_height` is consulted.
         :param bool prune: whether returned blocks should be pruned.
         :param int max_block_count: caps how many blocks the daemon returns in one call
-         (0 leaves it to the daemon's own default limit).
-        :returns MoneroGetBlocksByHashResult: the retrieved blocks plus the daemon's current chain height.
+         (0 leaves it to the daemon's own default limit); use it to chunk large ranges instead
+         of taking whatever the daemon hands back.
+        :returns MoneroGetBlocksByHashResult: the retrieved blocks plus the daemon's current
+         chain height; the blocks are not a lookup of `block_hashes`, so their heights will not
+         line up with `block_hashes` one to one; the range starts at and includes the resume
+         point (the common block found, or `start_height` itself when non-zero), not the block
+         after it; if `block_hashes[0]` already matches the daemon's tip, an empty block list
+         comes back (this check runs before `start_height` is consulted).
         """
         ...
 
@@ -236,29 +247,29 @@ class MoneroDaemon:
         """
         ...
 
-    def get_blocks_by_range(self, start_height: typing.Optional[int], end_height: typing.Optional[int]) -> list[MoneroBlock]:
+    def get_blocks_by_range(self, start_height: int | None, end_height: int | None) -> list[MoneroBlock]:
         """
         Get blocks in the given height range.
 
-        :param int start_height: is the start height lower bound inclusive (optional).
-        :param int end_height: is the end height upper bound inclusive (optional).
+        :param int|None start_height: is the start height lower bound inclusive (optional).
+        :param int|None end_height: is the end height upper bound inclusive (optional).
         :returns list[MoneroBlock]: blocks in the given height range.
         """
         ...
 
     def get_blocks_by_range_chunked(
         self,
-        start_height: typing.Optional[int],
-        end_height: typing.Optional[int],
-        max_chunk_size: typing.Optional[int] = None,
+        start_height: int | None,
+        end_height: int | None,
+        max_chunk_size: int | None = None,
     ) -> list[MoneroBlock]:
         """
         Get blocks in the given height range as chunked requests so that each request is
         not too big.
 
-        :param int start_height: is the start height lower bound inclusive (optional).
-        :param int end_height: is the end height upper bound inclusive (optional).
-        :param int max_chunk_size: is the maximum chunk size in any one request (default 3,000,000 bytes).
+        :param int|None start_height: is the start height lower bound inclusive (optional).
+        :param int|None end_height: is the end height upper bound inclusive (optional).
+        :param int|None max_chunk_size: is the maximum chunk size in any one request (default 3,000,000 bytes).
         :returns list[MoneroBlock]: blocks in the given height range.
         """
         ...
@@ -387,7 +398,7 @@ class MoneroDaemon:
         :param int num_blocks: is the number of blocks to generate.
         :param str|None prev_block_hash: is the hash of the previous block to build on top of (optional, builds on the current tip if not given).
         :param int|None starting_nonce: is the starting nonce to use (optional).
-        :returns MoneroGenerateBlockResult: the result of generating blocks; height is the height of the last block generated.
+        :returns MoneroGenerateBlocksResult: the result of generating blocks; height is the height of the last block generated.
         """
 
     def get_output_distribution(
@@ -422,10 +433,10 @@ class MoneroDaemon:
         RingCT outputs counts as 0 amount.
 
         :param list[int] amounts: are amounts of outputs to make the histogram with (atomic-units).
-        :param Optional[int] min_count: filter amounts with at least this number of outputs.
-        :param Optional[int] max_count: filter amounts with at most this number of outputs.
-        :param Optional[bool] is_unlocked: makes a histogram with outputs with the specified lock state.
-        :param Optional[int] recent_cutoff: exclude outputs from older than this timestamp.
+        :param int|None min_count: filter amounts with at least this number of outputs.
+        :param int|None max_count: filter amounts with at most this number of outputs.
+        :param bool|None is_unlocked: makes a histogram with outputs with the specified lock state.
+        :param int|None recent_cutoff: exclude outputs from older than this timestamp.
         :returns list[MoneroOutputHistogramEntry]: output histogram entries meeting the parameters.
         """
         ...
@@ -505,7 +516,7 @@ class MoneroDaemon:
 
         :param str tx_hash: is the hash of the transaction to get.
         :param bool prune: specifies if the returned tx should be pruned (defaults to `False`).
-        :returns MoneroTx | None: the transaction with the given hash or null if not found.
+        :returns MoneroTx | None: the transaction with the given hash or `None` if not found.
         """
         ...
 
@@ -524,7 +535,7 @@ class MoneroDaemon:
         Get transaction hexes by hashes.
 
         :param list[str] tx_hashes: are hashes of transactions to get hexes from
-        :param bool prune: Prune transaction hashes.
+        :param bool prune: specifies if the returned tx hexes should be pruned (defaults to `False`).
         :returns list[str]: are the tx hexes.
         """
         ...
@@ -567,7 +578,7 @@ class MoneroDaemon:
         Get transactions by hashes.
 
         :param list[str] tx_hashes: are hashes of transactions to get.
-        :param bool prune: Prune transactions.
+        :param bool prune: specifies if the returned txs should be pruned (defaults to `False`).
         :returns list[MoneroTx]: found transactions with the given hashes.
         """
         ...

@@ -1,4 +1,5 @@
 import typing
+from typing_extensions import override
 
 from abc import ABC
 
@@ -20,7 +21,7 @@ class SerializableStruct(ABC):
         """
         ...
 
-    @typing.override
+    @override
     def __eq__(self, other: object) -> bool:
         """
         Compare this struct to another by their serialization.
@@ -31,7 +32,7 @@ class SerializableStruct(ABC):
         """
         ...
 
-    @typing.override
+    @override
     def __repr__(self) -> str:
         """
         Represent this struct as its type with its json.

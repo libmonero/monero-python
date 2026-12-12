@@ -1,4 +1,5 @@
 import typing
+from typing_extensions import override
 
 from .monero_tx import MoneroTx
 from .monero_incoming_transfer import MoneroIncomingTransfer
@@ -39,7 +40,7 @@ class MoneroTxWallet(MoneroTx):
     tx_set: MoneroTxSet | None
     """Set of transactions related to current tx."""
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroTxWallet:
         """
@@ -157,7 +158,7 @@ class MoneroTxWallet(MoneroTx):
         """
         ...
 
-    @typing.override
+    @override
     def copy(self) -> MoneroTxWallet:
         """
         Copy current tx wallet.

@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_output_wallet import MoneroOutputWallet
 from .monero_tx_query import MoneroTxQuery
@@ -35,7 +35,7 @@ class MoneroOutputQuery(MoneroOutputWallet):
         """
         ...
 
-    @typing.override
+    @override
     @staticmethod
     def deserialize(json: str) -> MoneroOutputQuery:
         """
@@ -81,7 +81,7 @@ class MoneroOutputQuery(MoneroOutputWallet):
         """
         ...
 
-    @typing.override
+    @override
     def copy(self) -> MoneroOutputQuery:
         """
         Copy current output query.
@@ -96,7 +96,7 @@ class MoneroOutputQuery(MoneroOutputWallet):
 
         This method sets query references constitutively.
 
-        :param Optional[MoneroTxQuery] tx_query: Tx query to set.
+        :param MoneroTxQuery|None tx_query: Tx query to set.
         :param bool output_query: If `True` sets outputs query in `tx_query`, otherwise inputs query.
         """
 

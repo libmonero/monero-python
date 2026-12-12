@@ -1,4 +1,4 @@
-import typing
+from typing_extensions import override
 
 from .monero_transfer import MoneroTransfer
 from .monero_destination import MoneroDestination
@@ -43,7 +43,7 @@ class MoneroOutgoingTransfer(MoneroTransfer):
         """
         ...
 
-    @typing.override
+    @override
     def copy(self) -> MoneroOutgoingTransfer:
         """
         Copy current outgoing transfer.

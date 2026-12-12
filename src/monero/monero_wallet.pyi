@@ -39,7 +39,7 @@ class MoneroWallet(ABC):
     Base wallet with default implementations.
     """
 
-    DEFAULT_LANGUAGE: str
+    DEFAULT_LANGUAGE: typing.Final[str]
     """Default Monero wallet seed language."""
 
     def __init__(self) -> None:
@@ -293,9 +293,9 @@ class MoneroWallet(ABC):
     @typing.overload
     def get_accounts(self, tag: str) -> list[MoneroAccount]:
         """
-        Get all accounts.
+        Get accounts with a given tag.
 
-        :param str tag: is the tag for filtering accounts, all accounts if null.
+        :param str tag: is the tag for filtering accounts, all accounts if empty.
 
         :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
         """
@@ -303,10 +303,10 @@ class MoneroWallet(ABC):
     @typing.overload
     def get_accounts(self, include_subaddresses: bool, tag: str) -> list[MoneroAccount]:
         """
-        Get all accounts.
+        Get accounts with a given tag.
 
         :param bool include_subaddresses: specifies if subaddresses should be included.
-        :param str tag: is the tag for filtering accounts, all accounts if null.
+        :param str tag: is the tag for filtering accounts, all accounts if empty.
         :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
         """
         ...
@@ -384,7 +384,7 @@ class MoneroWallet(ABC):
         """
         Get the wallet's daemon connection.
 
-        :returns Optional[MoneroRpcConnection]: the wallet's daemon connection.
+        :returns MoneroRpcConnection|None: the wallet's daemon connection.
         """
         ...
     def get_daemon_height(self) -> int:
@@ -929,7 +929,7 @@ class MoneroWallet(ABC):
         ...
     def is_view_only(self) -> bool:
         """
-        Indicates if the wallet is view-only, meaning it does have the private
+        Indicates if the wallet is view-only, meaning it does not have the private
         spend key and can therefore only observe incoming outputs.
 
         :returns bool: `True` if the wallet is view-only, `False` otherwise.
@@ -1161,9 +1161,9 @@ class MoneroWallet(ABC):
         """
         Start mining.
 
-        :param Optional[int] num_threads: is the number of threads created for mining (default `None`).
-        :param Optional[bool] background_mining: specifies if mining should occur in the background (default `None`).
-        :param Optional[bool] ignore_battery: specifies if the battery should be ignored for mining (default `None`).
+        :param int|None num_threads: is the number of threads created for mining (default `None`).
+        :param bool|None background_mining: specifies if mining should occur in the background (default `None`).
+        :param bool|None ignore_battery: specifies if the battery should be ignored for mining (default `None`).
         """
         ...
     def stop_mining(self) -> None:
@@ -1176,7 +1176,7 @@ class MoneroWallet(ABC):
         """
         Submit signed multisig transactions as represented by a hex string.
 
-        :param str signed_multisig_tx_hex: is the signed multisig hex returned from `sign_multisig_txs()`.
+        :param str signed_multisig_tx_hex: is the signed multisig hex returned from `sign_multisig_tx_hex()`.
         :returns list[str]: the resulting transaction hashes.
         """
         ...
