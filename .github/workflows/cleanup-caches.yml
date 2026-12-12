@@ -7,12 +7,22 @@ name: Cleanup Caches
 #
 # pull_request_target and not pull_request: the pull requests come from forks, and the token of a fork can not delete caches. It runs the
 # workflow of main, checks out nothing of the pull request and uses nothing of it but its number.
+#
+# By hand (Actions, Cleanup Caches, Run workflow) it deletes the caches of the pull request whose number is given, for the ones that this
+# workflow did not run for. It has to be on main, where GitHub reads the workflows that can be run by hand. The pull request should be closed:
+# the caches of an open one are in use.
 on: # zizmor: ignore[dangerous-triggers]
   pull_request_target:
     branches:
       - main
     types:
       - closed
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: Number of the pull request whose caches are deleted
+        required: true
+        type: string
 
 permissions: {}
 
@@ -28,8 +38,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          CACHE_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+          PULL_REQUEST: ${{ github.event.pull_request.number || inputs.pull-request }}
         run: |
+          case "$PULL_REQUEST" in
+            ''|*[!0-9]*) echo "::error::'$PULL_REQUEST' is not the number of a pull request"; exit 1;;
+          esac
+          CACHE_REF="refs/pull/$PULL_REQUEST/merge"
           # a failed list stops the step here, and a cache that can not be deleted does not stop the others
           caches=$(gh cache list --ref "$CACHE_REF" --limit 100 --json id,sizeInBytes,key --jq '.[] | "\(.id) \(.sizeInBytes) \(.key)"')
           failed=0
