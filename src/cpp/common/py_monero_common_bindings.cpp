@@ -213,10 +213,6 @@ void py_monero_bind_vectors_and_maps(py::module_& m) {
     .def("copy", [](const std::vector<std::shared_ptr<monero_account_tag>>& v) {
         return std::vector<std::shared_ptr<monero_account_tag>>(v);
     }));
-  compare_by_value<std::vector<std::shared_ptr<monero_key_image>>>(py::bind_vector<std::vector<std::shared_ptr<monero_key_image>>>(m, "VectorKeyImagePtr")
-    .def("copy", [](const std::vector<std::shared_ptr<monero_key_image>>& v) {
-        return std::vector<std::shared_ptr<monero_key_image>>(v);
-    }));
   compare_by_value<std::vector<std::shared_ptr<monero_block>>>(py::bind_vector<std::vector<std::shared_ptr<monero_block>>>(m, "VectorMoneroBlock")
     .def("copy", [](const std::vector<std::shared_ptr<monero_block>>& v) {
         return std::vector<std::shared_ptr<monero_block>>(v);
@@ -271,13 +267,14 @@ void py_monero_bind_vectors_and_maps(py::module_& m) {
         return VectorMoneroDestination(v);
     }));
 
+  // the vector of key images and the map of uint64 are not bound: they go to python as a list and a dict, which stl.h converts. Bound
+  // without being declared opaque, as they were, every method of them called the caster of stl.h, which called the method again
   py::implicitly_convertible<py::iterable, VectorInt>();
   py::implicitly_convertible<py::iterable, VectorUint8>();
   py::implicitly_convertible<py::iterable, VectorUint32>();
   py::implicitly_convertible<py::iterable, VectorUint64>();
   py::implicitly_convertible<py::iterable, std::vector<std::string>>();
   py::implicitly_convertible<py::iterable, std::vector<std::shared_ptr<monero_account_tag>>>();
-  py::implicitly_convertible<py::iterable, std::vector<std::shared_ptr<monero_key_image>>>();
   py::implicitly_convertible<py::iterable, std::vector<std::shared_ptr<monero_block>>>();
   py::implicitly_convertible<py::iterable, std::vector<std::shared_ptr<monero_block_header>>>();
   py::implicitly_convertible<py::iterable, VectorMoneroTx>();
@@ -293,9 +290,6 @@ void py_monero_bind_vectors_and_maps(py::module_& m) {
 }
 
 void py_monero_bind_errors_and_enums(py::module_& m) {
-  // bind maps
-  py::bind_map<std::map<uint64_t, uint64_t>>(m, "UInt64Map");
-
   // monero_error, raised as MoneroError: register_exception also translates it, py::exception only made the type. A RuntimeError, as the
   // other errors of c++ are, so that the code that catches RuntimeError catches it as before
   py::register_exception<monero_error>(m, "MoneroError", PyExc_RuntimeError);
