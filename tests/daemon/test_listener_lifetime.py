@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gc
 import logging
+import sys
 import weakref
 
 from time import monotonic, sleep
@@ -26,6 +27,14 @@ class _HeaderRecorder(MoneroDaemonListener):
     def on_block_header(self, header: MoneroBlockHeader) -> None:
         assert header.height is not None
         self._heights.append(header.height)
+
+
+class _FailingListener(MoneroDaemonListener):
+    """Listener that fails every time it is notified."""
+
+    @override
+    def on_block_header(self, header: MoneroBlockHeader) -> None:
+        raise ValueError("the listener failed")
 
 
 @pytest.mark.unit
@@ -107,5 +116,26 @@ class TestMoneroDaemonListenerLifetime(BaseTestClass):
             gc.collect()
             elapsed: float = monotonic() - start
             assert elapsed < 10, f"The destruction of the daemon took {elapsed:.1f} s"
+
+    # The exception of a listener is reported by sys.unraisablehook, and the poller goes on notifying it
+    def test_listener_exception_is_reported(self) -> None:
+        reported: list[sys.UnraisableHookArgs] = []
+        previous = sys.unraisablehook
+        sys.unraisablehook = reported.append
+        try:
+            with FakeDaemonRpcServer() as server:
+                daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+                daemon.set_poll_period_in_ms(20)
+                daemon.add_listener(_FailingListener())
+                deadline: float = monotonic() + 10
+                while len(reported) < 2 and monotonic() < deadline:
+                    sleep(0.02)
+                daemon.remove_listeners()
+        finally:
+            sys.unraisablehook = previous
+        assert len(reported) >= 2, f"The exception of the listener was reported {len(reported)} times"
+        assert reported[0].exc_type is ValueError
+        assert str(reported[0].exc_value) == "the listener failed"
+        assert reported[0].object == "on_block_header"
 
     #endregion

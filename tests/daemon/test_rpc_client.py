@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import logging
+import sys
 
 from time import monotonic, sleep
-from typing import Any
+from typing import Any, Callable
 from typing_extensions import override
 
 import pytest
@@ -173,19 +174,26 @@ class TestMoneroDaemonRpcClient(BaseTestClass):
             MoneroDaemonRpc(server.uri).stop()
             assert [path for path, _ in server.requests if path == "/stop_daemon"] == ["/stop_daemon"]
 
-    # Can go on polling after a listener fails, and notify it again
+    # Can go on polling after a listener fails, and notify it again, and report each failure to sys.unraisablehook
     def test_poller_survives_a_failing_listener(self) -> None:
         listener: _RaisingListener = _RaisingListener()
-        with FakeDaemonRpcServer() as server:
-            daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
-            daemon.set_poll_period_in_ms(20)
-            daemon.add_listener(listener)
-            try:
-                deadline: float = monotonic() + 10
-                while listener.calls < 3 and monotonic() < deadline:
-                    sleep(0.02)
-            finally:
-                daemon.remove_listener(listener)
+        reported: list[sys.UnraisableHookArgs] = []
+        previous: Callable[[sys.UnraisableHookArgs], object] = sys.unraisablehook
+        sys.unraisablehook = reported.append
+        try:
+            with FakeDaemonRpcServer() as server:
+                daemon: MoneroDaemonRpc = MoneroDaemonRpc(server.uri)
+                daemon.set_poll_period_in_ms(20)
+                daemon.add_listener(listener)
+                try:
+                    deadline: float = monotonic() + 10
+                    while listener.calls < 3 and monotonic() < deadline:
+                        sleep(0.02)
+                finally:
+                    daemon.remove_listener(listener)
+        finally:
+            sys.unraisablehook = previous
         assert listener.calls >= 3, "The poller stopped after the first failure of the listener"
+        assert len(reported) >= 3 and all(str(report.exc_value) == "listener failed" for report in reported)
 
     #endregion

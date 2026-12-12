@@ -124,6 +124,18 @@ PYBIND11_MAKE_OPAQUE(std::vector<monero_subaddress>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_destination>>);
 PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_account_tag>>);
 
+// Calls a method of a listener that python overrides, which a thread of C++ (the poller of a daemon or of a wallet) calls. The exception of the
+// override cannot go back to python through that thread: monero-cpp would only log it, at a level that is off by default, and the listener
+// would stop without a sign. It goes to sys.unraisablehook instead, which prints it, as python does for the exception of a callback
+// that nobody is waiting for
+#define PY_LISTENER_OVERRIDE(base, name, ...)                    \
+  try {                                                          \
+    PYBIND11_OVERRIDE(void, base, name, __VA_ARGS__);            \
+  } catch (py::error_already_set& e) {                           \
+    py::gil_scoped_acquire gil;                                  \
+    e.discard_as_unraisable(#name);                              \
+  }
+
 /**
  * Collection of python generic utilities.
  */

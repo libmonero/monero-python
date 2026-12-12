@@ -71,29 +71,39 @@ class PyMoneroWalletListener : public monero_wallet_listener {
 public:
 
   void on_sync_progress(uint64_t height, uint64_t start_height, uint64_t end_height, double percent_done, const std::string& message) override {
-    PYBIND11_OVERRIDE(void, monero_wallet_listener, on_sync_progress, height, start_height, end_height, percent_done, message);
+    PY_LISTENER_OVERRIDE(monero_wallet_listener, on_sync_progress, height, start_height, end_height, percent_done, message);
   }
 
   void on_new_block(uint64_t height) override {
-    PYBIND11_OVERRIDE(void, monero_wallet_listener, on_new_block, height);
+    PY_LISTENER_OVERRIDE(monero_wallet_listener, on_new_block, height);
   }
 
   void on_balances_changed(uint64_t new_balance, uint64_t new_unlocked_balance) override {
-    PYBIND11_OVERRIDE(void, monero_wallet_listener, on_balances_changed, new_balance, new_unlocked_balance);
+    PY_LISTENER_OVERRIDE(monero_wallet_listener, on_balances_changed, new_balance, new_unlocked_balance);
   }
 
   void on_output_received(const monero_output_wallet& output) override {
-    py::gil_scoped_acquire gil;
-    py::function override = py::get_override(static_cast<const monero_wallet_listener*>(this), "on_output_received");
-    if (override) override(copy_notified_output(output));
-    else monero_wallet_listener::on_output_received(output);
+    try {
+      py::gil_scoped_acquire gil;
+      py::function override = py::get_override(static_cast<const monero_wallet_listener*>(this), "on_output_received");
+      if (override) override(copy_notified_output(output));
+      else monero_wallet_listener::on_output_received(output);
+    } catch (py::error_already_set& e) {
+      py::gil_scoped_acquire gil;
+      e.discard_as_unraisable("on_output_received");
+    }
   }
 
   void on_output_spent(const monero_output_wallet& output) override {
-    py::gil_scoped_acquire gil;
-    py::function override = py::get_override(static_cast<const monero_wallet_listener*>(this), "on_output_spent");
-    if (override) override(copy_notified_output(output));
-    else monero_wallet_listener::on_output_spent(output);
+    try {
+      py::gil_scoped_acquire gil;
+      py::function override = py::get_override(static_cast<const monero_wallet_listener*>(this), "on_output_spent");
+      if (override) override(copy_notified_output(output));
+      else monero_wallet_listener::on_output_spent(output);
+    } catch (py::error_already_set& e) {
+      py::gil_scoped_acquire gil;
+      e.discard_as_unraisable("on_output_spent");
+    }
   }
 
 private:

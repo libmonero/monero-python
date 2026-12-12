@@ -61,7 +61,7 @@
 class PyMoneroDaemonListener : public monero_daemon_listener {
 public:
   void on_block_header(const std::shared_ptr<monero_block_header>& header) override {
-    PYBIND11_OVERRIDE(void, monero_daemon_listener, on_block_header, header);
+    PY_LISTENER_OVERRIDE(monero_daemon_listener, on_block_header, header);
   }
 };
 

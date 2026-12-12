@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import logging
+import sys
 
 from time import monotonic, sleep  # the polls of the tests are waited for with them
-from typing import Any
+from typing import Any, Iterator
 from typing_extensions import override
 
 import pytest
@@ -118,6 +119,18 @@ def _sync_with_listener(wallet: MoneroWalletRpc, listener: MoneroWalletListener)
     # its first poll ends before start_syncing() has set the new one, the next poll is 20 s later. Fixed there, the order does not matter
     wallet.start_syncing(20)
     wallet.add_listener(listener)
+
+
+@pytest.fixture
+def unraisable() -> Iterator[list[sys.UnraisableHookArgs]]:
+    """The exceptions of the listeners, which the poller reports to sys.unraisablehook and these tests expect."""
+    reported: list[sys.UnraisableHookArgs] = []
+    previous = sys.unraisablehook
+    sys.unraisablehook = reported.append
+    try:
+        yield reported
+    finally:
+        sys.unraisablehook = previous
 
 
 @pytest.mark.unit
@@ -262,7 +275,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
         assert str(exc_info.value) == "Invalid get_height response"
 
     # Can go on polling after a listener fails, and notify it again
-    def test_poller_survives_a_failing_listener(self) -> None:
+    def test_poller_survives_a_failing_listener(self, unraisable: list[sys.UnraisableHookArgs]) -> None:
         listener: _RaisingListener = _RaisingListener()
         with FakeWalletRpcServer() as server:
             wallet: MoneroWalletRpc = MoneroWalletRpc(server.uri)
@@ -275,9 +288,10 @@ class TestMoneroWalletRpcClient(BaseTestClass):
                 wallet.remove_listener(listener)
                 wallet.stop_syncing()
         assert listener.blocks >= 3, "The poller stopped after the first failure of the listener"
+        assert unraisable and all(str(report.exc_value) == "listener failed" for report in unraisable)
 
     # Can go on polling after a listener fails to be told of the balances that change, and tell it again
-    def test_poller_survives_a_failing_listener_of_balances(self) -> None:
+    def test_poller_survives_a_failing_listener_of_balances(self, unraisable: list[sys.UnraisableHookArgs]) -> None:
         listener: _RaisingListener = _RaisingListener()
         with FakeMethodRpcServer() as server:
             server.set_method("auto_refresh", {})
@@ -302,9 +316,10 @@ class TestMoneroWalletRpcClient(BaseTestClass):
                 wallet.remove_listener(listener)
                 wallet.stop_syncing()
         assert listener.balances >= 3, "The poller stopped after the first failure of the listener"
+        assert unraisable and all(str(report.exc_value) == "listener failed" for report in unraisable)
 
     # Can go on polling after a listener fails to be told of the outputs that the wallet receives and spends
-    def test_poller_survives_a_failing_listener_of_outputs(self) -> None:
+    def test_poller_survives_a_failing_listener_of_outputs(self, unraisable: list[sys.UnraisableHookArgs]) -> None:
         listener: _RaisingListener = _RaisingListener()
         with FakeMethodRpcServer() as server:
             server.set_method("auto_refresh", {})
@@ -326,6 +341,7 @@ class TestMoneroWalletRpcClient(BaseTestClass):
                 wallet.stop_syncing()
         assert listener.received >= 1, "The wallet did not tell of the output that it received"
         assert listener.spent >= 1, "The wallet did not tell of the output that it spent"
+        assert unraisable and all(str(report.exc_value) == "listener failed" for report in unraisable)
 
     # Can raise an error for a response to a request for a payment uri that has no uri
     def test_get_payment_uri_without_uri(self) -> None:
