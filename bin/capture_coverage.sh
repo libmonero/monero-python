@@ -10,11 +10,11 @@
 #
 # The paths are made relative to the root, since the shards are made on different machines and in containers whose root is not the same one.
 #
-#   BUILD_DIR         the folder of the module, build by default (build-coverage for the one of VS Code)
+#   BUILD_DIR         the folder of the module, build/release by default (build/coverage for the one of VS Code)
 #   SKIP_MONERO_CPP   1 does not capture monero-cpp, as when it was built without the coverage (pytest_coverage.sh says so)
 set -euo pipefail
 
-build=${BUILD_DIR:-build}
+build=${BUILD_DIR:-build/release}
 ignore=mismatch,mismatch,inconsistent,source,source,gcov,gcov
 out=coverage
 

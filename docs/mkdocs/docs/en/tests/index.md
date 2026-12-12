@@ -20,7 +20,7 @@ about 1200 of them, on the models, the utilities, the daemon and the three walle
 
 ```bash
 ./bin/setup_venv.sh && . .venv/bin/activate     # the tools of the tests, at the versions of CI
-export PYTHONPATH="$PWD/build"                  # the module that CMake built
+export PYTHONPATH="$PWD/build/release"          # the module that CMake built
 pytest -m unit                                  # the unit tests, no server needed
 ./bin/setup_test_environment.sh                 # the network in docker
 pytest -m integration                           # the integration tests

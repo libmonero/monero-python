@@ -4,7 +4,7 @@ title: Testing Panel
 # Testing Panel
 
 The Testing panel (the flask in the activity bar) finds the tests of `tests/` with pytest, and runs and debugs them one by one, by
-file or all of them. It finds the module in `build/` through `.vscode/.env` (`PYTHONPATH=build`), which the processes that the tests
+file or all of them. It finds the module in `build/release/` through `.vscode/.env` (`PYTHONPATH=build/release`), which the processes that the tests
 start get too.
 
 - The panel collects the tests at every change of a file: a collection writes no log and makes no wallet.

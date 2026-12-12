@@ -98,17 +98,17 @@ jobs:
 
       - name: Build monero-python (coverage)
         run: |
-          mkdir -p build
-          cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+          mkdir -p build/release
+          cmake -B build/release -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
           # a compiler of the module takes more than 2 GB of memory: the runner has enough for 3 at once
-          cmake --build build --parallel 3
+          cmake --build build/release --parallel 3
 
       # stubgen, pinned because a new version can report more, reads the signatures that pybind11 writes in
       # the docstrings and fails on what is wrong with the bindings: a C++ type that leaked into one, a default
       # that is only a repr, a parameter with no name. The bindings are the same on every platform.
       - name: Lint bindings (pybind11-stubgen)
         env:
-          PYTHONPATH: ${{ github.workspace }}/build
+          PYTHONPATH: ${{ github.workspace }}/build/release
         run: python3 bin/lint_bindings.py
 
       - name: Show ccache statistics
@@ -212,8 +212,8 @@ jobs:
       - name: Build monero-python (coverage)
         run: |
           docker exec "$CONTAINER" bin/linux32_if_needed.sh sh -c '
-            cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
-            cmake --build build --parallel 3'
+            cmake -B build/release -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)" &&
+            cmake --build build/release --parallel 3'
 
       - name: Show ccache statistics
         if: ${{ !cancelled() }}

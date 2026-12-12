@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs pytest with the module built with ThreadSanitizer (ENABLE_TSAN, in build-tsan/), and fails if the sanitizer reported a race:
+# Runs pytest with the module built with ThreadSanitizer (ENABLE_TSAN, in build/tsan/), and fails if the sanitizer reported a race:
 #
 #   ./bin/pytest_tsan.sh -m unit
 #   ./bin/pytest_tsan.sh -m integration tests/wallet
@@ -7,7 +7,7 @@
 # Everything after the name is given to pytest. See "Thread Sanitizer" in the docs. Linux only.
 #
 #   PYTHON      the interpreter, .venv/bin/python if there is one, else python3
-#   BUILD_DIR   the folder of the module, build-tsan by default
+#   BUILD_DIR   the folder of the module, build/tsan by default
 #   TSAN_OPTIONS  what the sanitizer is run with, added to the defaults below
 #
 # What it does that a plain pytest would not:
@@ -21,7 +21,7 @@ set -uo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root" || exit 1
 
-build_dir=${BUILD_DIR:-build-tsan}
+build_dir=${BUILD_DIR:-build/tsan}
 if [ -z "${PYTHON:-}" ]; then
     if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; else PYTHON=python3; fi
 fi

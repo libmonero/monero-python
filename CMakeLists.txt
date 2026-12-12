@@ -67,7 +67,7 @@ option(ENABLE_COVERAGE "Enable coverage" OFF)
 # the module unless libtsan is preloaded, which bin/pytest_tsan.sh does
 option(ENABLE_TSAN "Enable ThreadSanitizer" OFF)
 
-# A build without a type is not optimized (no -O3, and asserts on): `cmake ..` is what the README and bin/build_libmonero_python.sh run,
+# A build without a type is not optimized (no -O3, and asserts on): `cmake -B build/release` is what the README and bin/build_libmonero_python.sh run,
 # while the wheels and the packages are built as Release. Coverage has its own flags below, and a debug build is asked with a type
 get_property(MONERO_PYTHON_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(NOT MONERO_PYTHON_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE AND NOT ENABLE_COVERAGE AND NOT ENABLE_TSAN)

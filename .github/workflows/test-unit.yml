@@ -174,7 +174,7 @@ jobs:
         with:
           name: build-linux-${{ matrix.arch }}
 
-      # at the root of the workspace: the module in build/, and the .gcno where the tests will write the .gcda
+      # at the root of the workspace: the module in build/release/, and the .gcno where the tests will write the .gcda
       - name: Extract Linux build
         run: tar -xzf linux-build.tar.gz
 
@@ -192,7 +192,7 @@ jobs:
       - name: Run unit tests (pytest)
         env:
           IN_CONTAINER: "true"
-          PYTHONPATH: ${{ github.workspace }}/build
+          PYTHONPATH: ${{ github.workspace }}/build/release
           COVERAGE_FILE: pytest-coverage-unit-${{ matrix.arch }}
           PYTEST_ARGS: -m unit tests
         run: |
@@ -247,7 +247,7 @@ jobs:
         with:
           name: build-linux-armhf
 
-      # at the root of the workspace, the module in build/
+      # at the root of the workspace, the module in build/release/
       - name: Extract Linux build
         run: tar -xzf linux-build.tar.gz
 
@@ -279,7 +279,7 @@ jobs:
 
       - name: Run unit tests (pytest)
         run: |
-          docker exec --env IN_CONTAINER=true --env PYTHONPATH=/github/workspace/build --env COVERAGE_FILE=pytest-coverage-unit-armhf "$CONTAINER" \
+          docker exec --env IN_CONTAINER=true --env PYTHONPATH=/github/workspace/build/release --env COVERAGE_FILE=pytest-coverage-unit-armhf "$CONTAINER" \
             /opt/venv/bin/python -m pytest --cov=tests --cov-report= --durations=25 -m unit tests
 
       - name: Upload test logs

@@ -23,13 +23,13 @@ const UNITS = [
     {
         task: 'tests: unit (coverage)',
         name: 'Coverage',
-        description: 'all unit tests on the module of build-coverage/, with the coverage report in HTML, which VS Code opens',
+        description: 'all unit tests on the module of build/coverage/, with the coverage report in HTML, which VS Code opens',
         icon: 'graph',
     },
     {
         task: 'tests: unit (thread sanitizer)',
         name: 'Thread Sanitizer',
-        description: 'all unit tests on the module of build-tsan/, which fail on a race',
+        description: 'all unit tests on the module of build/tsan/, which fail on a race',
         icon: 'pulse',
         // what failed is a race of the sanitizer too, not a test that pytest can select again
         noRerun: true,

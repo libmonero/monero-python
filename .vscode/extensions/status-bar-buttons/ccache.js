@@ -15,12 +15,12 @@ const MAX_HISTORY = 20;
 // the folders of the builds, from the root of the workspace. monero-cpp has one folder for all its variants but the sanitizer, monero-project
 // one for each variant
 const FOLDERS = [
-    { name: 'Module', folder: 'build' },
-    { name: 'Module (debug)', folder: 'build-debug' },
-    { name: 'Module (coverage)', folder: 'build-coverage' },
-    { name: 'Module (thread sanitizer)', folder: 'build-tsan' },
+    { name: 'Module', folder: 'build/release' },
+    { name: 'Module (debug)', folder: 'build/debug' },
+    { name: 'Module (coverage)', folder: 'build/coverage' },
+    { name: 'Module (thread sanitizer)', folder: 'build/tsan' },
     { name: 'monero-cpp', folder: 'external/monero-cpp/build' },
-    { name: 'monero-cpp (thread sanitizer)', folder: 'build-tsan-monero-cpp' },
+    { name: 'monero-cpp (thread sanitizer)', folder: 'build/tsan-monero-cpp' },
     { name: 'monero-project', folder: 'external/monero-cpp/external/monero-project/build/release' },
     { name: 'monero-project (debug)', folder: 'external/monero-cpp/external/monero-project/build/debug' },
     { name: 'monero-project (thread sanitizer)', folder: 'external/monero-cpp/external/monero-project/build/tsan' },

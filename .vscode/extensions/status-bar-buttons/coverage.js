@@ -35,7 +35,7 @@ function madeBy(time) {
 // external: in the browser of the system, not in VS Code
 async function open(external = false) {
     if (madeAt() === undefined) {
-        vscode.window.showWarningMessage(`There is no coverage report yet: the task "${TASK}" makes it, on the module of build-coverage/`);
+        vscode.window.showWarningMessage(`There is no coverage report yet: the task "${TASK}" makes it, on the module of build/coverage/`);
         return;
     }
     let address;

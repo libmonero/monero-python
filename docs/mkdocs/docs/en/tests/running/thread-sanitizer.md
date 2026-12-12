@@ -42,8 +42,8 @@ one too, and the fix may be to make it atomic.
 ## Building it
 
 In VS Code, the **Build** button has **Module (thread sanitizer)**: `build: monero-python module (thread sanitizer)`. It builds monero-cpp
-with the sanitizer first, in `build-tsan-monero-cpp/`, after monero-project with it, in `build/tsan/` of its folder (`external/monero-cpp/external/monero-project/`),
-then the module in `build-tsan/`, linked with that one. They are folders of their own, so the other builds, the release of monero-project
+with the sanitizer first, in `build/tsan-monero-cpp/`, after monero-project with it, in `build/tsan/` of its folder (`external/monero-cpp/external/monero-project/`),
+then the module in `build/tsan/`, linked with that one. They are folders of their own, so the other builds, the release of monero-project
 among them, stay as they are. With one job it took 11 minutes for monero-cpp and 15 for the module, and one compile took up to 2.4 GB for
 monero-cpp and 3.6 GB for the module: on a machine with 8 GB close what is not needed first. monero-project is the long one: hours, the first
 time, with one job, and then ccache has its objects. Before it was the one of the release, and monero-cpp took the 11 minutes.
@@ -52,9 +52,9 @@ Without VS Code:
 
 ```bash
 SANITIZE=thread ./bin/build_monero_cpp.sh
-cmake -B build-tsan -DENABLE_TSAN=ON -DMONERO_CPP_BUILD="$PWD/build-tsan-monero-cpp" \
+cmake -B build/tsan -DENABLE_TSAN=ON -DMONERO_CPP_BUILD="$PWD/build/tsan-monero-cpp" \
     -DMONERO_PROJECT_BUILD="$PWD/external/monero-cpp/external/monero-project/build/tsan" -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
-cmake --build build-tsan
+cmake --build build/tsan
 ```
 
 `MONERO_PROJECT_VARIANT=release SANITIZE=thread ./bin/build_monero_cpp.sh` builds only monero-cpp with the sanitizer, with the release of

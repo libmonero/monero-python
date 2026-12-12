@@ -19,7 +19,7 @@ The pytest configurations build the module first, and run without reruns, timeou
 
 ## Into the C++
 
-`C++: pytest current file (gdb)` starts Python under gdb with the module of `build-debug/`, which the task
+`C++: pytest current file (gdb)` starts Python under gdb with the module of `build/debug/`, which the task
 `build: monero-python module (debug)` builds before it: a breakpoint in a file of `src/cpp` stops when a test calls it. It needs gdb
 (`sudo apt install gdb`). That task builds monero-cpp with its symbols too (`build: monero-cpp with debug info`), so a breakpoint in
 monero-cpp stops as well. The first time it builds all of monero-cpp again, and the type of build stays in its cache: the other builds of

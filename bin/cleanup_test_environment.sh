@@ -25,7 +25,7 @@ rm -f coverage.xml coverage*.info
 rm -rf coverage_*_html
 
 # the counters that a run of the tests with the coverage builds wrote, so that the next run counts from zero
-for build in build build-debug build-coverage external/monero-cpp/build; do
+for build in build external/monero-cpp/build; do
     [ -d "$build" ] && find "$build" -name '*.gcda' -delete
 done
 

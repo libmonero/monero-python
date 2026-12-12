@@ -42,7 +42,7 @@ const LINTS = [
         task: 'lint: bindings',
         name: 'Bindings',
         icon: 'symbol-interface',
-        description: 'pybind11-stubgen on the module of build/ (built first), and the stubs of src/monero against it',
+        description: 'pybind11-stubgen on the module of build/release/ (built first), and the stubs of src/monero against it',
         // no problem matcher: the differences are lines of the terminal, which the popup of the failure points to
         sources: [],
     },

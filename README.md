@@ -151,12 +151,10 @@ On anything else, build it from source.
     ```
     On other systems, follow the [instructions](https://github.com/woodser/monero-cpp#using-monero-cpp-in-your-project) of monero-cpp.
 3. Build monero-project and the monero-cpp submodule (located at `./external/monero-cpp`): `./bin/build_monero_cpp.sh`. It runs 3 jobs, a compiler of monero takes up to 1.5 GB of memory: set `JOBS` for more or fewer.
-4. Build monero-python to `./build/`:<br>
+4. Build monero-python to `./build/release/`:<br>
     ```bash
-    mkdir -p build
-    cd build
-    cmake ..
-    make
+    cmake -B build/release
+    cmake --build build/release
     ```
 5. Or build and install monero-python with pip:
     ```bash
@@ -253,10 +251,8 @@ The package is built from [rpm/](https://github.com/libmonero/monero-python/tree
 8. Build monero-python:
 
     ```
-    mkdir -p build &&
-    cd build &&
-    cmake ..
-    cmake --build .
+    cmake -B build/release
+    cmake --build build/release
     ```
 
 9. Or run build script: `./bin/build_libmonero_python.sh`
@@ -291,7 +287,7 @@ For example: `export LD_PRELOAD=/path/to/libjemalloc.so.2` then run your app. It
     ```bash
     ./bin/setup_venv.sh
     . .venv/bin/activate
-    export PYTHONPATH="$PWD/build"
+    export PYTHONPATH="$PWD/build/release"
     ```
 2. Run the unit tests, which need no daemon or wallet RPC server:
     ```bash

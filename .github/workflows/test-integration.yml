@@ -37,7 +37,7 @@ jobs:
         with:
           name: build-linux-${{ matrix.arch }}
 
-      # at the root of the workspace: the module in build/, and the .gcno where the tests will write the .gcda
+      # at the root of the workspace: the module in build/release/, and the .gcno where the tests will write the .gcda
       - name: Extract Linux build
         run: tar -xzf linux-build.tar.gz
 
@@ -62,7 +62,7 @@ jobs:
       - name: Run integration tests (pytest)
         env:
           IN_CONTAINER: "true"
-          PYTHONPATH: ${{ github.workspace }}/build
+          PYTHONPATH: ${{ github.workspace }}/build/release
           COVERAGE_FILE: pytest-coverage-integration-${{ matrix.arch }}
           PYTEST_ARGS: -m integration tests
         run: |

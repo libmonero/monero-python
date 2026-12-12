@@ -11,7 +11,7 @@
 #   JOBS      parallel jobs for monero-project and monero-cpp, 3 by default
 #   COVERAGE  ON builds monero-cpp with coverage, anything else without it. The build folder is kept between runs, so each run says it:
 #             the value of the last one would stay in its cache
-#   SANITIZE  thread builds monero-cpp with ThreadSanitizer, in build-tsan-monero-cpp/ of the root, and monero-project with it too (see
+#   SANITIZE  thread builds monero-cpp with ThreadSanitizer, in build/tsan-monero-cpp/ of the root, and monero-project with it too (see
 #             MONERO_PROJECT_VARIANT): the build of the module with ENABLE_TSAN links those, see "Thread Sanitizer" in the docs
 #   MONERO_PROJECT_VARIANT  how monero-project is built, each one in its own folder, build/<variant> of monero-project, so the others stay as
 #             they are. The build of the module is told which with -DMONERO_PROJECT_BUILD=. monero-cpp does not depend on it: its static
@@ -96,7 +96,7 @@ build_monero_cpp() {
     if [ "${SANITIZE:-}" = thread ]; then
         # the sanitizer only for monero-cpp, which is where its threads are; the symbols are for the stacks of its reports. It is a folder
         # of its own, because the objects of the other build do not have it
-        build_dir="$root/build-tsan-monero-cpp"
+        build_dir="$root/build/tsan-monero-cpp"
         source_dir="$root/external/monero-cpp"
         export CFLAGS="${CFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"
         export CXXFLAGS="${CXXFLAGS:-} -fsanitize=thread -fno-omit-frame-pointer"

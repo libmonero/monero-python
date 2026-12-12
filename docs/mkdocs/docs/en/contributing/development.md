@@ -15,9 +15,9 @@ cd monero-python
 ./bin/setup_venv.sh                     # .venv, with the tools of the build, the tests and the docs, at the versions of CI
 . .venv/bin/activate
 ./bin/build_monero_cpp.sh               # monero-project and monero-cpp, once and after an update of the submodules
-cmake -B build -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
-cmake --build build                     # the module, in build/, after each change of the C++
-export PYTHONPATH="$PWD/build"
+cmake -B build/release -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+cmake --build build/release             # the module, in build/release/, after each change of the C++
+export PYTHONPATH="$PWD/build/release"
 pytest -m unit                          # the unit tests
 ```
 

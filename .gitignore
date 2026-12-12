@@ -9,12 +9,8 @@
 /.env
 # made by bin/generate_typings.sh
 typings
+# the builds of the module, in a folder for each variant (release, debug, coverage, tsan), see .vscode/tasks.json
 build/*
-# the module for the debugger of C++, the one with the coverage and the one with the thread sanitizer, see .vscode/tasks.json
-build-debug
-build-coverage
-build-tsan
-build-tsan-monero-cpp
 # the static expat and unbound that CI keeps in its cache, see bin/install_static_deps.sh
 static-deps
 dist

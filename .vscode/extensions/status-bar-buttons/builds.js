@@ -34,7 +34,7 @@ const TARGETS = [
         name: 'Debug',
         variant: ' (debug)',
         icon: 'bug',
-        description: 'with the symbols and no optimization, and monero-cpp and monero-project with their symbols, in build-debug/, for the debugger',
+        description: 'with the symbols and no optimization, and monero-cpp and monero-project with their symbols, in build/debug/, for the debugger',
         tasks: {
             build: 'build: monero-python module (debug)',
             rebuild: 'rebuild: monero-python module (debug)',
@@ -45,7 +45,7 @@ const TARGETS = [
         name: 'Coverage',
         variant: ' (coverage)',
         icon: 'graph',
-        description: 'with gcov, and monero-cpp with it, in build-coverage/, for the coverage',
+        description: 'with gcov, and monero-cpp with it, in build/coverage/, for the coverage',
         tasks: {
             build: 'build: monero-python module (coverage)',
             rebuild: 'rebuild: monero-python module (coverage)',
@@ -56,7 +56,7 @@ const TARGETS = [
         name: 'Thread sanitizer',
         variant: ' (thread sanitizer)',
         icon: 'pulse',
-        description: 'with ThreadSanitizer, and monero-cpp and monero-project with it, in build-tsan/, for the races between threads',
+        description: 'with ThreadSanitizer, and monero-cpp and monero-project with it, in build/tsan/, for the races between threads',
         tasks: {
             build: 'build: monero-python module (thread sanitizer)',
             rebuild: 'rebuild: monero-python module (thread sanitizer)',

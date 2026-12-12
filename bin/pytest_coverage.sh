@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs pytest on the module built with the coverage (ENABLE_COVERAGE, in build-coverage/), and makes the HTML reports of what the run covered
+# Runs pytest on the module built with the coverage (ENABLE_COVERAGE, in build/coverage/), and makes the HTML reports of what the run covered
 # in coverage_html/, from the same tracefiles that CI merges (bin/capture_coverage.sh):
 #
 #   ./bin/pytest_coverage.sh -m unit
@@ -8,7 +8,7 @@
 # Everything after the name is given to pytest. See "Local Coverage" in the docs.
 #
 #   PYTHON      the interpreter, .venv/bin/python if there is one, else python3
-#   BUILD_DIR   the folder of the module, build-coverage by default
+#   BUILD_DIR   the folder of the module, build/coverage by default
 #   KEEP        1 adds the run to what the earlier ones covered, as the unit tests and then the integration ones in a report; by default each
 #               run starts from nothing
 #
@@ -26,7 +26,7 @@ set -uo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root" || exit 1
 
-build_dir=${BUILD_DIR:-build-coverage}
+build_dir=${BUILD_DIR:-build/coverage}
 monero_cpp_dir=external/monero-cpp/build
 out=coverage_html
 if [ -z "${PYTHON:-}" ]; then

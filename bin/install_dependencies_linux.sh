@@ -60,7 +60,7 @@ build_packages=(
   libjson-xs-perl
 )
 
-# the libraries that the module of build-linux.yml has in NEEDED (readelf -d build/monero*.so), and python and lcov, which the tests use
+# the libraries that the module of build-linux.yml has in NEEDED (readelf -d build/release/monero*.so), and python and lcov, which the tests use
 test_packages=(
   libboost-chrono1.83.0t64
   libboost-filesystem1.83.0

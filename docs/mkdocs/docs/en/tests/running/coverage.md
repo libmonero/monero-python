@@ -17,19 +17,19 @@ The coverage of the C++ of the bindings and of monero-cpp needs both built with 
 
 ```bash
 COVERAGE=ON ./bin/build_monero_cpp.sh
-cmake -B build -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
-cmake --build build
+cmake -B build/release -DENABLE_COVERAGE=ON -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+cmake --build build/release
 pytest -m unit
 ```
 
 In VS Code the task `build: monero-python module (coverage)` builds monero-cpp with the coverage (`build: monero-cpp (coverage)`) and then the
-module with it in `build-coverage/`, which leaves `build/` as it is. monero-cpp has one build folder, so the next build without the coverage
-builds it again. Run the tests with `PYTHONPATH=build-coverage pytest -m unit`, and give `lcov` the folders as in the commands below, with
-`build-coverage` where they say `build`.
+module with it in `build/coverage/`, which leaves `build/release/` as it is. monero-cpp has one build folder, so the next build without the coverage
+builds it again. Run the tests with `PYTHONPATH=build/coverage pytest -m unit`, and give `lcov` the folders as in the commands below, with
+`build/coverage` where they say `build/release`.
 
 ## The reports in one command
 
-`bin/pytest_coverage.sh` runs pytest on the module of `build-coverage/`, with what you give it, and makes the three reports with the commands
+`bin/pytest_coverage.sh` runs pytest on the module of `build/coverage/`, with what you give it, and makes the three reports with the commands
 below (`bin/capture_coverage.sh` is the one of CI) in `coverage_html/`:
 
 ```bash
@@ -41,7 +41,7 @@ KEEP=1 ./bin/pytest_coverage.sh -m integration            # adds the run to what
 `coverage_html/index.html` links the report of the tests, the one of the bindings and, if monero-cpp was built with the coverage, the one of
 monero-cpp, each with its share of lines. Without `KEEP=1` a run starts from nothing, and with it the unit tests and then the integration
 ones are in one report, as in CI. `coverage/coverage.xml` is the one of the tests, for the editor (Coverage Gutters); the lcov tracefiles (`coverage.info`, `coverage_monero_cpp.info`) are in `coverage/` too. `PYTHON` and `BUILD_DIR` are the
-interpreter and the folder of the module, if they are not the `.venv` and `build-coverage`. It needs `lcov`, which has `genhtml`.
+interpreter and the folder of the module, if they are not the `.venv` and `build/coverage`. It needs `lcov`, which has `genhtml`.
 
 The reports of the C++ show the sources as they were when the module was built: after a change in them, build the module again (the script
 says so when it is older than its sources, and `genhtml` stops at a file that is not there any more).
@@ -55,7 +55,7 @@ The reports, with the commands of CI (`lcov` and `genhtml` are in the `lcov` pac
 
 ```bash
 mkdir -p coverage
-lcov --capture --directory build --output-file coverage/coverage_full.info \
+lcov --capture --directory build/release --output-file coverage/coverage_full.info \
     --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov
 lcov --remove coverage/coverage_full.info '/usr/*' '*/external/*' '*/pybind11/*' --output-file coverage/coverage.info \
     --ignore-errors unused,unused
@@ -65,7 +65,7 @@ genhtml coverage/coverage.info --output-directory coverage_bindings_html
 monero-cpp:
 
 ```bash
-lcov --capture --directory external/monero-cpp/build --directory build --output-file coverage/coverage_monero_cpp_full.info \
+lcov --capture --directory external/monero-cpp/build --directory build/release --output-file coverage/coverage_monero_cpp_full.info \
     --ignore-errors mismatch,mismatch,inconsistent,source,source,gcov,gcov
 lcov --extract coverage/coverage_monero_cpp_full.info '*/monero-cpp/src/*' --output-file coverage/coverage_monero_cpp.info \
     --ignore-errors unused,unused

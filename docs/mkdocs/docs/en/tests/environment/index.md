@@ -18,7 +18,7 @@ about that network and the configuration of the tests. [Running the Tests](../ru
 
 | What | For | How |
 | --- | --- | --- |
-| the `monero` module, built | all the tests | [Build on Linux and macOS](../../getting_started/build_linux_macos.md), in `build/` |
+| the `monero` module, built | all the tests | [Build on Linux and macOS](../../getting_started/build_linux_macos.md), in `build/release/` |
 | Python with the tools of the tests | all the tests | `./bin/setup_venv.sh`, or `pip install -r tests/requirements.txt` |
 | Docker with Compose | the integration tests | [Docker Engine](https://docs.docker.com/engine/install/), the `docker compose` plugin |
 

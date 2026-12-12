@@ -20,5 +20,5 @@ case "$(uname -s)" in
         "$root/bin/build_monero_cpp.sh";;
 esac
 
-cmake -S "$root" -B "$root/build"
-cmake --build "$root/build" -j"${JOBS:-3}"
+cmake -S "$root" -B "$root/build/release"
+cmake --build "$root/build/release" -j"${JOBS:-3}"

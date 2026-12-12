@@ -58,7 +58,7 @@
         {
             // after monero-cpp (build: monero-cpp), which builds only what changed. With the precompiled header of the bindings (USE_PCH
             // in CMakeLists.txt): a source compiles 26 to 41% faster, and ccache does not cache the ones that use it. It takes about
-            // 0.9 GB in build/. And with -O1 instead of -O3 (BINDINGS_O1): the module took 198 s of CPU against 262 s with GCC 13, and
+            // 0.9 GB in build/release/. And with -O1 instead of -O3 (BINDINGS_O1): the module took 198 s of CPU against 262 s with GCC 13, and
             // what is slower at run time is the glue between python and C++ (1 to 18%, 3 to 9% in most), nothing next to a call to a daemon or a wallet.
             // The first build after a change of these flags compiles the whole module again. On Windows, where they are not tried, it is
             // the plain build. Every build of the module asks for ccache
@@ -68,8 +68,8 @@
             "detail": "build monero-python",
             "type": "shell",
             "dependsOn": ["build: monero-cpp"],
-            "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DBINDINGS_O1=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build -j\"$(./bin/monero_jobs.sh)\"",
-            "windows": { "command": "cmake -B build -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build -j3" },
+            "command": "cmake -B build/release -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DBINDINGS_O1=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build/release -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build/release -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build/release -j3" },
             "group": { "kind": "build", "isDefault": true },
             // its button of the status bar, as the other ones, is of .vscode/extensions/status-bar-buttons
             "problemMatcher": ["$gcc"]
@@ -85,25 +85,25 @@
             "type": "shell",
             "dependsOn": ["build: monero-cpp", "build: monero-project (debug)", "build: monero-cpp with debug info"],
             "dependsOrder": "sequence",
-            "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/debug\" -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-debug -j\"$(./bin/monero_jobs.sh)\"",
-            "windows": { "command": "cmake -B build-debug -DCMAKE_BUILD_TYPE=Debug -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/debug\" -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-debug -j3" },
+            "command": "cmake -B build/debug -DCMAKE_BUILD_TYPE=Debug -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/debug\" -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DUSE_PCH=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build/debug -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build/debug -DCMAKE_BUILD_TYPE=Debug -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/debug\" -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build/debug -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
             // as CI builds it on Linux (ENABLE_COVERAGE in CMakeLists.txt), after monero-cpp with the coverage, in a folder of its own so
-            // that build/ stays as it is. The tests use it with PYTHONPATH=build-coverage, see "Local Coverage" in the docs. With one job
+            // that build/release/ stays as it is. The tests use it with PYTHONPATH=build/coverage, see "Local Coverage" in the docs. With one job
             // the module took 18 minutes, a compile took up to 3.5 GB of memory, and the folder is 0.4 GB
             "label": "build: monero-python module (coverage)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (coverage)"],
-            "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-coverage -j\"$(./bin/monero_jobs.sh)\"",
-            "windows": { "command": "cmake -B build-coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build-coverage -j3" },
+            "command": "cmake -B build/coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build/coverage -j\"$(./bin/monero_jobs.sh)\"",
+            "windows": { "command": "cmake -B build/coverage -DENABLE_COVERAGE=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && cmake --build build/coverage -j3" },
             "problemMatcher": ["$gcc"]
         },
         {
             // monero-cpp and monero-project with ThreadSanitizer, which the build of the module with it runs first: monero-cpp is where
             // the threads of the wallets are, and monero-project (wallet2, epee) is what they call. In folders of their own,
-            // build-tsan-monero-cpp/ and build/tsan of monero-project, so the other builds are not touched. The first build of monero-project
+            // build/tsan-monero-cpp/ and build/tsan of monero-project, so the other builds are not touched. The first build of monero-project
             // takes hours, and a compiler of it takes up to 3 GB. On Windows there is no sanitizer of this kind in the toolchain of the build
             "label": "build: monero-cpp (thread sanitizer)",
             "type": "shell",
@@ -119,7 +119,7 @@
             "label": "build: monero-python module (thread sanitizer)",
             "type": "shell",
             "dependsOn": ["build: monero-cpp (thread sanitizer)"],
-            "command": "cmake -B build-tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build-tsan-monero-cpp\" -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/tsan\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build-tsan -j\"$(./bin/monero_jobs.sh)\"",
+            "command": "cmake -B build/tsan -DENABLE_TSAN=ON -DENABLE_LTO=OFF -DUSE_CCACHE=ON -DMONERO_CPP_BUILD=\"${workspaceFolder}/build/tsan-monero-cpp\" -DMONERO_PROJECT_BUILD=\"${workspaceFolder}/external/monero-cpp/external/monero-project/build/tsan\" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Dpybind11_DIR=\"$(python3 -m pybind11 --cmakedir)\" && nice -n 19 cmake --build build/tsan -j\"$(./bin/monero_jobs.sh)\"",
             "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
             "problemMatcher": ["$gcc"]
         },
@@ -149,37 +149,37 @@
         // clean removes what CMake knows of the folder (objects, the precompiled header, the module), not what ccache has, so with
         // ccache a rebuild is mostly hits
         {
-            // the objects and the module of build/, and the precompiled header
+            // the objects and the module of build/release/, and the precompiled header
             "label": "clean: monero-python module",
             "type": "shell",
-            "command": "[ ! -d build ] || cmake --build build --target clean",
-            "windows": { "command": "if (Test-Path build) { cmake --build build --target clean }" },
+            "command": "[ ! -d build/release ] || cmake --build build/release --target clean",
+            "windows": { "command": "if (Test-Path build/release) { cmake --build build/release --target clean }" },
             "options": { "statusbar": { "hide": true } },
             "problemMatcher": []
         },
         {
-            // the same, of build-debug/
+            // the same, of build/debug/
             "label": "clean: monero-python module (debug)",
             "type": "shell",
-            "command": "[ ! -d build-debug ] || cmake --build build-debug --target clean",
-            "windows": { "command": "if (Test-Path build-debug) { cmake --build build-debug --target clean }" },
+            "command": "[ ! -d build/debug ] || cmake --build build/debug --target clean",
+            "windows": { "command": "if (Test-Path build/debug) { cmake --build build/debug --target clean }" },
             "options": { "statusbar": { "hide": true } },
             "problemMatcher": []
         },
         {
-            // the same, of build-coverage/
+            // the same, of build/coverage/
             "label": "clean: monero-python module (coverage)",
             "type": "shell",
-            "command": "[ ! -d build-coverage ] || cmake --build build-coverage --target clean",
-            "windows": { "command": "if (Test-Path build-coverage) { cmake --build build-coverage --target clean }" },
+            "command": "[ ! -d build/coverage ] || cmake --build build/coverage --target clean",
+            "windows": { "command": "if (Test-Path build/coverage) { cmake --build build/coverage --target clean }" },
             "options": { "statusbar": { "hide": true } },
             "problemMatcher": []
         },
         {
-            // the same, of build-tsan/
+            // the same, of build/tsan/
             "label": "clean: monero-python module (thread sanitizer)",
             "type": "shell",
-            "command": "[ ! -d build-tsan ] || cmake --build build-tsan --target clean",
+            "command": "[ ! -d build/tsan ] || cmake --build build/tsan --target clean",
             "windows": { "command": "echo ThreadSanitizer is for Linux && exit 1" },
             "options": { "statusbar": { "hide": true } },
             "problemMatcher": []
@@ -194,28 +194,28 @@
             "problemMatcher": []
         },
         {
-            // the clean of build/, then its build (monero-cpp is built first, only if it changed)
+            // the clean of build/release/, then its build (monero-cpp is built first, only if it changed)
             "label": "rebuild: monero-python",
             "dependsOn": ["clean: monero-python module", "build: monero-python"],
             "dependsOrder": "sequence",
             "problemMatcher": []
         },
         {
-            // the clean of build-debug/, then its build
+            // the clean of build/debug/, then its build
             "label": "rebuild: monero-python module (debug)",
             "dependsOn": ["clean: monero-python module (debug)", "build: monero-python module (debug)"],
             "dependsOrder": "sequence",
             "problemMatcher": []
         },
         {
-            // the clean of build-coverage/, then its build
+            // the clean of build/coverage/, then its build
             "label": "rebuild: monero-python module (coverage)",
             "dependsOn": ["clean: monero-python module (coverage)", "build: monero-python module (coverage)"],
             "dependsOrder": "sequence",
             "problemMatcher": []
         },
         {
-            // the clean of build-tsan/, then its build
+            // the clean of build/tsan/, then its build
             "label": "rebuild: monero-python module (thread sanitizer)",
             "dependsOn": ["clean: monero-python module (thread sanitizer)", "build: monero-python module (thread sanitizer)"],
             "dependsOrder": "sequence",
@@ -233,7 +233,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m unit",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true, "label": "$(beaker) unit tests", "detail": "run monero-python unit tests" }
             },
             "group": "test",
@@ -250,7 +250,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and common\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -265,7 +265,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and daemon\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -280,7 +280,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and daemon_model\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -295,7 +295,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -310,7 +310,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_model\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -325,7 +325,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_rpc\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -340,7 +340,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_full\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -355,7 +355,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and wallet_keys\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -370,7 +370,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and monero_utils\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -385,7 +385,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and rpc_connection\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -400,7 +400,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest -m \"unit and rpc_client\"",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -411,16 +411,16 @@
             }
         },
         {
-            // the unit tests on the module of build-coverage/, built before by "build: monero-python module (coverage)", with the coverage of
+            // the unit tests on the module of build/coverage/, built before by "build: monero-python module (coverage)", with the coverage of
             // the tests, of the bindings and of monero-cpp, as in CI. The reports are in coverage_html/, which the button "Coverage" of the
             // status bar and the popup at the end of the task open in VS Code; Coverage Gutters shows the coverage/coverage.xml of the tests in the editor
             "label": "tests: unit (coverage)",
             "type": "shell",
             "command": "PYTHON=${command:python.interpreterPath} ./bin/pytest_coverage.sh -m unit",
-            // the script is for bash: on Windows the coverage of the tests only, on the module of build/, as before
+            // the script is for bash: on Windows the coverage of the tests only, on the module of build/release/, as before
             "windows": {
                 "command": "${command:python.interpreterPath} -m pytest -m unit --cov=tests --cov-report=xml:coverage/coverage.xml --cov-report=term:skip-covered",
-                "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build" } }
+                "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build/release" } }
             },
             "group": "test",
             // each test that fails is an error of Problems, in the counter of the status bar
@@ -483,7 +483,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": {
                     "hide": true,
                     "label": "Integration Tests",
@@ -506,7 +506,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             }
         },
@@ -522,7 +522,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             }
         },
@@ -538,7 +538,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             }
         },
@@ -554,7 +554,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             }
         },
@@ -570,7 +570,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             }
         },
@@ -586,7 +586,7 @@
                 "pattern": { "regexp": "^(?:FAILED|ERROR) ([^\\s:]+\\.py)::(.+)$", "file": 1, "message": 2 }
             },
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             }
         },
@@ -612,7 +612,7 @@
             "type": "shell",
             "command": "${command:python.interpreterPath} -m pytest --lf --lfnf=none",
             "options": {
-                "env": { "PYTHONPATH": "${workspaceFolder}/build" },
+                "env": { "PYTHONPATH": "${workspaceFolder}/build/release" },
                 "statusbar": { "hide": true }
             },
             "problemMatcher": {
@@ -637,7 +637,7 @@
             "type": "shell",
             "dependsOn": ["build: monero-python"],
             "command": "${command:python.interpreterPath} bin/lint_bindings.py",
-            "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build" } },
+            "options": { "env": { "PYTHONPATH": "${workspaceFolder}/build/release" } },
             "problemMatcher": []
         },
         {

@@ -19,8 +19,8 @@ and logs there. The integration tests also need the network of [Test Environment
 1. Build monero-cpp and the module, as in [Build on Linux and macOS](../../getting_started/build_linux_macos.md):
     ```bash
     ./bin/build_monero_cpp.sh
-    cmake -B build -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
-    cmake --build build
+    cmake -B build/release -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+    cmake --build build/release
     ```
 2. Make the virtual environment, with the versions of the tools that CI uses, and activate it:
     ```bash
@@ -31,10 +31,10 @@ and logs there. The integration tests also need the network of [Test Environment
     `pip install -r tests/requirements.txt`.
 3. Make the module importable:
     ```bash
-    export PYTHONPATH="$PWD/build"
+    export PYTHONPATH="$PWD/build/release"
     ```
     Or install it in the environment with `pip install .`, which builds it again. After a change of the C++ of the module, build it
-    again with `cmake --build build`: the tests run the module that is in `build/`.
+    again with `cmake --build build/release`: the tests run the module that is in `build/release/`.
 4. For the integration tests, start the network:
     ```bash
     ./bin/setup_test_environment.sh

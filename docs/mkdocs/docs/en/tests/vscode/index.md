@@ -30,13 +30,13 @@ The buttons of the status bar are of an extension of the repository, `.vscode/ex
 
 | Button | What it shows |
 | --- | --- |
-| Build | a menu of two steps, as the one of Visual Studio: **Build**, **Rebuild** or **Clean**, then the variant of the module: **Release** (`build/`, the one the tests import), **Debug**, **Coverage** or **Thread sanitizer**; the last variant is the first of the list, and Enter chooses **Build**. A build runs the build of monero-cpp first, which only builds what changed. A rebuild is a clean, then a build; a clean removes the objects and the module of the folder of the variant, not monero-cpp (**Terminal → Run Task** has the rebuild and the clean of monero-cpp). A spinning icon while one runs, with `Building`, `Rebuilding` or `Cleaning` and its variant in parentheses, as `Building (coverage)`; a rebuild shows `Cleaning` and then `Building` if VS Code does not tell its task |
+| Build | a menu of two steps, as the one of Visual Studio: **Build**, **Rebuild** or **Clean**, then the variant of the module: **Release** (`build/release/`, the one the tests import), **Debug**, **Coverage** or **Thread sanitizer**; the last variant is the first of the list, and Enter chooses **Build**. A build runs the build of monero-cpp first, which only builds what changed. A rebuild is a clean, then a build; a clean removes the objects and the module of the folder of the variant, not monero-cpp (**Terminal → Run Task** has the rebuild and the clean of monero-cpp). A spinning icon while one runs, with `Building`, `Rebuilding` or `Cleaning` and its variant in parentheses, as `Building (coverage)`; a rebuild shows `Cleaning` and then `Building` if VS Code does not tell its task |
 | Jobs | the number of compilers that the builds run at once, with a menu that changes it, on Linux and macOS; it is gray while a build runs |
 | ccache | the share of hits of the last build, and what ccache has done until now while a build runs, as `ccache 85/101`; yellow if ccache is missing or off, the cache is 90% full, or a folder of the builds does not use it. A click opens a view, see below |
 | Memory | on Linux, only while a build runs: the memory that is available, every 2 seconds, yellow under 20% of the memory of the machine and red under 10%, with the swap that is used in the tooltip; a click does nothing. The first time that it is red, a popup says it and asks whether to stop the build or to change the jobs |
 | Docker | **Setup Docker** when the network of the integration tests is down and **Stop Docker** when it is up, also when `docker compose` is run from a terminal; a warning icon, with their names in the tooltip, when some of its services do not run |
 | Docs | **Build Docs**, which runs `docs: serve`; a spinning icon while the site is built and **Stop Docs** once it is served, whose click asks whether to open the site in the browser or to stop it |
-| Unit Tests, Integration Tests | a menu of the areas of the tests, with the name of the one that runs next to the spinning icon; the integration ones are `All`, `Daemon`, `Wallet`, `Wallet RPC`, `Wallet Full`, `Wallet Keys` (which needs no docker) and `RPC Connection`. Both end with `Thread Sanitizer`, the tests on the module of `build-tsan/`, and the unit tests with `Coverage`, the tests on the module of `build-coverage/` with the report of the coverage: when it ends, the popup has **Open Coverage**, and the **Coverage** button appears (see below). It shows `coverage/coverage.xml` in the editor too, if Coverage Gutters is installed |
+| Unit Tests, Integration Tests | a menu of the areas of the tests, with the name of the one that runs next to the spinning icon; the integration ones are `All`, `Daemon`, `Wallet`, `Wallet RPC`, `Wallet Full`, `Wallet Keys` (which needs no docker) and `RPC Connection`. Both end with `Thread Sanitizer`, the tests on the module of `build/tsan/`, and the unit tests with `Coverage`, the tests on the module of `build/coverage/` with the report of the coverage: when it ends, the popup has **Open Coverage**, and the **Coverage** button appears (see below). It shows `coverage/coverage.xml` in the editor too, if Coverage Gutters is installed |
 | Coverage | once `coverage_html/index.html` exists: it opens the coverage report in VS Code, in a tab of the Simple Browser. It is gray while the coverage task runs, and it shows when the report was made in its tooltip |
 | Setup Venv, Cleanup Venv | **Setup Venv** while there is no `.venv`, **Cleanup Venv** once there is, also when a terminal makes or removes it |
 | Cleanup Test Environment | runs `tests: cleanup environment` |
@@ -64,7 +64,7 @@ tooltip of the button names it. **Cleanup Venv** and **Cleanup Test Environment*
 
 The view of **ccache** answers whether it is used and what it does:
 
-- **Where it is used**: for each folder of the builds that exists (`build/`, `build-debug/`, `build-coverage/`, `build-tsan/`, the ones of
+- **Where it is used**: for each folder of the builds that exists (`build/release/`, `build/debug/`, `build/coverage/`, `build/tsan/`, the ones of
   monero-cpp and of monero-project) whether the rules that compile its sources run ccache, read from the generated `build.make`, and why
   not: `USE_CCACHE` off in its `CMakeCache.txt`, or the precompiled header, whose sources ccache does not cache. The build tasks of the
   module configure it with `-DUSE_CCACHE=ON`, because CMake keeps the choice in the cache of the folder: a build made once with it off
@@ -86,21 +86,21 @@ From **Terminal → Run Task**:
 1. `setup: system dependencies`: the packages of apt that the build needs (`bin/install_dependencies_linux.sh`).
 2. `setup: venv`: the virtual environment `.venv`, with the tools of the build, of the tests and of the docs
    (`bin/setup_venv.sh`). VS Code uses it as the interpreter of the folder on its own.
-3. `build: monero-python`: monero-project and monero-cpp, then the module in `build/`; the default build task (**Ctrl+Shift+B**). The
+3. `build: monero-python`: monero-project and monero-cpp, then the module in `build/release/`; the default build task (**Ctrl+Shift+B**). The
    first time it builds monero-project and monero-cpp from scratch, which takes long: after that it builds only what changed.
 
 ## Tasks
 
 | Task | What it does |
 | --- | --- |
-| `build: monero-python` | builds monero-cpp first, then the module in `build/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there, and with `-O1` instead of `-O3` (`BINDINGS_O1`), which makes the module compile in about 25% less CPU time and run its python-to-C++ glue a little slower. The first build after a change of these flags compiles the whole module again |
-| `build: monero-python module (debug)` | builds monero-cpp first, then monero-project with its symbols (`build: monero-project (debug)`, in its `build/debug/`) and monero-cpp with its symbols (`build: monero-cpp with debug info`), then the module with the symbols and no optimization, in `build-debug/`, linked with that monero-project, for the debugger of C++, also with the precompiled header |
-| `build: monero-python module (coverage)` | builds monero-cpp with the coverage first (`build: monero-cpp (coverage)`), then the module the same way, as CI does on Linux, in `build-coverage/`: [Local Coverage](../running/coverage.md) says how to run the tests on it |
-| `build: monero-python module (thread sanitizer)` | builds monero-project and monero-cpp with ThreadSanitizer first (`build: monero-cpp (thread sanitizer)`, in `build/tsan/` of monero-project and in `build-tsan-monero-cpp/`), then the module, in `build-tsan/`: [Thread Sanitizer](../running/thread-sanitizer.md) says how to run the tests on it. The first build takes hours |
-| `clean: monero-python module` | `cmake --build build --target clean`: the objects, the precompiled header and the module of `build/`; a folder that is not there is not an error. monero-cpp is not cleaned |
-| `clean: monero-python module (debug)`, `(coverage)`, `(thread sanitizer)` | the same for `build-debug/`, `build-coverage/` and `build-tsan/` |
-| `rebuild: monero-python` | `clean: monero-python module`, then `build: monero-python`: build/ from scratch. monero-cpp is built first as always, only if it changed |
-| `rebuild: monero-python module (debug)`, `(coverage)`, `(thread sanitizer)` | the same for `build-debug/`, `build-coverage/` and `build-tsan/`, with their `clean:` tasks |
+| `build: monero-python` | builds monero-cpp first, then the module in `build/release/`, with the precompiled header of the bindings (`USE_PCH`), which makes their compile faster and takes about 0.9 GB there, and with `-O1` instead of `-O3` (`BINDINGS_O1`), which makes the module compile in about 25% less CPU time and run its python-to-C++ glue a little slower. The first build after a change of these flags compiles the whole module again |
+| `build: monero-python module (debug)` | builds monero-cpp first, then monero-project with its symbols (`build: monero-project (debug)`, in its `build/debug/`) and monero-cpp with its symbols (`build: monero-cpp with debug info`), then the module with the symbols and no optimization, in `build/debug/`, linked with that monero-project, for the debugger of C++, also with the precompiled header |
+| `build: monero-python module (coverage)` | builds monero-cpp with the coverage first (`build: monero-cpp (coverage)`), then the module the same way, as CI does on Linux, in `build/coverage/`: [Local Coverage](../running/coverage.md) says how to run the tests on it |
+| `build: monero-python module (thread sanitizer)` | builds monero-project and monero-cpp with ThreadSanitizer first (`build: monero-cpp (thread sanitizer)`, in `build/tsan/` of monero-project and in `build/tsan-monero-cpp/`), then the module, in `build/tsan/`: [Thread Sanitizer](../running/thread-sanitizer.md) says how to run the tests on it. The first build takes hours |
+| `clean: monero-python module` | `cmake --build build/release --target clean`: the objects, the precompiled header and the module of `build/release/`; a folder that is not there is not an error. monero-cpp is not cleaned |
+| `clean: monero-python module (debug)`, `(coverage)`, `(thread sanitizer)` | the same for `build/debug/`, `build/coverage/` and `build/tsan/` |
+| `rebuild: monero-python` | `clean: monero-python module`, then `build: monero-python`: build/release/ from scratch. monero-cpp is built first as always, only if it changed |
+| `rebuild: monero-python module (debug)`, `(coverage)`, `(thread sanitizer)` | the same for `build/debug/`, `build/coverage/` and `build/tsan/`, with their `clean:` tasks |
 | `clean: monero-cpp` | the objects and libraries of monero-project and of monero-cpp. Not in the menu of **Build**: it is rarely needed, and a build already makes again what changed, also after a change of the flags |
 | `rebuild: monero-cpp` | `clean: monero-cpp`, then `build: monero-cpp`: with ccache mostly hits, without it hours. Not in the menu either. The module links it again at its next build |
 | `build: monero-cpp` | monero-project and monero-cpp: the builds of the module run it first, and it builds only what changed |
@@ -115,9 +115,9 @@ From **Terminal → Run Task**:
 | `tests: stop docker` | stops the network and removes its volumes |
 | `tests: unit` | `pytest -m unit` |
 | `tests: rerun failed` | `pytest --lf`: the tests that failed in the last run of pytest, which the popup of a failed test task runs |
-| `tests: unit (thread sanitizer)` | `pytest -m unit` on the module of `build-tsan/`, which fails if ThreadSanitizer reported a race |
+| `tests: unit (thread sanitizer)` | `pytest -m unit` on the module of `build/tsan/`, which fails if ThreadSanitizer reported a race |
 | `tests: integration (thread sanitizer)` | builds that module, starts the network, then runs `pytest -m integration` on it, under the sanitizer |
-| `tests: unit (coverage)` | `bin/pytest_coverage.sh -m unit`: the unit tests on the module of `build-coverage/` (built before by `build: monero-python module (coverage)`), and the HTML reports of the coverage of the tests, of the bindings and of monero-cpp in `coverage_html/`, which the **Coverage** button opens; `coverage/coverage.xml` is the one of the tests, for Coverage Gutters. On Windows the coverage of the tests only, on the module of `build/` |
+| `tests: unit (coverage)` | `bin/pytest_coverage.sh -m unit`: the unit tests on the module of `build/coverage/` (built before by `build: monero-python module (coverage)`), and the HTML reports of the coverage of the tests, of the bindings and of monero-cpp in `coverage_html/`, which the **Coverage** button opens; `coverage/coverage.xml` is the one of the tests, for Coverage Gutters. On Windows the coverage of the tests only, on the module of `build/` |
 | `lint: workflows` | actionlint and zizmor on the workflows, with the versions of CI |
 | `lint: links` | lychee on the links to the web of the docs, the stubs and the README, with the version of CI |
 | `lint: examples` | the code of the docs and of the README against the stubs: the errors show in **Problems** |
