@@ -1,3 +1,5 @@
+# The ports are published on the loopback of the host only: the daemons and the wallets have a login that is known (it is in this file and in the
+# config of the tests), and some of them allow any origin and an external bind, so they are not for the network that the host is on.
 services:
 
   # The dev container is not used, it is just handy to run `docker-compose up dev` to start all services
@@ -34,8 +36,8 @@ services:
     volumes:
       - xmr_node_1_data:/home/monero/.bitmonero
     ports:
-      - "48080:48080"
-      - "18089:18089"
+      - "127.0.0.1:48080:48080"
+      - "127.0.0.1:18089:18089"
     restart: on-failure
 
   node_2:
@@ -65,10 +67,10 @@ services:
     volumes:
       - xmr_node_2_data:/home/monero/.bitmonero
     ports:
-      - "18080:18080"
-      - "18081:18081"
-      - "18085:18085"
-      - "18086:18086"
+      - "127.0.0.1:18080:18080"
+      - "127.0.0.1:18081:18081"
+      - "127.0.0.1:18085:18085"
+      - "127.0.0.1:18086:18086"
     depends_on:
       - node_1
     restart: on-failure
@@ -91,7 +93,7 @@ services:
       "--non-interactive"
     ]
     ports:
-      - "18082:18082"
+      - "127.0.0.1:18082:18082"
     volumes:
       - xmr_wallet_1_data:/home/monero/wallets
     depends_on:
@@ -116,7 +118,7 @@ services:
       "--non-interactive"
     ]
     ports:
-      - "18083:18083"
+      - "127.0.0.1:18083:18083"
     volumes:
       - xmr_wallet_2_data:/home/monero/wallets
     depends_on:
@@ -141,7 +143,7 @@ services:
       "--non-interactive"
     ]
     ports:
-      - "18084:18084"
+      - "127.0.0.1:18084:18084"
     volumes:
       - xmr_wallet_3_data:/home/monero/wallets
     depends_on:
