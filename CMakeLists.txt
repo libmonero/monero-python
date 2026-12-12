@@ -36,7 +36,9 @@ if(USE_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
 endif()
 
 # Keep the normal Release build optimized, but let local development skip the
-# expensive link-time optimization with -DENABLE_LTO=OFF.
+# expensive link-time optimization with -DENABLE_LTO=OFF. CI does it for everything but a release: the wheels and the deb and rpm packages
+# of main and of the pull requests are built without it (ENABLE_LTO in the environment of debian/rules and of the spec, and in the wheel
+# steps of build-macos.yml and build-windows.yml), the ones of a release with it.
 if(NOT ENABLE_LTO)
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()
@@ -55,7 +57,7 @@ option(USE_PCH "Precompile py_monero_helpers.h (CMake 3.16 or newer)" OFF)
 # nothing but cross from python to c++, is 1 to 18% (5% in most), nothing next to a call to a daemon or to a wallet. Off by default, because
 # it changes what is shipped: it is for local builds, for the VS Code build task, and for the deb and rpm snapshots that CI builds of main and of
 # the pull requests (BINDINGS_O1=ON in the environment of debian/rules and of the spec). Not for the packages of a release, nor for the wheels,
-# which are the ones of the CI run of main. Not for MSVC (its /O2 is not changed), nor for the builds with coverage or ThreadSanitizer, which
+# which are -O3 in main as well. Not for MSVC (its /O2 is not changed), nor for the builds with coverage or ThreadSanitizer, which
 # set their own.
 option(BINDINGS_O1 "Compile the module with -O1 instead of -O3 (GCC and clang, Release builds)" OFF)
 

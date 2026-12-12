@@ -4,9 +4,12 @@ include /usr/share/dpkg/buildopts.mk
 
 # the jobs given with dpkg-buildpackage -j, one by default
 JOBS := $(or $(DEB_BUILD_OPTION_PARALLEL),1)
-# with more than one, cmake sets the flags of LTO instead of pybind11: from cmake 3.24 the link of the module then runs LTO in parallel, on
-# all the cpus, where older ones, as the one of jammy, still run it one part at a time. With one job it stays that way, which needs less memory
-MODULE_LTO := $(if $(filter-out 1,$(JOBS)),-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON)
+# ENABLE_LTO=OFF in the environment builds the module without link-time optimization (CMakeLists.txt). CI sets it for the packages of main and
+# of the pull requests, which are snapshots that nobody installs from a release, to make the link short, and not for the ones of a release.
+# With it, and with more than one job, cmake sets the flags of LTO instead of pybind11: from cmake 3.24 the link of the module then runs LTO in
+# parallel, on all the cpus, where older ones, as the one of jammy, still run it one part at a time. With one job it stays that way, which
+# needs less memory
+MODULE_LTO := $(if $(filter OFF,$(ENABLE_LTO)),-DENABLE_LTO=OFF,$(if $(filter-out 1,$(JOBS)),-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON))
 # BINDINGS_O1=ON in the environment compiles the module with -O1 (CMakeLists.txt). CI sets it for the packages of main and of the pull
 # requests, which are snapshots that nobody installs from a release, and not for the ones of a release: a build with no variable has -O3
 MODULE_O1 := $(if $(filter ON,$(BINDINGS_O1)),-DBINDINGS_O1=ON)

@@ -115,15 +115,16 @@ jobs:
       # /github/workspace, where the ccache of the deb legs already was: the path is in what ccache hashes
       - name: Start build container
         env:
-          # the module with -O1 (BINDINGS_O1 of CMakeLists.txt) in the snapshots, which are what main and the pull requests build, and
-          # with -O3 in the packages of a release. Its objects are not the same ones in the ccache, so the build of a release compiles
-          # the module again and not the rest
+          # the module with -O1 (BINDINGS_O1 of CMakeLists.txt) and without link-time optimization (ENABLE_LTO) in the snapshots, which are
+          # what main and the pull requests build, and with -O3 and with it in the packages of a release. Its objects are not the same ones in
+          # the ccache, so the build of a release compiles the module again and not the rest
           BINDINGS_O1: ${{ github.ref_type == 'tag' && 'OFF' || 'ON' }}
+          ENABLE_LTO: ${{ github.ref_type == 'tag' && 'ON' || 'OFF' }}
         run: |
           docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
             --volume "$PWD:/github/workspace" --workdir /github/workspace \
             --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE \
-            --env STATIC_DEPS_DIR=/github/workspace/static-deps --env BINDINGS_O1 --env KEEP_CCACHE_STATS=1 \
+            --env STATIC_DEPS_DIR=/github/workspace/static-deps --env BINDINGS_O1 --env ENABLE_LTO --env KEEP_CCACHE_STATS=1 \
             "$DOCKER_IMAGE" tail -f /dev/null
 
       # The Build-Depends of debian/control, or the BuildRequires of the spec

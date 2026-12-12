@@ -1,7 +1,8 @@
 name: Build Windows
 
 # Called by ci.yml, which has the triggers and the concurrency group: a group here would be the one of the caller, and the
-# jobs of the same run would cancel each other.
+# jobs of the same run would cancel each other. release.yml calls it too, for the wheels of a release, which have link-time optimization
+# where the ones of main do not.
 #
 # Two jobs, 64 bit (x86_64, MINGW64) and 32 bit (x86, MINGW32). The 64 bit one pins the toolchain and a few libraries of the mingw64 repo
 # that it dropped (bin/msys2_pins.txt). The mingw32 repo was cut down to a toolchain and a few tools, so the 32 bit one takes its libraries
@@ -239,7 +240,12 @@ jobs:
         run: |
           export WIN_PYTHON_EXE=$(cygpath -u "$pythonLocation/python.exe")
           export CMAKE_BUILD_PARALLEL_LEVEL=$(nproc)
+          # link-time optimization only in the wheel of a release (the run of a tag): it makes the link of the module longer, and main and the
+          # pull requests do not publish it
+          lto=OFF
+          if [ "$GITHUB_REF_TYPE" = tag ]; then lto=ON; fi
           "$WIN_PYTHON_EXE" -m pip wheel . -w dist --no-build-isolation \
+            -C "cmake.define.ENABLE_LTO=$lto" \
             -C cmake.define.Python3_EXECUTABLE="$WIN_PYTHON_EXE" \
             -C cmake.define.Python3_FIND_STRATEGY=LOCATION \
             -C cmake.define.Python3_FIND_REGISTRY=NEVER
@@ -249,8 +255,9 @@ jobs:
         run: ccache --show-stats | bin/job_summary.sh "ccache"
 
       - name: Save ccache
-        # Pull requests only read the cache, pushes to main and manual runs replace it.
-        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        # Pull requests only read the cache, pushes to main and manual runs replace it. A tag does not save: what it would save is only
+        # readable by that tag, and the release builds from the caches of main
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref_type != 'tag' }}
         uses: ./.github/actions/save-ccache
         with:
           key: ${{ matrix.ccache_key }}
@@ -272,5 +279,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheel-windows-${{ matrix.arch }}
-          # the default retention: the release downloads it from the run of main, and a tag can come days after the commit
+          # the unit tests download it, and the release when this is the run of a tag
           path: wheelhouse/*.whl

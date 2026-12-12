@@ -93,9 +93,13 @@ JOBS=%{_smp_build_ncpus} bin/build_monero_cpp.sh
 %install
 unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS LDFLAGS RUSTFLAGS LT_SYS_LIBRARY_PATH
 
-# with more than one job cmake sets the flags of LTO instead of pybind11, so that the link of the module runs LTO in parallel, on all the cpus
-# (cmake 3.24 and later, the ones of every distribution built here). With one job it stays serial, which needs less memory
-if [ %{_smp_build_ncpus} -gt 1 ]; then
+# ENABLE_LTO=OFF in the environment builds the module without link-time optimization (CMakeLists.txt). CI sets it for the packages of main and
+# of the pull requests, which are snapshots that nobody installs from a release, to make the link short, and not for the ones of a release.
+# With it, and with more than one job, cmake sets the flags of LTO instead of pybind11, so that the link of the module runs LTO in parallel, on
+# all the cpus (cmake 3.24 and later, the ones of every distribution built here). With one job it stays serial, which needs less memory
+if [ "${ENABLE_LTO:-}" = OFF ]; then
+    export CMAKE_ARGS=-DENABLE_LTO=OFF
+elif [ %{_smp_build_ncpus} -gt 1 ]; then
     export CMAKE_ARGS=-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
 fi
 

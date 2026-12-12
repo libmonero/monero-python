@@ -1,7 +1,8 @@
 name: Build macOS
 
 # Called by ci.yml, which has the triggers and the concurrency group: a group here would be the one of the caller, and the
-# jobs of the same run would cancel each other.
+# jobs of the same run would cancel each other. release.yml calls it too, for the wheels of a release, which have link-time optimization
+# where the ones of main do not.
 on:
   workflow_call:
 
@@ -138,15 +139,20 @@ jobs:
         mkdir -p build
         # the compilers of the module at once: each one takes much memory, which the arm runner has little of
         export CMAKE_BUILD_PARALLEL_LEVEL=3
-        python3 -m pip wheel . -w dist --no-build-isolation
+        # link-time optimization only in the wheel of a release (the run of a tag): it makes the link of the module longer, and main and the
+        # pull requests do not publish it
+        lto=OFF
+        if [ "$GITHUB_REF_TYPE" = tag ]; then lto=ON; fi
+        python3 -m pip wheel . -w dist --no-build-isolation -C "cmake.define.ENABLE_LTO=$lto"
 
     - name: Show ccache statistics
       if: ${{ !cancelled() }}
       run: ccache --show-stats | bin/job_summary.sh "ccache"
 
     - name: Save ccache
-      # Pull requests only read the cache, pushes to main and manual runs replace it.
-      if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+      # Pull requests only read the cache, pushes to main and manual runs replace it. A tag does not save: what it would save is only
+      # readable by that tag, and the release builds from the caches of main
+      if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref_type != 'tag' }}
       uses: ./.github/actions/save-ccache
       with:
         key: ccache-${{ matrix.os }}
@@ -165,5 +171,5 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: wheel-${{ matrix.os }}
-        # the default retention: the release downloads it from the run of main, and a tag can come days after the commit
+        # the unit tests download it, and the release when this is the run of a tag
         path: wheelhouse/*.whl
