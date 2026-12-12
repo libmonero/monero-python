@@ -413,7 +413,19 @@ void py_monero_bind_common(py::module_& m) {
       return py::bool_(self.m_uri == connection.m_uri && self.m_username == connection.m_username && self.m_password == connection.m_password && self.m_proxy_uri == connection.m_proxy_uri && self.m_zmq_uri == connection.m_zmq_uri && self.m_ssl_verify == connection.m_ssl_verify);
     }, py::arg("other"), py::is_operator())
     .def("__repr__", [](const py::object& self) {
-      MONERO_CATCH_AND_RETHROW(PyGenUtils::repr(self, PyGenUtils::serialize_redacted(self.cast<const monero_rpc_connection&>(), {"password"})));
+      // the password, and the credentials that the uris have in front of the host. Serialized without the GIL, as the connection takes
+      // its mutex, which a request in another thread holds until the server answers
+      const monero_rpc_connection& connection = self.cast<const monero_rpc_connection&>();
+      std::string json;
+      try {
+        py::gil_scoped_release release;
+        json = PyGenUtils::serialize_redacted(connection, {"password"}, {"uri", "proxyUri", "zmqUri"});
+      } catch (const monero_error&) {
+        throw;
+      } catch (const std::exception& e) {
+        throw monero_error(e.what());
+      }
+      return PyGenUtils::repr(self, json);
     })
     .def_property("uri",
       [](const monero_rpc_connection& self) { return self.m_uri; },
@@ -461,21 +473,23 @@ void py_monero_bind_common(py::module_& m) {
     .def("set_credentials", [](monero_rpc_connection& self, const std::string& username, const std::string& password) {
       MONERO_CATCH_AND_RETHROW(self.set_credentials(username, password));
     }, py::arg("username"), py::arg("password"), py::call_guard<py::gil_scoped_release>())
+    // the getters of the state take the mutex of the connection, which a request in another thread holds until the server answers: they wait
+    // for it without the GIL, or the threads of python all wait for that request, and a server in this process cannot answer it
     .def("is_onion", [](const monero_rpc_connection& self) {
       MONERO_CATCH_AND_RETHROW(self.is_onion());
-    })
+    }, py::call_guard<py::gil_scoped_release>())
     .def("is_i2p", [](const monero_rpc_connection& self) {
       MONERO_CATCH_AND_RETHROW(self.is_i2p());
-    })
+    }, py::call_guard<py::gil_scoped_release>())
     .def("is_online", [](const monero_rpc_connection& self) {
       MONERO_CATCH_AND_RETHROW(self.is_online());
-    })
+    }, py::call_guard<py::gil_scoped_release>())
     .def("is_authenticated", [](const monero_rpc_connection& self) {
       MONERO_CATCH_AND_RETHROW(self.is_authenticated());
-    })
+    }, py::call_guard<py::gil_scoped_release>())
     .def("is_connected", [](const monero_rpc_connection& self) {
       MONERO_CATCH_AND_RETHROW(self.is_connected());
-    })
+    }, py::call_guard<py::gil_scoped_release>())
     .def("check_connection", [](monero_rpc_connection& self, const boost::optional<uint32_t>& timeout_ms) {
       MONERO_CATCH_AND_RETHROW(self.check_connection(timeout_ms));
     }, py::arg("timeout_ms") = py::none(), py::call_guard<py::gil_scoped_release>())

@@ -161,9 +161,10 @@ public:
    *
    * @param s is the struct to serialize
    * @param keys are the json keys of the secrets to hide, like "password"
+   * @param url_keys are the json keys of the uris, whose credentials (user:password@) are hidden too, like "uri"
    * @return the json of the struct without its secrets
    */
-  static std::string serialize_redacted(const serializable_struct& s, const std::vector<std::string>& keys);
+  static std::string serialize_redacted(const serializable_struct& s, const std::vector<std::string>& keys, const std::vector<std::string>& url_keys = {});
 
   /**
    * Represent a struct as the name of its python type with its json.

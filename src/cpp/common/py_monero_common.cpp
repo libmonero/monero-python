@@ -133,27 +133,40 @@ py::object PyGenUtils::parse_rpc_response(const std::string& body, const std::st
   return response_dict.contains("jsonrpc") ? py::none() : response;
 }
 
-// replaces the non-empty strings of the keys with ***, at any depth, like the password of the server of a wallet config
-static void redact(rapidjson::Value& val, const std::vector<std::string>& keys) {
+// the uri without the credentials that it has in front of the host, http://user:password@host:port: http://***@host:port
+static std::string redact_uri(const std::string& uri) {
+  size_t scheme = uri.find("://");
+  size_t start = scheme == std::string::npos ? 0 : scheme + 3;
+  size_t end = uri.find_first_of("/?#", start);
+  size_t at = uri.rfind('@', end == std::string::npos ? std::string::npos : end);
+  if (at == std::string::npos || at < start) return uri;
+  return uri.substr(0, start) + "***" + uri.substr(at);
+}
+
+// replaces the non-empty strings of the keys with ***, at any depth, like the password of the server of a wallet config, and the
+// credentials in the uris of the url keys
+static void redact(rapidjson::Value& val, const std::vector<std::string>& keys, const std::vector<std::string>& url_keys, rapidjson::Document::AllocatorType& allocator) {
   // iterators rather than GetObject(), which windows.h renames to GetObjectA
   if (val.IsArray()) {
-    for (auto it = val.Begin(); it != val.End(); ++it) redact(*it, keys);
+    for (auto it = val.Begin(); it != val.End(); ++it) redact(*it, keys, url_keys, allocator);
     return;
   }
   if (!val.IsObject()) return;
   for (auto it = val.MemberBegin(); it != val.MemberEnd(); ++it) {
     bool secret = std::find(keys.begin(), keys.end(), it->name.GetString()) != keys.end();
+    bool url = std::find(url_keys.begin(), url_keys.end(), it->name.GetString()) != url_keys.end();
     if (secret && it->value.IsString() && it->value.GetStringLength() > 0) it->value.SetString("***");
-    else redact(it->value, keys);
+    else if (url && it->value.IsString()) it->value.SetString(redact_uri(it->value.GetString()).c_str(), allocator);
+    else redact(it->value, keys, url_keys, allocator);
   }
 }
 
-std::string PyGenUtils::serialize_redacted(const serializable_struct& s, const std::vector<std::string>& keys) {
+std::string PyGenUtils::serialize_redacted(const serializable_struct& s, const std::vector<std::string>& keys, const std::vector<std::string>& url_keys) {
   rapidjson::Document doc;
   doc.SetObject();
   rapidjson::Value val = s.to_rapidjson_val(doc.GetAllocator());
   val.Swap(doc);
-  redact(doc, keys);
+  redact(doc, keys, url_keys, doc.GetAllocator());
   return gen_utils::serialize(doc);
 }
 

@@ -3,7 +3,7 @@ import pytest
 import logging
 import threading
 
-from time import monotonic
+from time import monotonic, sleep
 from typing import Any, Callable
 
 from monero import MoneroRpcConnection, MoneroConnectionType, MoneroError, MoneroRpcError, MoneroUtils
@@ -516,3 +516,60 @@ class TestMoneroRpcConnectionTimeout(BaseTestClass):
             # None is the timeout of 3 minutes again, not a timeout of 0
             connection.timeout_ms = None
             assert connection.send_json_request("get_info") == {"status": "OK"}
+
+
+@pytest.mark.unit
+class TestMoneroRpcConnectionState(BaseTestClass):
+    """Rpc connection unit tests of what it shows and of what it waits for."""
+
+    # Can hide the credentials of the uris in the repr, and keep the rest of the connection in it
+    @pytest.mark.parametrize("uri", [
+        "http://user:secret@127.0.0.1:18081", "https://user:secret@node.example:18081/path?x=1", "http://:secret@127.0.0.1:18081",
+        "http://us%40er:p%40ss@host", "user:secret@127.0.0.1:18081"
+    ])
+    def test_repr_hides_the_credentials_of_the_uris(self, uri: str) -> None:
+        connection: MoneroRpcConnection = MoneroRpcConnection(uri, "name", "password", proxy_uri=uri.replace("http", "socks5"), zmq_uri=uri)
+        text: str = repr(connection)
+        assert "secret" not in text and "p%40ss" not in text, text
+        assert text.startswith("MoneroRpcConnection(") and "***@" in text and '"username":"name"' in text and '"password":"***"' in text
+        # the host and the path stay
+        assert uri.split("@", 1)[1] in text
+        # and the connection itself keeps what it was given
+        assert connection.uri == uri
+
+    # Can show a uri without credentials as it is
+    @pytest.mark.parametrize("uri", ["http://127.0.0.1:18081", "https://node.example/a@b", "http://127.0.0.1:18081/?mail=a@b"])
+    def test_repr_keeps_the_uris_without_credentials(self, uri: str) -> None:
+        text: str = repr(MoneroRpcConnection(uri))
+        assert f'"uri":"{uri}"' in text.replace("\\/", "/")
+
+    # Can read the state of a connection while another thread waits for a slow request on it, without stopping the threads of python
+    @pytest.mark.parametrize("name", ["is_online", "is_authenticated", "is_connected", "is_onion", "is_i2p", "__repr__"])
+    def test_state_does_not_hold_the_gil_while_it_waits(self, name: str) -> None:
+        ticks: list[int] = [0]
+        stop: threading.Event = threading.Event()
+
+        def tick() -> None:
+            while not stop.is_set():
+                ticks[0] += 1
+                sleep(0.01)
+
+        with FakeRawRpcServer(response_delay=1.0) as server:
+            server.set_response("/json_rpc", {"jsonrpc": "2.0", "id": "0", "result": {}})
+            connection: MoneroRpcConnection = MoneroRpcConnection(server.uri, timeout_ms=5000)
+            request: threading.Thread = threading.Thread(target=lambda: connection.send_json_request("get_info"))
+            ticker: threading.Thread = threading.Thread(target=tick)
+            request.start()
+            ticker.start()
+            sleep(0.2)
+            before: int = ticks[0]
+            start: float = monotonic()
+            getattr(connection, name)()
+            elapsed: float = monotonic() - start
+            during: int = ticks[0] - before
+            stop.set()
+            ticker.join()
+            request.join()
+        # if it waited for the request, the other threads ran meanwhile: the server of this process answered it, and the ticker ticked
+        assert elapsed < 4, f"it took {elapsed:.2f} s: the server could not answer"
+        assert during >= int(elapsed * 100 * 0.3), f"the ticker ticked {during} times in {elapsed:.2f} s"
