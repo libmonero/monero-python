@@ -72,7 +72,8 @@ jobs:
           echo "workflows=$workflows" >> "$GITHUB_OUTPUT"
 
   # pyright on the Python code: the tests, the scripts and the stubs, in strict mode with the rules of .vscode/settings.json, as Pylance shows
-  # in VS Code. An error or a warning fails the run. ./bin/check_types.sh runs the same, with the same versions.
+  # in VS Code, and the stubs again as the oldest Python of the package reads them. An error or a warning fails the run.
+  # ./bin/check_types.sh runs the same, with the same versions.
   pyright:
     name: pyright
     if: ${{ github.event_name != 'schedule' }}

@@ -12,7 +12,9 @@ Pylance checks the tests in strict mode, with more rules than strict (`.vscode/s
 from `tests/`. An error in Problems is one that the change brings: the code of the repository has none.
 
 CI checks the same with pyright (`checks.yml`), which reads the rules from `.vscode/settings.json`. The task `lint: types`, or
-`./bin/check_types.sh` in a terminal, runs it on your machine.
+`./bin/check_types.sh` in a terminal, runs it on your machine. It checks the stubs once more as the oldest Python that the package
+supports (`requires-python` of `pyproject.toml`) would read them: a stub can not use what only a newer Python has, as `typing.override`
+of Python 3.12, which `typing_extensions` has for all of them.
 
 ## Coverage
 
