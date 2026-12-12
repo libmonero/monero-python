@@ -12,6 +12,7 @@ class MoneroWalletKeys(MoneroWallet):
 
         :param MoneroWalletConfig config: is the wallet configuration (network type, address, view key, spend key, language).
         :returns MoneroWalletKeys: reference to the wallet instance.
+        :raises MoneroError: if the config has no network type, or its seed or keys are not valid.
         """
         ...
 
@@ -22,6 +23,7 @@ class MoneroWalletKeys(MoneroWallet):
 
         :param MoneroWalletConfig config: is the wallet configuration (network type, seed, seed offset, is_multisig).
         :returns MoneroWalletKeys: reference to the wallet instance.
+        :raises MoneroError: if the config has no network type, or its seed or keys are not valid.
         """
         ...
 
@@ -32,6 +34,7 @@ class MoneroWalletKeys(MoneroWallet):
 
         :param MoneroWalletConfig config: is the wallet configuration (network type and language).
         :returns MoneroWalletKeys: reference to the wallet instance.
+        :raises MoneroError: if the config has no network type, or its seed or keys are not valid.
         """
         ...
 

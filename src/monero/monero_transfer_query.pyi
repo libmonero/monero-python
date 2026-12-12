@@ -38,6 +38,7 @@ class MoneroTransferQuery(MoneroTransfer):
 
         :param str transfer_query_json: json block with serialized transfer query.
         :returns MoneroTransferQuery: deserialized transfer query.
+        :raises MoneroError: if `transfer_query_json` is not valid JSON.
         """
         ...
 
@@ -48,6 +49,7 @@ class MoneroTransferQuery(MoneroTransfer):
 
         :param str json: MoneroTransferQuery in JSON format.
         :returns MoneroTransferQuery: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -109,5 +111,6 @@ class MoneroTransferQuery(MoneroTransfer):
         :param MoneroTransfer transfer: transfer to check if meets criteria.
         :param bool query_parent: query parent tx query (default `True`).
         :returns bool: `True` if `transfer` meets all criteria defined in this query, `False` otherwise.
+        :raises MoneroError: if `transfer` is neither a MoneroIncomingTransfer nor a MoneroOutgoingTransfer.
         """
         ...

@@ -48,6 +48,7 @@ class MoneroTxConfig(SerializableStruct):
 
         :param str config_json: tx config in JSON format.
         :returns MoneroTxConfig: deserialized tx config.
+        :raises MoneroError: if `config_json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

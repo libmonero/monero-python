@@ -18,6 +18,7 @@ class MoneroDestination(SerializableStruct):
 
         :param str json: MoneroDestination in JSON format.
         :returns MoneroDestination: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

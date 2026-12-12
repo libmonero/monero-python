@@ -32,6 +32,7 @@ class MoneroOutputQuery(MoneroOutputWallet):
 
         :param str output_query_json: json query block.
         :returns MoneroOutputQuery: deserialized output query.
+        :raises MoneroError: if `output_query_json` is not valid JSON.
         """
         ...
 
@@ -43,6 +44,7 @@ class MoneroOutputQuery(MoneroOutputWallet):
 
         :param str json: MoneroOutputQuery in JSON format.
         :returns MoneroOutputQuery: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

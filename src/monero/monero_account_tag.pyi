@@ -20,6 +20,7 @@ class MoneroAccountTag(SerializableStruct):
 
         :param str json: MoneroAccountTag in JSON format.
         :returns MoneroAccountTag: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

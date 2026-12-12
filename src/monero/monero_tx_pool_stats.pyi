@@ -38,6 +38,7 @@ class MoneroTxPoolStats(SerializableStruct):
 
         :param str json: MoneroTxPoolStats in JSON format.
         :returns MoneroTxPoolStats: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

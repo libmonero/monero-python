@@ -25,6 +25,7 @@ class MoneroDaemonNetworkStats(MoneroRpcPaymentInfo):
 
         :param str json: MoneroDaemonNetworkStats in JSON format.
         :returns MoneroDaemonNetworkStats: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

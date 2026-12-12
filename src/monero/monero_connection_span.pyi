@@ -26,6 +26,7 @@ class MoneroConnectionSpan(SerializableStruct):
 
         :param str json: MoneroConnectionSpan in JSON format.
         :returns MoneroConnectionSpan: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

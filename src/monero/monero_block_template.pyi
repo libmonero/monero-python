@@ -38,6 +38,7 @@ class MoneroBlockTemplate(SerializableStruct):
 
         :param str json: MoneroBlockTemplate in JSON format.
         :returns MoneroBlockTemplate: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

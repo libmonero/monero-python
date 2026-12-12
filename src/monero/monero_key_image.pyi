@@ -16,6 +16,7 @@ class MoneroKeyImage(SerializableStruct):
 
         :param str key_images_json: JSON string with serialized key images.
         :returns list[MoneroKeyImage]: Deserialized key images.
+        :raises MoneroError: if `key_images_json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -26,6 +27,7 @@ class MoneroKeyImage(SerializableStruct):
 
         :param str json: MoneroKeyImage in JSON format.
         :returns MoneroKeyImage: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -51,5 +53,6 @@ class MoneroKeyImage(SerializableStruct):
         Merge current key image with another one.
 
         :param MoneroKeyImage other: other key image to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...

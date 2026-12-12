@@ -26,6 +26,7 @@ class MoneroAddAuxiliaryPowResult(MoneroRpcPaymentInfo):
 
         :param str json: MoneroAddAuxiliaryPowResult in JSON format.
         :returns MoneroAddAuxiliaryPowResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

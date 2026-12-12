@@ -75,6 +75,7 @@ class MoneroRpcConnection(SerializableStruct):
 
         :param str json: MoneroRpcConnection in JSON format.
         :returns MoneroRpcConnection: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

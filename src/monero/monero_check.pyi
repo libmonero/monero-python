@@ -14,6 +14,7 @@ class MoneroCheck(SerializableStruct):
 
         :param str json: MoneroCheck in JSON format.
         :returns MoneroCheck: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

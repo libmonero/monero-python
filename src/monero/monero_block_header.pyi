@@ -57,6 +57,7 @@ class MoneroBlockHeader(SerializableStruct):
 
         :param str json: MoneroBlockHeader in JSON format.
         :returns MoneroBlockHeader: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -122,6 +123,6 @@ class MoneroBlockHeader(SerializableStruct):
         Merge current block header with another one.
 
         :param MoneroBlockHeader other: other block header to merge with.
-        :raises Exception: on reconciliation error.
+        :raises MoneroError: on reconciliation error.
         """
         ...

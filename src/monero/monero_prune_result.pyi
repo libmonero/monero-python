@@ -16,6 +16,7 @@ class MoneroPruneResult(SerializableStruct):
 
         :param str json: MoneroPruneResult in JSON format.
         :returns MoneroPruneResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

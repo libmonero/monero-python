@@ -65,6 +65,7 @@ class MoneroPeer(SerializableStruct):
 
         :param str json: MoneroPeer in JSON format.
         :returns MoneroPeer: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

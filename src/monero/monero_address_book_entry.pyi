@@ -22,6 +22,7 @@ class MoneroAddressBookEntry(SerializableStruct):
 
         :param str json: MoneroAddressBookEntry in JSON format.
         :returns MoneroAddressBookEntry: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

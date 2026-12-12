@@ -24,6 +24,7 @@ class MoneroAltChain(SerializableStruct):
 
         :param str json: MoneroAltChain in JSON format.
         :returns MoneroAltChain: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

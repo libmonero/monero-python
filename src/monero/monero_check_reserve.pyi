@@ -19,6 +19,7 @@ class MoneroCheckReserve(MoneroCheck):
 
         :param str json: MoneroCheckReserve in JSON format.
         :returns MoneroCheckReserve: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

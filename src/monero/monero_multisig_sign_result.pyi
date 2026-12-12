@@ -16,6 +16,7 @@ class MoneroMultisigSignResult(SerializableStruct):
 
         :param str json: MoneroMultisigSignResult in JSON format.
         :returns MoneroMultisigSignResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

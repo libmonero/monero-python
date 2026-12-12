@@ -18,6 +18,7 @@ class MoneroSyncResult(SerializableStruct):
 
         :param str json: MoneroSyncResult in JSON format.
         :returns MoneroSyncResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

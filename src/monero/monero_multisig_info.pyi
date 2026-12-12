@@ -20,6 +20,7 @@ class MoneroMultisigInfo(SerializableStruct):
 
         :param str json: MoneroMultisigInfo in JSON format.
         :returns MoneroMultisigInfo: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

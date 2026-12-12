@@ -20,6 +20,7 @@ class MoneroBan(SerializableStruct):
 
         :param str json: MoneroBan in JSON format.
         :returns MoneroBan: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

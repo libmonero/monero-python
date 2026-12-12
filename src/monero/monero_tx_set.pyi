@@ -38,6 +38,7 @@ class MoneroTxSet(SerializableStruct):
 
         :param str tx_set_json: tx set as JSON string.
         :returns MoneroTxSet: The deserialized transaction set.
+        :raises MoneroError: if `tx_set_json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

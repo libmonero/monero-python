@@ -21,6 +21,7 @@ class MoneroCheckTx(MoneroCheck):
 
         :param str json: MoneroCheckTx in JSON format.
         :returns MoneroCheckTx: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

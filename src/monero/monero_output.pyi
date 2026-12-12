@@ -33,6 +33,7 @@ class MoneroOutput(SerializableStruct):
 
         :param str json: MoneroOutput in JSON format.
         :returns MoneroOutput: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -62,5 +63,6 @@ class MoneroOutput(SerializableStruct):
         Merge current output wallet with another output.
 
         :param MoneroOutput other: other output to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...

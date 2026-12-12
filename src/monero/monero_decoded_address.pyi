@@ -24,6 +24,7 @@ class MoneroDecodedAddress(SerializableStruct):
 
         :param str json: MoneroDecodedAddress in JSON format.
         :returns MoneroDecodedAddress: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

@@ -24,6 +24,7 @@ class MoneroOutputWallet(MoneroOutput):
 
         :param str json: MoneroOutputWallet in JSON format.
         :returns MoneroOutputWallet: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -70,6 +71,7 @@ class MoneroOutputWallet(MoneroOutput):
         Merge current output wallet with another one.
 
         :param MoneroOutputWallet other: other output wallet to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...
 

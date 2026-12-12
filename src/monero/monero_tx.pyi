@@ -98,6 +98,7 @@ class MoneroTx(SerializableStruct):
 
         :param str json: MoneroTx in JSON format.
         :returns MoneroTx: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -207,6 +208,7 @@ class MoneroTx(SerializableStruct):
         Merge current tx with another one.
 
         :param MoneroTx other: other tx to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...
 

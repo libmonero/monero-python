@@ -14,6 +14,7 @@ class MoneroWalletFull(MoneroWallet):
 
         :param MoneroWalletConfig config: the wallet configuration.
         :returns MoneroWalletFull: reference to the wallet instance.
+        :raises MoneroError: if the config has no network type, if a wallet already exists at its path, or if its values are not valid.
         """
         ...
 
@@ -46,6 +47,7 @@ class MoneroWalletFull(MoneroWallet):
         :param MoneroNetworkType nettype: is the wallet's network type.
         :param bool regtest: indicates if wallet to open is a regtest wallet (optional).
         :returns MoneroWalletFull: reference to the wallet instance.
+        :raises MoneroError: if the wallet does not exist at `path`, if `password` is not right, or if the wallet is of another network than `nettype`.
         """
         ...
 

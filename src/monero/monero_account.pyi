@@ -25,6 +25,7 @@ class MoneroAccount(SerializableStruct):
 
         :param str json: MoneroAccount in JSON format.
         :returns MoneroAccount: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

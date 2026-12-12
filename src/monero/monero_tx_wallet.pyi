@@ -48,6 +48,7 @@ class MoneroTxWallet(MoneroTx):
 
         :param str json: MoneroTxWallet in JSON format.
         :returns MoneroTxWallet: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -271,5 +272,6 @@ class MoneroTxWallet(MoneroTx):
         Merge current wallet tx with another one.
 
         :param MoneroTxWallet tgt: another wallet tx to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...

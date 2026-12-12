@@ -24,6 +24,7 @@ class MoneroKeyImageExportResult(SerializableStruct):
 
         :param str json: MoneroKeyImageExportResult in JSON format.
         :returns MoneroKeyImageExportResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

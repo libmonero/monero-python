@@ -22,6 +22,7 @@ class MoneroDaemonUpdateCheckResult(SerializableStruct):
 
         :param str json: MoneroDaemonUpdateCheckResult in JSON format.
         :returns MoneroDaemonUpdateCheckResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

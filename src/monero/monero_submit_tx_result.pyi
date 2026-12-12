@@ -43,6 +43,7 @@ class MoneroSubmitTxResult(MoneroRpcPaymentInfo):
 
         :param str json: MoneroSubmitTxResult in JSON format.
         :returns MoneroSubmitTxResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

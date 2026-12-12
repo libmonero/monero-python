@@ -56,6 +56,8 @@ class MoneroDaemon:
         :param str block_template_blob: the block template blob to add auxiliary PoW to.
         :param list[MoneroAuxiliaryPow] aux_pow: identifies each auxiliary chain by id and its block's PoW hash.
         :returns MoneroAddAuxiliaryPowResult: the updated block template along with the (possibly reordered) auxiliary PoW.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -68,6 +70,8 @@ class MoneroDaemon:
         :param str block_blob: the block's blob to hash.
         :param str seed_hash: the seed hash used to select the RandomX dataset/cache.
         :returns str: the block's proof-of-work hash.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -76,6 +80,8 @@ class MoneroDaemon:
         Check for update.
 
         :returns MoneroDaemonUpdateCheckResult: the result of the update check.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -85,6 +91,8 @@ class MoneroDaemon:
 
         :param str path: download path.
         :returns MoneroDaemonUpdateDownloadResult: the result of the update download.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -93,12 +101,19 @@ class MoneroDaemon:
         Flush the daemon's invalid block and transaction caches.
 
         :param bool bad_blocks: specifies to also flush the bad blocks cache.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
     @typing.overload
     def flush_tx_pool(self) -> None:
-        """Flush transactions from the tx pool."""
+        """
+        Flush transactions from the tx pool.
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
+        """
         ...
 
     @typing.overload
@@ -107,6 +122,8 @@ class MoneroDaemon:
         Flush transaction from the tx pool.
 
         :param str hash: hash of the transaction to flush from tx pool.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -116,6 +133,8 @@ class MoneroDaemon:
         Flush transactions from the tx pool.
 
         :param list[str] hashes: are hashes of transactions to flush.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -124,6 +143,8 @@ class MoneroDaemon:
         Get known block hashes which are not on the main chain.
 
         :returns list[str]: known block hashes which are not on the main chain.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -132,6 +153,8 @@ class MoneroDaemon:
         Get alternative chains seen by the node.
 
         :returns list[MoneroAltChain]: alternative chains seen by the node.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -141,6 +164,8 @@ class MoneroDaemon:
 
         :param str hash: is the hash of the block to get.
         :returns MoneroBlock: the block with the given hash.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -150,6 +175,8 @@ class MoneroDaemon:
 
         :param int height: is the height of the block to get.
         :returns MoneroBlock: the block at the given height.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -159,6 +186,8 @@ class MoneroDaemon:
 
         :param int height: is the height of the block hash to get.
         :returns str: the block's hash at the given height.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -174,6 +203,9 @@ class MoneroDaemon:
          last one the daemon has in common with `block_hashes` (not the one after it); if
          `block_hashes[0]` already matches the daemon's tip, exactly one hash (the tip itself)
          comes back.
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -183,6 +215,8 @@ class MoneroDaemon:
 
         :param str hash: is the hash of the block to get the header of.
         :returns MoneroBlockHeader: the block's header.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -192,6 +226,8 @@ class MoneroDaemon:
 
         :param int height: is the height of the block to get the header of.
         :returns MoneroBlockHeader: the block's header.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -202,6 +238,8 @@ class MoneroDaemon:
         :param int|None start_height: is the start height lower bound inclusive (optional).
         :param int|None end_height: is the end height upper bound inclusive (optional).
         :returns list[MoneroBlockHeader]: block headers in the given range.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -212,6 +250,8 @@ class MoneroDaemon:
         :param str wallet_address: is the address of the wallet to receive miner transactions if block is successfully mined.
         :param int|None reserve_size: is the reserve size (optional).
         :returns MoneroBlockTemplate: a block template for mining a new block.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -235,6 +275,9 @@ class MoneroDaemon:
          point (the common block found, or `start_height` itself when non-zero), not the block
          after it; if `block_hashes[0]` already matches the daemon's tip, an empty block list
          comes back (this check runs before `start_height` is consulted).
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -244,6 +287,8 @@ class MoneroDaemon:
 
         :param list[int] heights: are the heights of the blocks to get.
         :returns list[MoneroBlock]: blocks at the given heights.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -254,6 +299,8 @@ class MoneroDaemon:
         :param int|None start_height: is the start height lower bound inclusive (optional).
         :param int|None end_height: is the end height upper bound inclusive (optional).
         :returns list[MoneroBlock]: blocks in the given height range.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -271,6 +318,8 @@ class MoneroDaemon:
         :param int|None end_height: is the end height upper bound inclusive (optional).
         :param int|None max_chunk_size: is the maximum chunk size in any one request (default 3,000,000 bytes).
         :returns list[MoneroBlock]: blocks in the given height range.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -279,6 +328,8 @@ class MoneroDaemon:
         Get the download bandwidth limit.
 
         :returns int: is the download bandwidth limit.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -288,6 +339,8 @@ class MoneroDaemon:
 
         :param int grace_blocks: number of blocks we want the fee estimate to be valid for.
         :returns MoneroFeeEstimate: mining fee estimates per kB.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -296,6 +349,8 @@ class MoneroDaemon:
         Look up information regarding hard fork voting and readiness.
 
         :returns MoneroHardForkInfo: hard fork information.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -304,6 +359,8 @@ class MoneroDaemon:
         Get the number of blocks in the longest chain known to the node.
 
         :returns int: the number of blocks.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -312,6 +369,8 @@ class MoneroDaemon:
         Get general information about the state of the node and the network.
 
         :returns MoneroDaemonInfo: general information about the node and network.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -321,6 +380,8 @@ class MoneroDaemon:
 
         :param str key_image: is key image hex to get the status of.
         :returns MoneroKeyImageSpentStatus: the status of the key image.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -330,6 +391,8 @@ class MoneroDaemon:
 
         :param list[str] key_images: are hex key images to get the statuses of.
         :returns list[MoneroKeyImageSpentStatus]: the spent status for each key image.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -338,6 +401,8 @@ class MoneroDaemon:
         Get all known peers including their last known online status.
 
         :returns list[MoneroPeer]: the daemon's known peers.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -346,6 +411,8 @@ class MoneroDaemon:
         Get the last block's header.
 
         :returns MoneroBlockHeader: the last block's header.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -363,6 +430,8 @@ class MoneroDaemon:
         pool that assembles its own block templates.
 
         :returns MoneroMinerData: the current data for mining a new block.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -373,6 +442,8 @@ class MoneroDaemon:
         :param int height: is the height to start computing the miner sum.
         :param int num_blocks: are the number of blocks to include in the sum.
         :returns MoneroMinerTxSum: the sum emission and fees since the genesis block.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -381,6 +452,8 @@ class MoneroDaemon:
         Get the daemon's mining status.
 
         :returns MoneroMiningStatus: the daemon's mining status.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -399,6 +472,8 @@ class MoneroDaemon:
         :param str|None prev_block_hash: is the hash of the previous block to build on top of (optional, builds on the current tip if not given).
         :param int|None starting_nonce: is the starting nonce to use (optional).
         :returns MoneroGenerateBlocksResult: the result of generating blocks; height is the height of the last block generated.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
 
     def get_output_distribution(
@@ -416,6 +491,8 @@ class MoneroDaemon:
         :param int|None start_height: is the start height lower bound inclusive (optional).
         :param int|None end_height: is the end height upper bound inclusive (optional).
         :returns list[MoneroOutputDistributionEntry]: output distribution entries meeting the parameters.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -438,6 +515,8 @@ class MoneroDaemon:
         :param bool|None is_unlocked: makes a histogram with outputs with the specified lock state.
         :param int|None recent_cutoff: exclude outputs from older than this timestamp.
         :returns list[MoneroOutputHistogramEntry]: output histogram entries meeting the parameters.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -446,6 +525,8 @@ class MoneroDaemon:
         Get network (bandwidth) statistics since the daemon started.
 
         :returns MoneroDaemonNetworkStats: the daemon's network statistics.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -455,6 +536,8 @@ class MoneroDaemon:
 
         :param str tx_hash: the hash of the transaction to get output indices for.
         :returns list[int]: the global output index of each output in the transaction, in order.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -465,6 +548,8 @@ class MoneroDaemon:
 
         :param list[MoneroOutput] outputs: identify each output by amount and index.
         :returns list[MoneroOutput]: the identified outputs.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -474,6 +559,8 @@ class MoneroDaemon:
 
         :param str address: the address of the peer node to check, e.g. "1.2.3.4" or "1.2.3.4:18080".
         :returns MoneroBan: the peer's ban status.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -482,6 +569,8 @@ class MoneroDaemon:
         Get peer bans.
 
         :returns list[MoneroBan]: entries about banned peers.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -490,6 +579,8 @@ class MoneroDaemon:
         Get peers with active incoming or outgoing connections to the node.
 
         :returns list[MoneroPeer]: the daemon's peers.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -499,6 +590,8 @@ class MoneroDaemon:
 
         :param bool include_offline: specifies if offline nodes should be included.
         :returns list[MoneroPeer]: the daemon's known public nodes.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -507,6 +600,8 @@ class MoneroDaemon:
         Get synchronization information.
 
         :returns MoneroDaemonSyncInfo: contains sync information.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -517,6 +612,8 @@ class MoneroDaemon:
         :param str tx_hash: is the hash of the transaction to get.
         :param bool prune: specifies if the returned tx should be pruned (defaults to `False`).
         :returns MoneroTx | None: the transaction with the given hash or `None` if not found.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -527,6 +624,8 @@ class MoneroDaemon:
         :param str tx_hash: is the hash of the transaction to get hex from.
         :param bool prune: specifies if the returned tx hex should be pruned (defaults to `False`).
         :returns str | None: the tx hex with the given hash.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -537,6 +636,8 @@ class MoneroDaemon:
         :param list[str] tx_hashes: are hashes of transactions to get hexes from
         :param bool prune: specifies if the returned tx hexes should be pruned (defaults to `False`).
         :returns list[str]: are the tx hexes.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -546,6 +647,8 @@ class MoneroDaemon:
         as spent key image information for the tx pool.
 
         :returns list[MoneroTx]: transactions in the transaction pool.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -554,6 +657,8 @@ class MoneroDaemon:
         Get all transaction pool backlog.
 
         :returns list[MoneroTxBacklogEntry]: transaction pool backlog entries.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -562,6 +667,8 @@ class MoneroDaemon:
         Get hashes of transactions in the transaction pool.
 
         :returns list[str]: hashes of transactions in the transaction pool.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -570,6 +677,8 @@ class MoneroDaemon:
         Get transaction pool statistics.
 
         :returns MoneroTxPoolStats: statistics about the transaction pool.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -580,6 +689,8 @@ class MoneroDaemon:
         :param list[str] tx_hashes: are hashes of transactions to get.
         :param bool prune: specifies if the returned txs should be pruned (defaults to `False`).
         :returns list[MoneroTx]: found transactions with the given hashes.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -588,6 +699,8 @@ class MoneroDaemon:
         Get the upload bandwidth limit.
 
         :returns int: is the upload bandwidth limit.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -596,6 +709,8 @@ class MoneroDaemon:
         Gets the version of the daemon.
 
         :returns MoneroVersion: the version of the daemon.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -604,6 +719,8 @@ class MoneroDaemon:
         Indicates if the daemon is trusted or untrusted.
 
         :returns bool: `True` if the daemon is trusted, `False` otherwise.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -613,6 +730,8 @@ class MoneroDaemon:
 
         :param int num_blocks: the number of blocks to pop.
         :returns int: the blockchain height after popping the blocks.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -622,6 +741,8 @@ class MoneroDaemon:
 
         :param bool check: specifies to check the pruning (default `False`).
         :returns MoneroPruneResult: the prune result.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -630,6 +751,8 @@ class MoneroDaemon:
         Relays a transaction by hash.
 
         :param str tx_hash: identifies the transaction to relay.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -638,11 +761,18 @@ class MoneroDaemon:
         Relays transactions by hash.
 
         :param list[str] tx_hashes: identify the transactions to relay.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
     def remove_bootstrap_daemon(self) -> None:
-        """Disable the bootstrap daemon so the daemon no longer falls back to it."""
+        """
+        Disable the bootstrap daemon so the daemon no longer falls back to it.
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
+        """
         ...
 
     def remove_listener(self, listener: MoneroDaemonListener) -> None:
@@ -662,6 +792,8 @@ class MoneroDaemon:
         Reset the download bandwidth limit.
 
         :returns int: the download bandwidth limit after resetting.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -670,11 +802,18 @@ class MoneroDaemon:
         Reset the upload bandwidth limit.
 
         :returns int: the upload bandwidth limit after resetting.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
     def save_blockchain(self) -> None:
-        """Save (flush) the blockchain to disk."""
+        """
+        Save (flush) the blockchain to disk.
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
+        """
         ...
 
     def set_bootstrap_daemon(self, address: str, username: str = '', password: str = '', proxy: str = '') -> None:
@@ -687,6 +826,8 @@ class MoneroDaemon:
         :param str username: the username to authenticate with the bootstrap daemon (optional).
         :param str password: the password to authenticate with the bootstrap daemon (optional).
         :param str proxy: the proxy used to reach the bootstrap daemon, e.g. a SOCKS proxy (optional).
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -696,6 +837,8 @@ class MoneroDaemon:
 
         :param int limit: is the download limit to set (`-1` to reset to default).
         :returns int: is the new download limit after setting.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -704,6 +847,8 @@ class MoneroDaemon:
         Limit number of incoming peers.
 
         :param int limit: is the maximum number of incoming peers.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -712,6 +857,8 @@ class MoneroDaemon:
         Limit number of outgoing peers.
 
         :param int limit: is the maximum number of outgoing peers.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -720,6 +867,8 @@ class MoneroDaemon:
         Ban a peer node.
 
         :param MoneroBan ban: contains information about a node to ban.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -728,6 +877,8 @@ class MoneroDaemon:
         Ban peers nodes.
 
         :param list[MoneroBan] bans: are bans to apply against peer nodes.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -738,6 +889,8 @@ class MoneroDaemon:
         :param str categories: the log categories to set, e.g. "*:WARNING,net.p2p:DEBUG"
          (an empty string resets categories to the default).
         :returns str: the daemon's resulting log categories.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -746,6 +899,8 @@ class MoneroDaemon:
         Show or hide the mining hash rate in the daemon's console log.
 
         :param bool is_visible: specifies if the hash rate should be logged.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -754,6 +909,8 @@ class MoneroDaemon:
         Set the daemon's log level.
 
         :param int level: the log level to set, from 0 (least verbose) to 4 (most verbose).
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -763,6 +920,8 @@ class MoneroDaemon:
 
         :param int limit: is the upload limit to set (`-1` to reset to default).
         :returns int: is the new upload limit after setting.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -774,15 +933,27 @@ class MoneroDaemon:
         :param int|None num_threads: is the number of mining threads to run.
         :param bool|None is_background: specifies if the miner should run in the background or not.
         :param bool|None ignore_battery: specifies if the battery state (e.g. on laptop) should be ignored or not.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
     def stop(self) -> None:
-        """Safely disconnect and shut down the daemon."""
+        """
+        Safely disconnect and shut down the daemon.
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
+        """
         ...
 
     def stop_mining(self) -> None:
-        """Stop mining."""
+        """
+        Stop mining.
+
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
+        """
         ...
 
     def submit_block(self, block_blob: str) -> None:
@@ -790,6 +961,8 @@ class MoneroDaemon:
         Submit a mined block to the network.
 
         :param str block_blob: is the mined block to submit.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -798,6 +971,8 @@ class MoneroDaemon:
         Submit mined blocks to the network.
 
         :param list[str] block_blobs: are the mined blocks to submit.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -808,6 +983,8 @@ class MoneroDaemon:
         :param str tx_hex: is the raw transaction hex to submit.
         :param bool do_not_relay: checks the transaction and keeps it in the pool of the daemon, without relaying it to the network (default `False`).
         :returns MoneroSubmitTxResult: the submission results.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...
 
@@ -816,5 +993,7 @@ class MoneroDaemon:
         Get the header of the next block added to the chain.
 
         :returns MoneroBlockHeader: the header of the next block added to the chain.
+        :raises MoneroError: with MoneroDaemonRpc, if the daemon does not answer.
+        :raises MoneroRpcError: with MoneroDaemonRpc, if the daemon answers with an error.
         """
         ...

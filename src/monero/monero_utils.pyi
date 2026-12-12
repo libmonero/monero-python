@@ -31,6 +31,7 @@ class MoneroUtils(ABC):
 
         :param bytes bin: Dictionary in binary format.
         :returns dict: Deserialized dictionary.
+        :raises MoneroError: if the bytes are not valid binary.
         """
         ...
 
@@ -41,6 +42,7 @@ class MoneroUtils(ABC):
 
         :param bytes bin: JSON string in binary format.
         :returns str: The deserialized JSON string.
+        :raises MoneroError: if the bytes are not valid binary.
         """
         ...
 
@@ -51,6 +53,7 @@ class MoneroUtils(ABC):
 
         :param bytes bin: blocks JSON string in binary format.
         :returns str: The deserialized blocks in JSON string format.
+        :raises MoneroError: if the bytes cannot be parsed.
         """
         ...
 
@@ -61,6 +64,7 @@ class MoneroUtils(ABC):
 
         :param bytes bin: blocks JSON string in the fast binary format.
         :returns str: The deserialized blocks in JSON string format.
+        :raises MoneroError: if the bytes cannot be parsed.
         """
         ...
 
@@ -185,6 +189,7 @@ class MoneroUtils(ABC):
         :param str standard_address: is the address to derive the integrated address from.
         :param str payment_id: optionally specifies the integrated address's payment id (defaults to random payment id).
         :returns MoneroIntegratedAddress: the integrated address.
+        :raises MoneroError: if the address is not valid.
         """
         ...
 
@@ -196,6 +201,7 @@ class MoneroUtils(ABC):
         :param MoneroTxConfig config: specifies configuration for a payment URI.
         :param MoneroNetworkType network_type: address network type (optional).
         :returns str: the payment URI.
+        :raises MoneroError: if the config cannot make a URI, for instance when it has no address.
         """
         ...
 
@@ -208,6 +214,7 @@ class MoneroUtils(ABC):
         :param MoneroNetworkType network_type: address network type (optional).
         :returns MoneroTxConfig: the parsed tx configuration.
         :raises MoneroError: if the given URI is malformed.
+        :raises MoneroError: if the string is not a valid Monero URI.
         """
         ...
 
@@ -338,6 +345,7 @@ class MoneroUtils(ABC):
 
         :param str json: JSON string to convert.
         :returns bytes: Binary format.
+        :raises MoneroError: if the string is not valid JSON.
         """
         ...
 
@@ -411,6 +419,7 @@ class MoneroUtils(ABC):
 
         :param str address: is the address to validate.
         :param MoneroNetworkType network_type: is the address's network type.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -422,6 +431,7 @@ class MoneroUtils(ABC):
         :param str mnemonic: is the mnemonic to validate.
         :param str language: is the mnemonic expected language.
         :raises MoneroError: if the given mnemonic is invalid.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -432,6 +442,7 @@ class MoneroUtils(ABC):
 
         :param str payment_id: is the payment id to validate.
         :raises MoneroError: if the given payment id is invalid.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -442,6 +453,7 @@ class MoneroUtils(ABC):
 
         :param str payment_id: is the payment id to validate.
         :raises MoneroError: if the given payment id is not a valid long payment id.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -452,6 +464,7 @@ class MoneroUtils(ABC):
 
         :param str payment_id: is the payment id to validate.
         :raises MoneroError: if the given payment id is not a valid short payment id.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -462,6 +475,7 @@ class MoneroUtils(ABC):
 
         :param str private_spend_key: is the private spend key to validate.
         :raises MoneroError: if the given private spend key is invalid.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -472,6 +486,7 @@ class MoneroUtils(ABC):
 
         :param str private_view_key: is the private view key to validate.
         :raises MoneroError: if the given private view key is invalid.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -482,6 +497,7 @@ class MoneroUtils(ABC):
 
         :param str public_spend_key: is the public spend key to validate.
         :raises MoneroError: if the given public spend key is invalid.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -492,6 +508,7 @@ class MoneroUtils(ABC):
 
         :param str public_view_key: is the public view key to validate.
         :raises MoneroError: if the given public view key is invalid.
+        :raises MoneroError: if the value is not valid.
         """
         ...
 
@@ -502,5 +519,6 @@ class MoneroUtils(ABC):
 
         :param float amount_xmr: amount in XMR to convert to atomic units.
         :returns int: amount in atomic units.
+        :raises MoneroError: if the amount is negative or not finite.
         """
         ...

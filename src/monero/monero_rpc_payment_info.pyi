@@ -26,5 +26,6 @@ class MoneroRpcPaymentInfo(SerializableStruct):
 
         :param str json: MoneroRpcPaymentInfo in JSON format.
         :returns MoneroRpcPaymentInfo: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...

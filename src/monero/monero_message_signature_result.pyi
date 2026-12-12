@@ -21,6 +21,7 @@ class MoneroMessageSignatureResult(SerializableStruct):
 
         :param str json: MoneroMessageSignatureResult in JSON format.
         :returns MoneroMessageSignatureResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

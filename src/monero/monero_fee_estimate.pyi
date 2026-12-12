@@ -18,6 +18,7 @@ class MoneroFeeEstimate(SerializableStruct):
 
         :param str json: MoneroFeeEstimate in JSON format.
         :returns MoneroFeeEstimate: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

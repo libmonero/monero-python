@@ -27,6 +27,7 @@ class MoneroOutputDistributionEntry(SerializableStruct):
 
         :param str json: MoneroOutputDistributionEntry in JSON format.
         :returns MoneroOutputDistributionEntry: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

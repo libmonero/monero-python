@@ -49,6 +49,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param MoneroWalletConfig config: configures the wallet to create.
         :returns MoneroWalletRpc: this wallet.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -67,6 +69,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param int account_idx: specifies the account to get.
         :returns MoneroAccount: the retrieved account.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -78,6 +82,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param int account_idx: specifies the account to get.
         :param bool include_subaddresses: specifies if subaddresses should be included.
         :returns MoneroAccount: the retrieved account.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -90,6 +96,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param bool include_subaddresses: specifies if subaddresses should be included.
         :param bool skip_balances: specifies if the request of the balances of the subaddresses is skipped, which makes the call faster: their balances are not set.
         :returns MoneroAccount: the retrieved account.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -99,6 +107,8 @@ class MoneroWalletRpc(MoneroWallet):
         Get all accounts.
 
         :returns list[MoneroAccount]: all accounts within the wallet.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -109,6 +119,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param bool include_subaddresses: specifies if subaddresses should be included.
         :returns list[MoneroAccount]: all accounts within the wallet.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -119,6 +131,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param str tag: is the tag for filtering accounts, all accounts if empty.
         :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -130,6 +144,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param bool include_subaddresses: specifies if subaddresses should be included.
         :param str tag: is the tag for filtering accounts, all accounts if empty.
         :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -142,6 +158,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param str tag: is the tag for filtering accounts, all accounts if empty.
         :param bool skip_balances: specifies if the request of the balances of the subaddresses is skipped, which makes the call faster: their balances are not set.
         :returns list[MoneroAccount]: all accounts for the wallet with the given tag.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -153,6 +171,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param int|None subaddress_idx: is the index of the subaddress within the account, the whole account if `None`. It needs `account_idx`.
         :returns MoneroSubaddress: the balances, in its `balance` and `unlocked_balance`, and nothing else.
         :raises MoneroError: if `subaddress_idx` is given without `account_idx`.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -163,6 +183,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param int account_idx: specifies the account to get subaddresses within.
         :returns list[MoneroSubaddress]: the retrieved subaddresses.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -174,6 +196,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param int account_idx: specifies the account to get subaddresses within.
         :param list[int] subaddress_indices: are specific subaddresses to get (optional).
         :returns list[MoneroSubaddress]: the retrieved subaddresses.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -186,6 +210,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param list[int] subaddress_indices: are specific subaddresses to get, all if empty.
         :param bool skip_balances: specifies if the request of the balances is skipped, which makes the call faster: they are not set.
         :returns list[MoneroSubaddress]: the retrieved subaddresses.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -196,6 +222,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param MoneroWalletConfig config: configures the wallet to open.
         :returns MoneroWalletRpc: this wallet.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -207,11 +235,18 @@ class MoneroWalletRpc(MoneroWallet):
         :param str name: is the name of the wallet file to open.
         :param str password: is the wallet's password.
         :returns MoneroWalletRpc: this wallet.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
     def stop(self) -> None:
-        """Save and close the current wallet and stop the RPC server."""
+        """
+        Save and close the current wallet and stop the RPC server.
+
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
+        """
         ...
 
     def set_poll_period_in_ms(self, period_ms: int) -> None:
@@ -227,6 +262,8 @@ class MoneroWalletRpc(MoneroWallet):
         Get all supported wallet seed languages.
 
         :returns list[str]: wallet's supported languages.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
 
@@ -237,6 +274,8 @@ class MoneroWalletRpc(MoneroWallet):
 
         :param MoneroRpcConnection|None connection: is the connection to set.
         :param bool|None is_trusted: indicates if daemon connection is trusted.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
     @typing.overload
@@ -249,6 +288,8 @@ class MoneroWalletRpc(MoneroWallet):
         :param str password: is the password to authenticate with the daemon (optional).
         :param str proxy_uri: proxy for the connection (optional).
         :param bool|None is_trusted: indicates if daemon connection is trusted.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...
     @typing.overload
@@ -259,5 +300,7 @@ class MoneroWalletRpc(MoneroWallet):
         :param MoneroRpcConnection|None connection: rpc connection to set.
         :param bool is_trusted: set trusted daemon connection.
         :param SslOptions|None ssl_options: rpc connection SSL options.
+        :raises MoneroError: if the server does not answer.
+        :raises MoneroRpcError: if the server answers with an error.
         """
         ...

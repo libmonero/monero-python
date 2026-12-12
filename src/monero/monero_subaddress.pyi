@@ -30,6 +30,7 @@ class MoneroSubaddress(SerializableStruct):
 
         :param str json: MoneroSubaddress in JSON format.
         :returns MoneroSubaddress: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

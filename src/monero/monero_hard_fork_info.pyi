@@ -34,6 +34,7 @@ class MoneroHardForkInfo(MoneroRpcPaymentInfo):
 
         :param str json: MoneroHardForkInfo in JSON format.
         :returns MoneroHardForkInfo: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

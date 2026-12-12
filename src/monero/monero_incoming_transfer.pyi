@@ -20,6 +20,7 @@ class MoneroIncomingTransfer(MoneroTransfer):
 
         :param str json: MoneroIncomingTransfer in JSON format.
         :returns MoneroIncomingTransfer: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -56,6 +57,7 @@ class MoneroIncomingTransfer(MoneroTransfer):
         Merge current incoming transfer with another one.
 
         :param MoneroIncomingTransfer other: other incoming transfer to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...
 

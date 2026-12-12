@@ -32,6 +32,7 @@ class MoneroMinerData(MoneroRpcPaymentInfo):
 
         :param str json: MoneroMinerData in JSON format.
         :returns MoneroMinerData: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

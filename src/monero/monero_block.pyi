@@ -24,6 +24,7 @@ class MoneroBlock(MoneroBlockHeader):
 
         :param str json: MoneroBlock in JSON format.
         :returns MoneroBlock: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -98,6 +99,6 @@ class MoneroBlock(MoneroBlockHeader):
         Merge current block with another one.
 
         :param MoneroBlock other: other block to merge with.
-        :raises Exception: on reconciliation error.
+        :raises MoneroError: on reconciliation error.
         """
         ...

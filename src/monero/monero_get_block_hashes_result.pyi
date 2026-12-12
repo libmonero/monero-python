@@ -18,6 +18,7 @@ class MoneroGetBlockHashesResult(SerializableStruct):
 
         :param str json: MoneroGetBlockHashesResult in JSON format.
         :returns MoneroGetBlockHashesResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

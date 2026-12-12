@@ -20,6 +20,7 @@ class MoneroOutputHistogramEntry(SerializableStruct):
 
         :param str json: MoneroOutputHistogramEntry in JSON format.
         :returns MoneroOutputHistogramEntry: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

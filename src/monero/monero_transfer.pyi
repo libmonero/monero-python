@@ -34,6 +34,7 @@ class MoneroTransfer(SerializableStruct):
         Indicates if it is an incoming transfer (`True`) or not (`False`). Default `None`.
 
         :returns bool | None: `True` if current transfer is incoming, `False` if outgoing, `None` if unknown.
+        :raises MoneroError: if it is neither a MoneroIncomingTransfer nor a MoneroOutgoingTransfer.
         """
         ...
 
@@ -42,6 +43,7 @@ class MoneroTransfer(SerializableStruct):
         Indicates if it is an outgoing transfer (`True`) or not (`False`). Default `None`.
 
         :returns bool | None: `True` if current transfer is outgoing, `False` if incoming, `None` if unknown.
+        :raises MoneroError: if it is neither a MoneroIncomingTransfer nor a MoneroOutgoingTransfer.
         """
         ...
 
@@ -50,5 +52,6 @@ class MoneroTransfer(SerializableStruct):
         Merge current transfer with another one.
 
         :param MoneroTransfer other: other transfer to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...

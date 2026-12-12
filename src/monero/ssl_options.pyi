@@ -22,6 +22,7 @@ class SslOptions(SerializableStruct):
 
         :param str json: SslOptions in JSON format.
         :returns SslOptions: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

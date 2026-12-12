@@ -50,6 +50,7 @@ class MoneroWalletConfig(SerializableStruct):
 
         :param str config_json: JSON string.
         :returns MoneroWalletConfig: The deserialized wallet config.
+        :raises MoneroError: if `config_json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

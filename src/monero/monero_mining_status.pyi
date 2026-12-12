@@ -22,6 +22,7 @@ class MoneroMiningStatus(SerializableStruct):
 
         :param str json: MoneroMiningStatus in JSON format.
         :returns MoneroMiningStatus: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

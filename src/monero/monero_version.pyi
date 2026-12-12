@@ -16,6 +16,7 @@ class MoneroVersion(SerializableStruct):
 
         :param str json: MoneroVersion in JSON format.
         :returns MoneroVersion: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

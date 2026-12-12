@@ -17,6 +17,7 @@ class MoneroDaemonUpdateDownloadResult(MoneroDaemonUpdateCheckResult):
 
         :param str json: MoneroDaemonUpdateDownloadResult in JSON format.
         :returns MoneroDaemonUpdateDownloadResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

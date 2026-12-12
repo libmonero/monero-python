@@ -60,6 +60,7 @@ class MoneroTxQuery(MoneroTxWallet):
 
         :param str tx_query_json: tx query as JSON string.
         :returns MoneroTxQuery: deserialized tx query.
+        :raises MoneroError: if `tx_query_json` is not valid JSON.
         """
         ...
 
@@ -71,6 +72,7 @@ class MoneroTxQuery(MoneroTxWallet):
 
         :param str json: MoneroTxQuery in JSON format.
         :returns MoneroTxQuery: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 

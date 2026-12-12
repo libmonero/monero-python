@@ -21,6 +21,7 @@ class MoneroOutgoingTransfer(MoneroTransfer):
 
         :param str json: MoneroOutgoingTransfer in JSON format.
         :returns MoneroOutgoingTransfer: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
 
@@ -57,5 +58,6 @@ class MoneroOutgoingTransfer(MoneroTransfer):
         Merge current outgoing transfer with another one.
 
         :param MoneroOutgoingTransfer other: other outgoing transfer to merge with.
+        :raises MoneroError: if the two objects disagree on a value that must be the same, for instance two transactions with different hashes.
         """
         ...

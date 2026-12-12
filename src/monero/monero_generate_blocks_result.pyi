@@ -25,5 +25,6 @@ class MoneroGenerateBlocksResult(SerializableStruct):
 
         :param str json: MoneroGenerateBlocksResult in JSON format.
         :returns MoneroGenerateBlocksResult: deserialized instance.
+        :raises MoneroError: if `json` is not valid JSON. JSON of another shape is not checked.
         """
         ...
