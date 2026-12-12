@@ -37,12 +37,17 @@ A `monerod` or a `monero-wallet-rpc` answers whoever reaches its port, and a wal
 | --- | --- |
 | `--rpc-bind-ip` | the address that the server listens on: `127.0.0.1` by default, the machine alone. Another address needs `--confirm-external-bind`, and exposes the server to that network |
 | `--rpc-login user:password` | the credentials that a request needs. A wallet server without them, with `--disable-rpc-login`, spends for anyone that reaches it |
-| `--rpc-ssl` and its certificates | TLS on the RPC: the credentials and the answers do not travel in clear. The connection checks the certificate unless `ssl_verify` is off ([RPC Connection](connection.md)) |
+| `--rpc-ssl` and its certificates | TLS on the RPC: the credentials and the answers do not travel in clear. The connection checks the certificate unless `ssl_verify` is off ([RPC Connection](connection.md)), if its uri is written `https://` in lowercase: see [What a server and a string can do](#what-a-server-and-a-string-can-do) |
 | `--restricted-rpc` | a daemon that answers what reads the chain and refuses what administers it: the one to expose, if one is exposed |
 
 A wallet server stays on the machine of the application, or behind a network that only the application reaches. The connection of a
 wallet server to its daemon has its own TLS, the [`SslOptions`][monero.SslOptions] of
 [`MoneroWalletRpc.set_daemon_connection`][monero.MoneroWalletRpc.set_daemon_connection].
+!!! warning "Not checked"
+    `monero-wallet-rpc` is told to use TLS to its daemon as `autodetect` unless the connection has a certificate authority or fingerprints: in the
+    code of monero-cpp it tries TLS, and it is not known to stop if the handshake fails. Until it is checked with a real server and a proxy that
+    refuses the handshake, an `https://` daemon that was given no `SslOptions` is not a guarantee that the wallet server speaks TLS to it. Give
+    the `SslOptions` with the certificate of the daemon, or keep the wallet server and its daemon in a network of their own.
 
 ## The daemon, and what it learns
 
@@ -65,6 +70,26 @@ connection.proxy_uri = "127.0.0.1:9050"     # the SOCKS of Tor
 A wallet treats its daemon as **trusted** or not (`is_trusted_daemon` of the [config](data_model/wallet/inputs.md)): with an untrusted
 one it refuses what would show the daemon which outputs are its own, such as
 [`rescan_spent`][monero.MoneroWallet.rescan_spent]. Only a daemon of your own is trusted.
+
+## What a server and a string can do
+
+The library does not limit what it reads from a server, nor what it does with a string that it is given where it expects an address:
+
+- **A node answers what it wants.** A response of JSON nested some tens of thousands of levels deep ends the process (a stack overflow in the
+  parser of monero-cpp, not an exception), and a response of a few MB can use some hundreds of times its size in memory. A remote node, or
+  whoever is in the path to one over plain `http`, can stop an application that asks it. A node of your own, or one that is trusted, is not
+  this risk, and `https` shuts out the path (the tests of the repository against a malicious server mark the two as known failures until
+  monero-cpp limits them).
+- **`https` is written in lowercase.** The scheme is compared as it is written: `HTTPS://host` is not taken as TLS, and the connection goes in
+  clear, with `ssl_verify` on, and without a word. Uris that come from a file or from a user are normalized first.
+- **A string that is not an address can be a name to look up.** Where a method expects an address (`verify_message` is one), a string that is
+  not one is looked up by DNS as an [OpenAlias](https://openalias.org/){ target="_blank" rel="noopener" }, even by a
+  [`MoneroWalletKeys`][monero.MoneroWalletKeys], which does not need a server for anything else. An application that passes what a user typed
+  sends that name to its resolver. [`MoneroUtils.is_valid_address`][monero.MoneroUtils.is_valid_address] says first if it is an address.
+  `verify_message` raises a `MoneroError` when the name resolves with a DNSSEC that is not valid, or to no Monero address: that says nothing
+  about the signature. A string that is not an address and does not resolve gives a result that is not good, as it does with a wallet server.
+- **What an application drops is not freed.** The graph of a block, its transactions and their transfers refer to each other, and Python
+  does not free it: [`MoneroUtils.free`][monero.MoneroUtils.free] does ([Memory](architecture.md#memory)).
 
 ## What each proof gives away
 
