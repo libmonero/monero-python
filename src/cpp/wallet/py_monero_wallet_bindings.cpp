@@ -205,10 +205,12 @@ static std::vector<std::shared_ptr<monero_outgoing_transfer>> get_outgoing_trans
   return transfers;
 }
 
-// the errors of the full and keys wallets for an address that they can not verify a message with (monero_wallet_full.cpp and
-// monero_wallet_keys.cpp verify_message()), which the rpc wallet answers with a bad signature
+// the error of the full and keys wallets for a string that is not an address (monero_wallet_full.cpp and monero_wallet_keys.cpp
+// verify_message()), which the rpc wallet answers with a bad signature. The errors of the lookup of a name by DNS (OpenAlias), "Invalid DNSSEC
+// for" and "No Monero address found at", are not: they do not say that the signature is bad, only that the name could not be resolved, so they
+// are raised and the caller can tell a signature that fails from a DNS that does
 static bool is_invalid_address_error(const std::string& message) {
-  return message == "Invalid address" || message.rfind("Invalid DNSSEC for ", 0) == 0 || message.rfind("No Monero address found at ", 0) == 0;
+  return message == "Invalid address";
 }
 
 static monero_message_signature_result verify_message(const monero_wallet& wallet, const std::string& msg, const std::string& address, const std::string& signature) {

@@ -1277,10 +1277,14 @@ class MoneroWallet(ABC):
         """
         Verify a message signature.
 
+        A string that is not an address is looked up by DNS as an OpenAlias, so it is better to check it first with `MoneroUtils.is_valid_address()`.
+        A string that is not an address, and no name that resolves, is a result that is not good.
+
         :param str msg: the signed message.
         :param str address: signing address.
         :param str signature: signature.
         :returns MoneroMessageSignatureResult: the message signature result.
+        :raises MoneroError: if the address is a name whose DNSSEC is not valid, or that has no Monero address, which say nothing about the signature.
         """
         ...
     def wait_for_next_block(self) -> int:
