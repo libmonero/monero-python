@@ -22,7 +22,9 @@
 #   OPENSSL_ROOT_DIR  the openssl both projects are built with, they look for brew's otherwise on macOS
 set -euo pipefail
 
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+# the path of the disk, without the links in it: rpmbuild --build-in-place builds in a link to the working tree, and cmake keeps the path that
+# it is run in in its flags, so the build of the package would compile again what the steps before it built under the real path
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 jobs=${JOBS:-3}
 
 case "${SANITIZE:-}" in
@@ -110,6 +112,10 @@ build_monero_cpp() {
     else
         cmake_args+=(-DENABLE_COVERAGE=OFF)
     fi
+    # the flags of the hardening (and of the sanitizer) go in the command line: the CMakeLists.txt of monero-cpp adds its own to
+    # CMAKE_CXX_FLAGS before project(), where the first run has not read CXXFLAGS yet and the next ones have it in the cache, so the objects of
+    # the first run did not have the flags and the second compiled them all again
+    cmake_args+=(-DCMAKE_C_FLAGS="${CFLAGS:-}" -DCMAKE_CXX_FLAGS="${CXXFLAGS:-}")
     cmake "$source_dir" ${cmake_args[@]+"${cmake_args[@]}"}
     # the static library only, which is the one that the module links
     cmake --build . --target monero-cpp-static --parallel "$jobs"
