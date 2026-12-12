@@ -6,7 +6,7 @@ needed, the stubs of src/monero say what it has.
     ./bin/check_types.sh               # installs what it needs and runs this
     python3 bin/check_types.py         # with tests/requirements.txt and docs/mkdocs/requirements.in installed, as CI does
 
-CI runs it in .github/workflows/types.yml, with the pyright of docs/mkdocs/requirements.in.
+CI runs it in .github/workflows/checks.yml, with the pyright of docs/mkdocs/requirements.in.
 """
 
 from __future__ import annotations

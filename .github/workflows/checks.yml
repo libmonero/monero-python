@@ -1,0 +1,184 @@
+name: Checks
+
+# The checks of the files that are not built: the types of the Python code (pyright), the spelling (codespell), the links to the web (lychee)
+# and the workflows (actionlint and zizmor). Each one is a job, with a script in bin/ that runs the same on a machine, with the same version.
+#
+# Every push to main and every pull request runs pyright and codespell. The other two do not run on all of them:
+#   - lychee checks the links of the docs once a week (Monday), when the files of its check change, and by hand: it asks the web, so a
+#     page that is down fails a run that has nothing to do with the change
+#   - actionlint and zizmor run when a file of .github changes, and by hand
+# GitHub filters by path the whole workflow, not a job, so the job "changes" lists what the push or the pull request changed.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '23 5 * * 1'    # every Monday
+  workflow_dispatch:
+
+# A new push to a pull request cancels the previous run. Other events get their own
+# group so they are never cancelled or replaced.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # which of lychee and of actionlint and zizmor run: the list of the files that the push or the pull request changed, from the API of GitHub,
+  # without a checkout. When it can not be listed, both run
+  changes:
+    name: changed files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      links: ${{ steps.select.outputs.links }}
+      workflows: ${{ steps.select.outputs.workflows }}
+
+    steps:
+      - name: Select the checks
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          links=false
+          workflows=false
+          case "$EVENT" in
+            schedule)
+              links=true
+              ;;
+            workflow_dispatch)
+              links=true
+              workflows=true
+              ;;
+            *)
+              if files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[].filename'); then
+                echo "$files"
+                if grep -qxE 'lychee\.toml|bin/check_links\.sh|\.github/workflows/checks\.yml' <<< "$files"; then links=true; fi
+                if grep -q '^\.github/' <<< "$files"; then workflows=true; fi
+              else
+                echo "::warning::The changed files of $BASE...$HEAD could not be listed, every check runs"
+                links=true
+                workflows=true
+              fi
+              ;;
+          esac
+          echo "links=$links" >> "$GITHUB_OUTPUT"
+          echo "workflows=$workflows" >> "$GITHUB_OUTPUT"
+
+  # pyright on the Python code: the tests, the scripts and the stubs, in strict mode with the rules of .vscode/settings.json, as Pylance shows
+  # in VS Code. An error or a warning fails the run. ./bin/check_types.sh runs the same, with the same versions.
+  pyright:
+    name: pyright
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            tests/requirements.txt
+            docs/mkdocs/requirements.in
+
+      # pyright is the one of the requirements of the docs, with griffe, which a script of the docs imports
+      - name: Install imported packages
+        run: pip install -r tests/requirements.txt -r docs/mkdocs/requirements.in
+
+      - name: Check types
+        run: python bin/check_types.py
+
+  # codespell on the files of git: the docs, the docstrings of the stubs, the comments and the messages of the code and of the tests. A typo
+  # fails the run; a word that is not one goes in .codespellrc. ./bin/check_spelling.sh runs the same, with the same version.
+  codespell:
+    name: codespell
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pinned, a new version can report more; bin/check_spelling.sh reads it from here
+      - name: Check spelling
+        env:
+          CODESPELL_VERSION: 2.4.3
+        run: ./bin/check_spelling.sh
+
+  # lychee on the links to the web of the docs, the docstrings of the stubs and README.md: a page that moved or went away fails the run, and its
+  # summary has the report. The links between the pages of the site are checked by its build (docs.yml). The run is ./bin/check_links.sh,
+  # which has the version of lychee and the files that it checks; the configuration of lychee is lychee.toml.
+  lychee:
+    name: lychee
+    needs: changes
+    if: ${{ needs.changes.outputs.links == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # the token of the run, for the links to GitHub, which answers fewer requests without one
+      - name: Check links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./bin/check_links.sh
+
+  # actionlint reads the workflows (the syntax, the expressions, the shell scripts with shellcheck, the inputs of the actions) and zizmor looks
+  # for what is unsafe in them: an expression in a script, a permission that is not needed, an action that is not pinned. Both fail the run.
+  # The configuration of zizmor is .github/zizmor.yml. ./bin/lint_workflows.sh runs the same, with the same versions.
+  lint:
+    name: actionlint and zizmor
+    needs: changes
+    if: ${{ needs.changes.outputs.workflows == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # the release named here, checked against the sha256 that is written here, which is the one in actionlint_1.7.12_checksums.txt of the release
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl --retry 5 --retry-delay 5 -fsSLo actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz -C "$RUNNER_TEMP" actionlint
+
+      - name: Run actionlint
+        run: '"$RUNNER_TEMP/actionlint" -color'
+
+      # pinned, a new version can report more
+      - name: Install zizmor
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zizmor"
+          "$RUNNER_TEMP/zizmor/bin/pip" install --quiet zizmor==1.32.0
+
+      - name: Run zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: '"$RUNNER_TEMP/zizmor/bin/zizmor" --format github .github'

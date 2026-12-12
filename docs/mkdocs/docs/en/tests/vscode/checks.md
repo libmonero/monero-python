@@ -11,7 +11,7 @@ Pylance checks the tests in strict mode, with more rules than strict (`.vscode/s
 **Problems**, not only of the open ones. It reads the types of the module from its stubs in `src/monero`, and the helpers of the tests
 from `tests/`. An error in Problems is one that the change brings: the code of the repository has none.
 
-CI checks the same with pyright (`types.yml`), which reads the rules from `.vscode/settings.json`. The task `lint: types`, or
+CI checks the same with pyright (`checks.yml`), which reads the rules from `.vscode/settings.json`. The task `lint: types`, or
 `./bin/check_types.sh` in a terminal, runs it on your machine.
 
 ## Coverage

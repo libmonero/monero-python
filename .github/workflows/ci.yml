@@ -22,8 +22,7 @@ on:
       - '.github/workflows/cleanup-caches.yml'
       - '.github/workflows/codacy.yml'
       - '.github/workflows/release.yml'
-      - '.github/workflows/lint-workflows.yml'
-      - '.github/workflows/types.yml'
+      - '.github/workflows/checks.yml'
       - '.github/zizmor.yml'
       - '.github/dependabot.yml'
 

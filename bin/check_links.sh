@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the links to the web of the docs, the docstrings of the stubs and README.md with lychee, as .github/workflows/links.yml does: the
+# Checks the links to the web of the docs, the docstrings of the stubs and README.md with lychee, as .github/workflows/checks.yml does: the
 # workflow runs this script. lychee is downloaded once into .cache, from its release on GitHub, and checked against the sha256 of the
 # release. The configuration of lychee is lychee.toml.
 #

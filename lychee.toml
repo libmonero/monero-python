@@ -1,4 +1,4 @@
-# The configuration of lychee, which .github/workflows/links.yml runs on the links of the docs, the stubs and README.md
+# The configuration of lychee, which .github/workflows/checks.yml runs on the links of the docs, the stubs and README.md
 
 # only the links to the web: the links between the pages of the site are checked by its build, with --strict
 scheme = ["https", "http"]

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Lints the workflows as .github/workflows/lint-workflows.yml does, with the same actionlint and zizmor: their versions,
+# Lints the workflows as .github/workflows/checks.yml does, with the same actionlint and zizmor: their versions,
 # and the sha256 of actionlint, are read from that workflow, so they stay those of the CI. They are kept in .cache.
 #
 #   GH_TOKEN  a token for the audits of zizmor that ask GitHub, they are skipped without it
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-workflow="$root/.github/workflows/lint-workflows.yml"
+workflow="$root/.github/workflows/checks.yml"
 cache="$root/.cache/lint-workflows"
 
 actionlint_version=$(sed -n 's/^ *ACTIONLINT_VERSION: *//p' "$workflow")

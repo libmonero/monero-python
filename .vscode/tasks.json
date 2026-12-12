@@ -641,7 +641,7 @@
             "problemMatcher": []
         },
         {
-            // actionlint and zizmor, with the versions of .github/workflows/lint-workflows.yml
+            // actionlint and zizmor, with the versions of .github/workflows/checks.yml
             "label": "lint: workflows",
             "type": "shell",
             "command": "./bin/lint_workflows.sh",
@@ -669,7 +669,7 @@
             ]
         },
         {
-            // codespell on the files of git, with the version of .github/workflows/spelling.yml
+            // codespell on the files of git, with the version of .github/workflows/checks.yml
             "label": "lint: spelling",
             "type": "shell",
             "command": "./bin/check_spelling.sh",
@@ -681,7 +681,7 @@
             }
         },
         {
-            // pyright on the whole code, as .github/workflows/types.yml does: Pylance checks the same while it is edited
+            // pyright on the whole code, as .github/workflows/checks.yml does: Pylance checks the same while it is edited
             "label": "lint: types",
             "type": "shell",
             "command": "./bin/check_types.sh",
@@ -750,7 +750,7 @@
             ]
         },
         {
-            // lychee on the links to the web of the docs, the stubs and README.md, with the version of .github/workflows/links.yml
+            // lychee on the links to the web of the docs, the stubs and README.md, with the version of .github/workflows/checks.yml
             "label": "lint: links",
             "type": "shell",
             // -vv shows where each redirect goes, and a line for each link too: grep leaves out the ones that were excluded, the ones

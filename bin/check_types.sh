@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the types of the Python code as .github/workflows/types.yml does, with bin/check_types.py. The versions of
+# Checks the types of the Python code as .github/workflows/checks.yml does, with bin/check_types.py. The versions of
 # tests/requirements.txt and of docs/mkdocs/requirements.in, which has pyright, are installed in .cache, again when they change.
 #
 #   ./bin/check_types.sh

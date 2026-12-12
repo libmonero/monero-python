@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the spelling of the files of git as .github/workflows/spelling.yml does, with the same codespell: its version is read from that
+# Checks the spelling of the files of git as .github/workflows/checks.yml does, with the same codespell: its version is read from that
 # workflow, and it is kept in .cache. The words that are not typos are in .codespellrc.
 #
 #   ./bin/check_spelling.sh        reports the typos, and fails when there are some
@@ -7,7 +7,7 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-workflow="$root/.github/workflows/spelling.yml"
+workflow="$root/.github/workflows/checks.yml"
 
 version=$(sed -n 's/^ *CODESPELL_VERSION: *//p' "$workflow")
 if [ -z "$version" ]; then
