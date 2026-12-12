@@ -91,6 +91,17 @@ assert copy in wallet_output.tx.outputs                                         
 assert any(tx_output is wallet_output for tx_output in wallet_output.tx.outputs)  # the same object
 ```
 
+They behave as a `list` where a vector of C++ could end the process:
+
+- A loop asks for each item by its index while there is one, so a vector that is cleared, replaced or extended in the body of the loop
+  ends it, or goes on with what is there, and does not read freed memory. `vector.extend(vector)` appends a copy of its items.
+- They do not take `None`: `append`, `extend`, `insert`, the assignment of an item, the constructor and a field that is set with a list
+  that has `None` in it raise `TypeError`, before anything is added.
+- `sort()` of the txs and of the incoming transfers orders them by height, the confirmed ones first and the unconfirmed ones after them,
+  and keeps the order of the txs of the same block and of the ones that compare equal. A transfer that has no tx, no account index or no
+  subaddress index raises `MoneroError`, as `IncomingTransferComparator.compare()`, `OutputComparator.compare()` and `<` do for a transfer
+  or an output that has no tx or no key image to compare.
+
 ## Representation
 
 The `repr` of an object is its class with its JSON, `MoneroTxWallet({"hash":"...",...})`, which is what pytest shows when an `==`

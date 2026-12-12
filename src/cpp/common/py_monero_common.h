@@ -101,6 +101,22 @@ namespace pybind11 { namespace detail {
     }
   };
 
+  // A list of the objects of the model that is not one of the opaque vectors below, and that python gives as a list: as an argument, or as
+  // a property that is set. None in it would be a null shared_ptr, which monero-cpp dereferences (serialize, ==, repr...): it is a TypeError,
+  // as it is for an argument that is not optional. The opaque vectors do the same with their own overloads (reject_none)
+  template <typename T, typename Alloc>
+  struct type_caster<std::vector<std::shared_ptr<T>, Alloc>> : list_caster<std::vector<std::shared_ptr<T>, Alloc>, std::shared_ptr<T>> {
+    using Base = list_caster<std::vector<std::shared_ptr<T>, Alloc>, std::shared_ptr<T>>;
+
+    bool load(handle src, bool convert) {
+      if (!Base::load(src, convert)) return false;
+      for (const auto& item : this->value) {
+        if (!item) throw type_error("the elements of a list of objects must not be None");
+      }
+      return true;
+    }
+  };
+
 }}
 
 // Opaque containers, which the bindings of the module bind as VectorInt, VectorMoneroTx, ... They are declared here, all of them and nowhere

@@ -69,5 +69,6 @@ class MoneroIncomingTransfer(MoneroTransfer):
         :param MoneroIncomingTransfer other: transfer to compare against.
 
         :returns bool: `True` if this transfer sorts before `other`.
+        :raises MoneroError: if a transfer has no tx to compare by height, or the account or subaddress index that the comparison needs.
         """
         ...

@@ -54,6 +54,7 @@
 #include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
 #include "py_monero_listeners.h"
+#include "py_monero_sorting.h"
 #include "wallet/py_monero_wallet.h"
 #include "wallet/monero_wallet_rpc.h"
 #include "wallet/monero_wallet_keys.h"
@@ -482,7 +483,7 @@ void py_monero_bind_wallet(py::module_& m) {
     })
     .def("__lt__", [](const monero_incoming_transfer& a, const monero_incoming_transfer& b){
       monero_incoming_transfer_comparator comp;
-      return comp(a, b);
+      MONERO_CATCH_AND_RETHROW((py_sorting::require_comparable(a, b), comp(a, b)));
     });
 
   // monero_outgoing_transfer
@@ -584,7 +585,7 @@ void py_monero_bind_wallet(py::module_& m) {
     }, py::arg("other").none(false))
     .def("__lt__", [](const monero_output_wallet& a, const monero_output_wallet& b){
       monero_output_comparator comp;
-      return comp(a, b);
+      MONERO_CATCH_AND_RETHROW((py_sorting::require_comparable(a, b), comp(a, b)));
     });
 
   // monero_output_query
@@ -1210,7 +1211,6 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.export_key_images(all));
     }, py::arg("all") = false, py::call_guard<py::gil_scoped_release>())
     .def("import_key_images", [](monero_wallet& self, const std::vector<std::shared_ptr<monero_key_image>>& key_images, uint64_t offset) {
-      require_no_none(key_images, "key_images");
       MONERO_CATCH_AND_RETHROW(self.import_key_images(key_images, offset));
     }, py::arg("key_images"), py::arg("offset") = 0, py::call_guard<py::gil_scoped_release>())
     .def("get_new_key_images_from_last_import", [](monero_wallet& self) {
@@ -1491,14 +1491,14 @@ void py_monero_bind_wallet(py::module_& m) {
   t.py_incoming_transfer_comparator
     .def_static("compare", [](const monero_incoming_transfer& t1, const monero_incoming_transfer& t2){
       monero_incoming_transfer_comparator tr_comp;
-      MONERO_CATCH_AND_RETHROW(tr_comp(t1, t2));
+      MONERO_CATCH_AND_RETHROW((py_sorting::require_comparable(t1, t2), tr_comp(t1, t2)));
     }, py::arg("transfer1"), py::arg("transfer2"));
 
   // output comparator
   t.py_output_comparator
     .def_static("compare", [](const monero_output_wallet& o1, const monero_output_wallet& o2) {
       monero_output_comparator out_comp;
-      MONERO_CATCH_AND_RETHROW(out_comp(o1, o2));
+      MONERO_CATCH_AND_RETHROW((py_sorting::require_comparable(o1, o2), out_comp(o1, o2)));
     }, py::arg("output1"), py::arg("output2"));
 
 }

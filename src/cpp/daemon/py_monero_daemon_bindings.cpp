@@ -912,7 +912,6 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.calculate_pow(major_version, height, block_blob, seed_hash));
     }, py::arg("major_version"), py::arg("height"), py::arg("block_blob"), py::arg("seed_hash"), py::call_guard<py::gil_scoped_release>())
     .def("add_auxiliary_pow", [](monero_daemon& self, const std::string& block_template_blob, const std::vector<std::shared_ptr<monero_auxiliary_pow>>& aux_pow) {
-      require_no_none(aux_pow, "aux_pow");
       MONERO_CATCH_AND_RETHROW(self.add_auxiliary_pow(block_template_blob, aux_pow));
     }, py::arg("block_template_blob"), py::arg("aux_pow"), py::call_guard<py::gil_scoped_release>())
     .def("get_last_block_header", [](monero_daemon& self) {
@@ -1069,7 +1068,6 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.get_peer_bans());
     }, py::call_guard<py::gil_scoped_release>())
     .def("set_peer_bans", [](monero_daemon& self, const std::vector<std::shared_ptr<monero_ban>>& bans) {
-      require_no_none(bans, "bans");
       MONERO_CATCH_AND_RETHROW(self.set_peer_bans(bans));
     }, py::arg("bans"), py::call_guard<py::gil_scoped_release>())
     .def("set_peer_ban", [](monero_daemon& self, const std::shared_ptr<monero_ban>& ban) {

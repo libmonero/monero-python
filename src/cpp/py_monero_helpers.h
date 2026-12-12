@@ -96,16 +96,6 @@ const std::shared_ptr<T>& require_self(const std::shared_ptr<T>& self) {
   return self;
 }
 
-// the same for the elements of a list that is not one of the opaque vectors of the module, which already refuse None, as in
-// import_key_images([None]): they are cast one by one as a null shared_ptr
-template <typename T>
-const std::vector<std::shared_ptr<T>>& require_no_none(const std::vector<std::shared_ptr<T>>& items, const char* name) {
-  for (const auto& item : items) {
-    if (!item) throw py::type_error(std::string(name) + " must not have None in it");
-  }
-  return items;
-}
-
 // runs a call without the GIL, which is taken again before the caller makes a python object of the result
 template <typename Call>
 auto call_without_gil(const Call& call) -> decltype(call()) {

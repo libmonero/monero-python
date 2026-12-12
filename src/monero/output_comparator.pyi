@@ -17,5 +17,6 @@ class OutputComparator:
         :param MoneroOutputWallet output2: second output to compare.
 
         :returns bool: `True` if output1 sorts before output2, `False` otherwise.
+        :raises MoneroError: if an output has no tx to compare by height, or the indices or the key image that the comparison needs.
         """
         ...
