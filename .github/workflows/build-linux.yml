@@ -74,7 +74,7 @@ jobs:
           path: static-deps
           key: static-deps-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('bin/install_static_deps.sh', 'bin/hardening_flags.sh') }}
 
-      - name: Install expat 2.7.1 and unbound 1.22.0 (static)
+      - name: Install expat and unbound (static)
         run: bin/install_static_deps.sh static-deps
 
       - name: Build monero-project

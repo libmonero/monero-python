@@ -24,10 +24,12 @@
 # what takes the library in slow.
 set -eu
 
-expat_version=2.7.1
-expat_sha256=45c98ae1e9b5127325d25186cf8c511fa814078e9efeae7987a574b482b79b3d
-unbound_version=1.22.0
-unbound_sha256=c5dd1bdef5d5685b2cedb749158dd152c52d44f65529a34ac15cd88d4b1b3d43
+# unbound 1.26.3 has the checksum that NLnetLabs publishes (unbound-1.26.3.tar.gz.sha256), and the signature of expat 2.11.0 was checked with
+# the key of its maintainer (3176 EF7D B236 7F1F CA4F  306B 1F9B 0E90 9AF3 7285). Dependabot does not see these two: look at their releases
+expat_version=2.11.0
+expat_sha256=e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777
+unbound_version=1.26.3
+unbound_sha256=9a5d920d9bfbfda561a9e14fad286f3d76906d037c5a152c75c895539da5df04
 
 os=$(uname -s)
 # the prefix that the libraries are installed in, and the one of MSYS2 on Windows

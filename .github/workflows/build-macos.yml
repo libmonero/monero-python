@@ -101,7 +101,7 @@ jobs:
         key: static-deps-${{ matrix.os }}-${{ runner.arch }}-${{ hashFiles('bin/install_static_deps.sh') }}-${{ steps.unbound-key.outputs.versions }}
 
     # static, against openssl@3: the unbound of brew is built with OpenSSL 4
-    - name: Install unbound 1.22.0 (static)
+    - name: Install unbound (static)
       run: bin/install_static_deps.sh static-deps
 
     - name: Restore ccache
