@@ -35,6 +35,8 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
+      # the version of gcc and not its file: a new build of the package, which the runner gets for a fix, would make every object a miss
+      CCACHE_COMPILERCHECK: '%compiler% -dumpfullversion'
       MONERO_ARCH: ${{ matrix.monero_arch }}
 
     steps:
@@ -150,6 +152,8 @@ jobs:
       DOCKER_IMAGE: ubuntu:24.04
       CONTAINER: build-linux
       CCACHE_MAXSIZE: 500M
+      # the version of gcc and not its file: a new build of the package, which the container gets for a fix, would make every object a miss
+      CCACHE_COMPILERCHECK: '%compiler% -dumpfullversion'
 
     steps:
       - name: Checkout repository
@@ -174,7 +178,7 @@ jobs:
         run: |
           docker run --detach --name "$CONTAINER" --platform linux/arm/v7 \
             --volume "$PWD:/github/workspace" --workdir /github/workspace \
-            --env DEBIAN_FRONTEND=noninteractive --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE \
+            --env DEBIAN_FRONTEND=noninteractive --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE --env CCACHE_COMPILERCHECK \
             --env STATIC_DEPS_DIR=/github/workspace/static-deps \
             "$DOCKER_IMAGE" tail -f /dev/null
 

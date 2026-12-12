@@ -63,9 +63,14 @@ jobs:
       # the same for the architecture: the platform of the container, and the name that an rpm gives it
       PLATFORM: ${{ fromJSON('{"amd64":"linux/amd64","arm64":"linux/arm64","armhf":"linux/arm/v7"}')[matrix.arch] }}
       RPM_ARCH: ${{ fromJSON('{"amd64":"x86_64","arm64":"aarch64"}')[matrix.arch] }}
-      # the ccache of the rpm is 300M and not the 500M of the deb: six more entries of it are in the 10 GB that the repository has for all
-      # of them (docs/ci-ccache.md)
-      CCACHE_MAXSIZE: ${{ fromJSON('{"fedora45":"300M","fedora44":"300M","el10":"300M"}')[matrix.release] || '500M' }}
+      # 500M for the rpm too: the objects of monero-project alone are about 490 MB, and an entry that is smaller than what a build writes loses
+      # the oldest objects to the newest, which a build that compiles in the same order every time reads from the oldest again: it hits nothing
+      CCACHE_MAXSIZE: 500M
+      # ccache hashes the compiler to know its objects, and by default it does it with the file: a new build of the package of gcc, which the
+      # releases of Ubuntu publish for a fix, makes every object of the cache a miss, and the armhf legs that run with qemu take 50 minutes
+      # for them. The version of gcc says what matters. A tag has to use the same check as main: the objects of the one are not found with
+      # the other, and a release restores the cache of main
+      CCACHE_COMPILERCHECK: '%compiler% -dumpfullversion'
       CONTAINER: package-build
 
     steps:
@@ -123,7 +128,7 @@ jobs:
         run: |
           docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
             --volume "$PWD:/github/workspace" --workdir /github/workspace \
-            --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE \
+            --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE --env CCACHE_COMPILERCHECK \
             --env STATIC_DEPS_DIR=/github/workspace/static-deps --env BINDINGS_O1 --env ENABLE_LTO --env KEEP_CCACHE_STATS=1 \
             "$DOCKER_IMAGE" tail -f /dev/null
 
@@ -162,7 +167,7 @@ jobs:
         run: docker exec --env JOBS="$(nproc)" "$CONTAINER" bin/linux32_if_needed.sh bin/build_monero_cpp.sh monero-cpp
 
       # Builds the module, which scikit-build-core builds in a folder of its own and finds what the steps above built, and makes the
-      # package. The ccache is 300M for the rpm and not the 500M of the other builds: see CCACHE_MAXSIZE above
+      # package
       - name: Build monero-python package
         env:
           SNAPSHOT: ${{ steps.version.outputs.snapshot }}
