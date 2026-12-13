@@ -74,5 +74,6 @@ PYBIND11_MODULE(monero, m) {
   py_monero_bind_utils(m);
 
   // the threads of C++ stop calling python, and their pollers stop, before the interpreter finalizes: see py_monero_shutdown.h
+  // TODO monero-cpp: a workaround for the poller that swallows the end of its thread, see py_monero_shutdown.h
   py_listeners::register_atexit();
 }

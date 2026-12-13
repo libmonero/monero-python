@@ -61,6 +61,9 @@
 // The destructor of a daemon or of a wallet waits for the thread of its poller to finish, and that thread can be calling a listener of
 // python, which needs the GIL. A python object is destroyed with the GIL, so the destructor and the thread waited for each wait for the other
 // one and the process stays stuck. The holders of these objects release the GIL to delete them.
+// TODO monero-cpp: the destructors wait for the poll loop (set_is_polling(false) waits for m_lifecycle_cv), and the loop uses the object, so they
+// have to. If the state of the loop were owned by something that outlives the object (a shared_ptr that the loop holds), the destructor could
+// return without waiting and this release of the GIL would not be needed. It is not a defect to fix in a line: it is here because of that design
 struct gil_free_delete {
   template <class T>
   void operator()(T* ptr) const {

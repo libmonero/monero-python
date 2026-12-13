@@ -451,6 +451,7 @@ void py_monero_bind_common(py::module_& m) {
     .def("__repr__", [](const py::object& self) {
       // the password, and the credentials that the uris have in front of the host. Serialized without the GIL, as the connection takes
       // its mutex, which a request in another thread holds until the server answers
+      // TODO monero-cpp: the same as the getters of the state below, the mutex held during the request
       const monero_rpc_connection& connection = self.cast<const monero_rpc_connection&>();
       std::string json;
       try {
@@ -511,6 +512,8 @@ void py_monero_bind_common(py::module_& m) {
     }, py::arg("username"), py::arg("password"), py::call_guard<py::gil_scoped_release>())
     // the getters of the state take the mutex of the connection, which a request in another thread holds until the server answers: they wait
     // for it without the GIL, or the threads of python all wait for that request, and a server in this process cannot answer it
+    // TODO monero-cpp: invoke_post() of monero_rpc_connection holds m_mutex during the whole request, up to the timeout (3 minutes by default),
+    // so these getters wait for it. Copy what the request needs under the lock and do the I/O outside of it, and the wait (and this guard) is gone
     .def("is_onion", [](const monero_rpc_connection& self) {
       MONERO_CATCH_AND_RETHROW(self.is_onion());
     }, py::call_guard<py::gil_scoped_release>())

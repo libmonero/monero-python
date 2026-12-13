@@ -63,6 +63,12 @@
 // An atexit handler runs before the interpreter finalizes, with the GIL (see close_all() in py_monero_listeners.h). It stops the calls to python:
 // the listeners that are notified from then on do nothing, and it lets go of the GIL until the ones that were already on their way have
 // finished, so that no thread is waiting for it when the interpreter finalizes.
+//
+// TODO monero-cpp: thread_poller::run_poll_loop() (gen_utils.cpp) catches everything around poll(), which swallows the exception of pthread_exit
+// (abi::__forced_unwind). Rethrow it there, and on that path clear m_poll_loop_running and notify m_lifecycle_cv as the end of the loop does: a
+// thread that is ended without it leaves the poller marked as running, and what waits for the loop (set_is_polling(false), the destructor) waits
+// for good. Not tried. With that, a poller that calls python after the interpreter finalized would end quietly, and this file, close_all() and
+// the guards of the listeners may not be needed.
 #include <pybind11/pybind11.h>
 
 #include <atomic>

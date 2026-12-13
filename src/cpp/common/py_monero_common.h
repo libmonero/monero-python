@@ -145,6 +145,7 @@ PYBIND11_MAKE_OPAQUE(std::vector<std::shared_ptr<monero_account_tag>>);
 // override cannot go back to python through that thread: monero-cpp would only log it, at a level that is off by default, and the listener
 // would stop without a sign. It goes to sys.unraisablehook instead, which prints it, as python does for the exception of a callback
 // that nobody is waiting for. Once the interpreter is exiting the listener is not called, see py_monero_shutdown.h
+// TODO monero-cpp: that guard is a workaround for the poller that swallows the end of its thread, see py_monero_shutdown.h
 #define PY_LISTENER_OVERRIDE(base, name, ...)                    \
   py_shutdown::listener_call listener_call_guard;                \
   if (!listener_call_guard) return;                              \

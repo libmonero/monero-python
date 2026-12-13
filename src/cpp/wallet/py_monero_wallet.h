@@ -83,6 +83,7 @@ public:
   }
 
   void on_output_received(const monero_output_wallet& output) override {
+    // TODO monero-cpp: that guard is a workaround for the poller that swallows the end of its thread, see py_monero_shutdown.h
     py_shutdown::listener_call listener_call_guard;
     if (!listener_call_guard) return;
     try {
@@ -97,6 +98,7 @@ public:
   }
 
   void on_output_spent(const monero_output_wallet& output) override {
+    // TODO monero-cpp: that guard is a workaround for the poller that swallows the end of its thread, see py_monero_shutdown.h
     py_shutdown::listener_call listener_call_guard;
     if (!listener_call_guard) return;
     try {

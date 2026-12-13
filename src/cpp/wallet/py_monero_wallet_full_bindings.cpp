@@ -56,6 +56,7 @@
 #include "wallet/monero_wallet_full.h"
 
 // declared in monero-cpp's monero_wallet_full.cpp but not exposed by any header
+// TODO monero-cpp: declare get_default_ringdb_path() in monero_wallet_full.h, and remove this declaration
 namespace monero {
   std::string get_default_ringdb_path(cryptonote::network_type nettype);
 }

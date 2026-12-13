@@ -184,6 +184,8 @@ static auto monero_tx_wallet_keywords() {
 
 
 // like monero-java's MoneroWalletDefault: the transfers of one direction, from a copy of the query with that direction
+// TODO monero-cpp: monero-java has get_incoming_transfers(), get_outgoing_transfers() and get_tx() in MoneroWalletDefault, and monero_wallet does
+// not: add them there (with the overloads without a query), and remove these three functions and the overloads that call them
 static std::vector<std::shared_ptr<monero_incoming_transfer>> get_incoming_transfers(monero_wallet& wallet, const monero_transfer_query& query) {
   monero_transfer_query incoming_query = query;
   if (gen_utils::bool_equals(false, incoming_query.m_is_incoming)) throw monero_error("Transfer query contradicts getting incoming transfers");
@@ -210,6 +212,9 @@ static std::vector<std::shared_ptr<monero_outgoing_transfer>> get_outgoing_trans
 // verify_message()), which the rpc wallet answers with a bad signature. The errors of the lookup of a name by DNS (OpenAlias), "Invalid DNSSEC
 // for" and "No Monero address found at", are not: they do not say that the signature is bad, only that the name could not be resolved, so they
 // are raised and the caller can tell a signature that fails from a DNS that does
+// TODO monero-cpp: the full and keys wallets throw for a string that is not an address, and the rpc wallet answers a result that is not good:
+// this makes them answer like the rpc one. Make verify_message() of monero_wallet_full and monero_wallet_keys return the result that is not
+// good (and not look a string up by DNS, which is also why the errors above exist), and remove is_invalid_address_error() and verify_message()
 static bool is_invalid_address_error(const std::string& message) {
   return message == "Invalid address";
 }

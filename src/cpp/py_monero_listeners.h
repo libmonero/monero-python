@@ -153,6 +153,7 @@ inline void clear(const py::handle& owner) {
 // What runs when the interpreter exits, before it finalizes (see py_monero_shutdown.h). The calls of the threads of C++ to python stop, and so do
 // their pollers: a poller that kept polling would be running while the process destroys what it uses, as the interpreter no longer holds
 // it back by the GIL. The pollers of the owners that have listeners stop with the last of them.
+// TODO monero-cpp: a workaround for the poller that swallows the end of its thread, see py_monero_shutdown.h
 inline void close_all() {
   py_shutdown::stop_calls();
   std::vector<std::pair<py::object, py::list>> owners;
