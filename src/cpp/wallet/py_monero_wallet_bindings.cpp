@@ -54,6 +54,7 @@
 #include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
 #include "py_monero_listeners.h"
+#include "py_monero_merge.h"
 #include "py_monero_sorting.h"
 #include "wallet/py_monero_wallet.h"
 #include "wallet/monero_wallet_rpc.h"
@@ -453,7 +454,7 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.is_outgoing());
     })
     .def("merge", [](const std::shared_ptr<monero_transfer>& self, const std::shared_ptr<monero_transfer>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false))
     .def("copy", [](const std::shared_ptr<monero_transfer>& self) {
       require_self(self);
@@ -474,7 +475,7 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_readwrite("subaddress_index", &monero_incoming_transfer::m_subaddress_index)
     .def_readwrite("num_suggested_confirmations", &monero_incoming_transfer::m_num_suggested_confirmations)
     .def("merge", [](const std::shared_ptr<monero_incoming_transfer>& self, const std::shared_ptr<monero_incoming_transfer>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false))
     .def("copy", [](const std::shared_ptr<monero_incoming_transfer>& self) {
       require_self(self);
@@ -499,7 +500,7 @@ void py_monero_bind_wallet(py::module_& m) {
     .def_readwrite("addresses", &monero_outgoing_transfer::m_addresses)
     .def_readwrite("destinations", &monero_outgoing_transfer::m_destinations)
     .def("merge", [](const std::shared_ptr<monero_outgoing_transfer>& self, const std::shared_ptr<monero_outgoing_transfer>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false))
     .def("copy", [](const std::shared_ptr<monero_outgoing_transfer>& self) {
       require_self(self);
@@ -581,7 +582,7 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_output_wallet>& self,  const std::shared_ptr<monero_output_wallet>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false))
     .def("__lt__", [](const monero_output_wallet& a, const monero_output_wallet& b){
       monero_output_comparator comp;
@@ -688,7 +689,7 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_tx_wallet> &self, const std::shared_ptr<monero_tx_wallet>& tgt) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, tgt));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), tgt.get()), self->merge(self, tgt)));
     }, py::arg("tgt").none(false));
 
   // monero_tx_query

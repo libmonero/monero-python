@@ -88,6 +88,10 @@ The library does not limit what it reads from a server, nor what it does with a 
   sends that name to its resolver. [`MoneroUtils.is_valid_address`][monero.MoneroUtils.is_valid_address] says first if it is an address.
   `verify_message` raises a `MoneroError` when the name resolves with a DNSSEC that is not valid, or to no Monero address: that says nothing
   about the signature. A string that is not an address and does not resolve gives a result that is not good, as it does with a wallet server.
+- **A chain of objects that is tens of thousands of links long ends the process when it is freed.** The objects of the model hold each other
+  with `shared_ptr`, which free what they hold one after the other, in the stack: a chain of some tens of thousands of objects, each the tx
+  of the output of the one before, overflows the stack of a thread of 8 MB when the first of them goes (a segmentation fault, not an
+  exception). The graph of a response of a node has a few levels, so a node does not make one: only code that builds the chain does.
 - **What an application drops is not freed.** The graph of a block, its transactions and their transfers refer to each other, and Python
   does not free it: [`MoneroUtils.free`][monero.MoneroUtils.free] does ([Memory](architecture.md#memory)).
 

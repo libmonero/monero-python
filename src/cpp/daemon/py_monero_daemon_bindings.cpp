@@ -54,6 +54,7 @@
 #include "py_monero_bindings.h"
 #include "py_monero_keywords.h"
 #include "py_monero_listeners.h"
+#include "py_monero_merge.h"
 #include "daemon/py_monero_daemon.h"
 #include "daemon/monero_daemon_rpc.h"
 // monero_tx_height_comparator, for the order of the txs
@@ -183,7 +184,7 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_block>& self, const std::shared_ptr<monero_block>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false));
 
   // monero_block_template
@@ -786,7 +787,7 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_tx>& self, const std::shared_ptr<monero_tx>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false))
     .def("get_height", [](monero_tx& self) {
       MONERO_CATCH_AND_RETHROW(self.get_height());
@@ -840,7 +841,7 @@ void py_monero_bind_daemon(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self->copy(self, tgt));
     })
     .def("merge", [](const std::shared_ptr<monero_output>& self, const std::shared_ptr<monero_output>& other) {
-      MONERO_CATCH_AND_RETHROW(self->merge(self, other));
+      MONERO_CATCH_AND_RETHROW((py_merge::require_mergeable(self.get(), other.get()), self->merge(self, other)));
     }, py::arg("other").none(false));
 
   // monero_daemon_listener
