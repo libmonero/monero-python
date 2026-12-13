@@ -100,6 +100,35 @@ namespace {
   template <typename T> struct is_shared_ptr : std::false_type {};
   template <typename T> struct is_shared_ptr<std::shared_ptr<T>> : std::true_type {};
 
+  // The iterator of bind_vector is a pair of iterators of C++: a vector that is emptied or that grows while a loop runs leaves it pointing to
+  // freed memory (a segmentation fault, or the bytes of the heap as the next element). A list does not have it, a loop asks for the item at
+  // its index while there is one. The same here, with the item that the vector gives for that index
+  template <typename Vector, typename Class_>
+  Class_& safe_iteration(Class_&& cl) {
+    py::dict scope;
+    py::exec(R"(
+def iterate(vector):
+    index = 0
+    while index < len(vector):
+        yield vector[index]
+        index += 1
+)", scope);
+    py::object iterate = scope["iterate"];
+    cl.def("__iter__", [iterate](const py::object& self) { return iterate(self); }, py::prepend());
+    return cl;
+  }
+
+  // extend() of bind_vector inserts the range of the argument in the vector, which is not allowed to be a range of the same vector: it
+  // reserves, the elements move, and the ones that are copied are not the ones that were there. The vector that comes in is copied first
+  template <typename Vector, typename Class_>
+  Class_& extend_with_itself(Class_&& cl) {
+    cl.def("extend", [](Vector& v, const Vector& source) {
+      Vector items(source);
+      v.insert(v.end(), items.begin(), items.end());
+    }, py::arg("L"), "Extend the list by appending all elements of the given list", py::prepend());
+    return cl;
+  }
+
   // the vectors of the objects of the model do not take None: it would be a null shared_ptr in them, and monero-cpp dereferences what they
   // hold. It is a TypeError wherever an element comes in, as it is for an argument that is not optional: the constructor from an iterable,
   // append, extend, insert and the assignment of an item. The overloads of bind_vector take None, so these go before them: one that takes
@@ -140,11 +169,15 @@ namespace {
   template <typename Vector, typename Class_>
   void compare_by_value(Class_ cl) {
     if constexpr (is_shared_ptr<typename Vector::value_type>::value) reject_none<Vector>(cl);
+    safe_iteration<Vector>(cl);
     py::dict attrs = cl.attr("__dict__");
     for (const char* name : {"__contains__", "count", "remove", "__eq__", "__ne__"}) {
       if (attrs.contains(name)) py::delattr(cl, name); // the vectors of a class without == do not have them
     }
-    cl.def("__contains__", [](const Vector& v, const py::object& x) {
+    // The __eq__ of the object that is looked for is python, and it can change the vector: they look in a copy of it, as a list that the
+    // comparisons of its items can change is not walked with iterators either
+    cl.def("__contains__", [](const Vector& vector, const py::object& x) {
+      const Vector v(vector);
       // the same object first, which does not serialize, as with the back references: tx in tx.block.txs. Only here: index() and
       // remove() take the first equal object and count() all of them, which the same object found first would change
       using Item = typename Vector::value_type;
@@ -158,7 +191,8 @@ namespace {
       for (const auto& item : v) if (py::cast(item).equal(x)) return true;
       return false;
     }, py::arg("x"), "Return true the container contains an object equal to ``x``");
-    cl.def("count", [](const Vector& v, const py::object& x) {
+    cl.def("count", [](const Vector& vector, const py::object& x) {
+      const Vector v(vector);
       size_t count = 0;
       for (const auto& item : v) if (py::cast(item).equal(x)) count++;
       return count;
@@ -168,11 +202,13 @@ namespace {
       throw py::value_error("x not in vector");
     }, py::arg("x"), "Return the index of the first object equal to ``x``");
     cl.def("remove", [](Vector& v, const py::object& x) {
-      for (auto it = v.begin(); it != v.end(); it++) {
-        if (py::cast(*it).equal(x)) {
-          v.erase(it);
-          return;
-        }
+      const Vector items(v);
+      for (size_t i = 0; i < items.size(); i++) {
+        if (!py::cast(items[i]).equal(x)) continue;
+        // by then the vector can be another one: what goes is what is at that place, if there is anything
+        if (i >= v.size()) throw py::value_error("x not in vector");
+        v.erase(v.begin() + static_cast<typename Vector::difference_type>(i));
+        return;
       }
       throw py::value_error("x not in vector");
     }, py::arg("x"), "Remove the first object equal to ``x``");
@@ -189,26 +225,26 @@ namespace {
 
 void py_monero_bind_vectors_and_maps(py::module_& m) {
 
-  py::bind_vector<VectorInt>(m, "VectorInt")
+  extend_with_itself<VectorInt>(safe_iteration<VectorInt>(py::bind_vector<VectorInt>(m, "VectorInt")
     .def("copy", [](const VectorInt& v) {
         return VectorInt(v);
-    });
-  py::bind_vector<VectorUint8>(m, "VectorUint8")
+    })));
+  extend_with_itself<VectorUint8>(safe_iteration<VectorUint8>(py::bind_vector<VectorUint8>(m, "VectorUint8")
     .def("copy", [](const VectorUint8& v) {
         return VectorUint8(v);
-    });
-  py::bind_vector<VectorUint32>(m, "VectorUint32")
+    })));
+  extend_with_itself<VectorUint32>(safe_iteration<VectorUint32>(py::bind_vector<VectorUint32>(m, "VectorUint32")
     .def("copy", [](const VectorUint32& v) {
         return VectorUint32(v);
-    });
-  py::bind_vector<VectorUint64>(m, "VectorUint64")
+    })));
+  extend_with_itself<VectorUint64>(safe_iteration<VectorUint64>(py::bind_vector<VectorUint64>(m, "VectorUint64")
     .def("copy", [](const VectorUint64& v) {
         return VectorUint64(v);
-    });
-  py::bind_vector<VectorString>(m, "VectorString")
+    })));
+  extend_with_itself<VectorString>(safe_iteration<VectorString>(py::bind_vector<VectorString>(m, "VectorString")
     .def("copy", [](const VectorString& v) {
         return VectorString(v);
-    });
+    })));
   compare_by_value<std::vector<std::shared_ptr<monero_account_tag>>>(py::bind_vector<std::vector<std::shared_ptr<monero_account_tag>>>(m, "VectorMoneroAccountTagPtr")
     .def("copy", [](const std::vector<std::shared_ptr<monero_account_tag>>& v) {
         return std::vector<std::shared_ptr<monero_account_tag>>(v);

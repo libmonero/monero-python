@@ -1210,7 +1210,6 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.export_key_images(all));
     }, py::arg("all") = false, py::call_guard<py::gil_scoped_release>())
     .def("import_key_images", [](monero_wallet& self, const std::vector<std::shared_ptr<monero_key_image>>& key_images, uint64_t offset) {
-      require_no_none(key_images, "key_images");
       MONERO_CATCH_AND_RETHROW(self.import_key_images(key_images, offset));
     }, py::arg("key_images"), py::arg("offset") = 0, py::call_guard<py::gil_scoped_release>())
     .def("get_new_key_images_from_last_import", [](monero_wallet& self) {
