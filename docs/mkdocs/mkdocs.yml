@@ -19,6 +19,7 @@ nav:
 - Getting Started:
   - Installation: 'getting_started/installation.md'
   - Build from Source:
+    - Dependencies: 'getting_started/dependencies.md'
     - Linux and macOS: 'getting_started/build_linux_macos.md'
     - Debian Package: 'getting_started/build_debian.md'
     - RPM Package: 'getting_started/build_rpm.md'

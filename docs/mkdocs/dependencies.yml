@@ -1,0 +1,239 @@
+# The table of the page "Dependencies" (getting_started/dependencies.md), which docs/mkdocs/variables.py reads and checks. A row:
+#
+#   dep        what it is
+#   min        the least version, "any" or "?" when it is not known. A number of the files that pin it is written as {name}, one of the keys that
+#              table() of variables.py gives to it
+#   built      "YES" when the build makes it from source (a version is {expat} or {unbound}), else "NO"
+#   debian     the packages of apt that bin/install_dependencies_linux.sh installs: each one has to be there, and each one of that script
+#              has to be in a row
+#   fedora     the BuildRequires of rpm/python3-monero.spec: each one has to be there
+#   homebrew   the formulae that .github/workflows/build-macos.yml installs: each one has to be there
+#   msys2      the packages of MSYS2 that README.md installs or bin/msys2_pins.txt pins: each one has to be in one of them
+#   optional   YES when the module builds without it
+#   purpose    what it is for
+#
+# A cell is a list of names, shown as code. A name that starts with ~ is text that is not a package (it is not checked), and a cell that is
+# `{show: ..., names: [...]}` shows the first and checks the second. A cell left out is blank: the system installs nothing for it.
+
+rows:
+  - dep: C++ compiler
+    min: C++{cxx_standard}
+    built: "NO"
+    debian: [build-essential]
+    fedora: [gcc, gcc-c++]
+    homebrew: ["~Xcode"]
+    msys2: [mingw-w64-x86_64-toolchain]
+    optional: "NO"
+    purpose: GCC or Clang
+
+  - dep: make
+    min: any
+    built: "NO"
+    debian: [build-essential]
+    fedora: [make]
+    msys2: [make]
+    optional: "NO"
+
+  - dep: CMake
+    min: "{cmake_minimum}"
+    built: "NO"
+    debian: [cmake]
+    fedora: [cmake]
+    msys2: [mingw-w64-x86_64-cmake]
+    optional: "NO"
+
+  - dep: pkg-config
+    min: any
+    built: "NO"
+    debian: [pkg-config]
+    fedora: [pkgconfig]
+    msys2: [mingw-w64-x86_64-pkgconf]
+    optional: "NO"
+
+  - dep: Python
+    min: "`{python_requires}`"
+    built: "NO"
+    debian: [python3, python3-dev, python3-pip, python3-venv]
+    fedora: [python3-devel, python3-pip]
+    homebrew: ["~`python@{python_macos}`"]
+    optional: "NO"
+    purpose: the headers to build the module, `pip`, and `venv` for the environment of the tests
+
+  - dep: pybind11
+    min: "`{pybind11_range}`"
+    built: "NO"
+    debian: ["~`pip`"]
+    fedora: [pybind11-devel]
+    homebrew: ["~`pip`"]
+    msys2: [mingw-w64-x86_64-pybind11]
+    optional: "NO"
+    purpose: the bindings; `pip` installs the one of `requirements-build.txt`
+
+  - dep: Boost
+    min: "1.66 [^monero]"
+    built: "NO"
+    debian:
+      show: libboost-*-dev
+      names: [libboost-chrono-dev, libboost-date-time-dev, libboost-filesystem-dev, libboost-locale-dev, libboost-program-options-dev,
+              libboost-regex-dev, libboost-serialization-dev, libboost-system-dev, libboost-thread-dev]
+    fedora: [boost-devel, boost-static]
+    homebrew: ["boost@1.85"]
+    msys2: [mingw-w64-x86_64-boost]
+    optional: "NO"
+    purpose: C++ libraries, linked
+
+  - dep: ICU
+    min: "?"
+    built: "NO"
+    msys2: [mingw-w64-x86_64-icu]
+    optional: "NO"
+    purpose: of Boost, pinned on Windows
+
+  - dep: OpenSSL
+    min: "3.x [^openssl]"
+    built: "NO"
+    debian: [libssl-dev]
+    fedora: [openssl-devel, openssl3-devel]
+    homebrew: [openssl@3]
+    msys2: [mingw-w64-x86_64-openssl]
+    optional: "NO"
+    purpose: TLS and cryptography, linked
+
+  - dep: libzmq
+    min: 4.2.0 [^monero]
+    built: "NO"
+    debian: [libzmq3-dev]
+    fedora: [zeromq-devel]
+    homebrew: [zmq]
+    msys2: [mingw-w64-x86_64-zeromq]
+    optional: "NO"
+    purpose: ZeroMQ library, of monero-project
+
+  - dep: OpenPGM
+    min: "?"
+    built: "NO"
+    debian: [libpgm-dev]
+    fedora: [openpgm-devel]
+    homebrew: [libpgm]
+    optional: "NO"
+    purpose: for ZeroMQ
+
+  - dep: libunbound
+    min: 1.4.16 [^monero]
+    built: "YES, {unbound} [^static]"
+    debian: [libunbound-dev]
+    fedora: [unbound-devel]
+    msys2: [mingw-w64-x86_64-unbound]
+    optional: "NO"
+    purpose: DNS resolver, linked as a static library
+
+  - dep: expat
+    min: 1.1 [^monero]
+    built: "YES, {expat} [^static]"
+    debian: [libexpat1-dev]
+    homebrew: [expat]
+    optional: "NO"
+    purpose: XML parsing, for unbound
+
+  - dep: libsodium
+    min: "?"
+    built: "NO"
+    debian: [libsodium-dev]
+    fedora: [libsodium-devel, libsodium-static]
+    msys2: [mingw-w64-x86_64-libsodium]
+    optional: "NO"
+    purpose: cryptography, linked
+
+  - dep: protobuf
+    min: "?"
+    built: "NO"
+    debian: [libprotobuf-dev]
+    fedora: [protobuf-devel]
+    homebrew: [protobuf]
+    msys2: [mingw-w64-x86_64-protobuf]
+    optional: "NO"
+    purpose: hardware wallets, linked
+
+  - dep: protoc
+    min: "?"
+    built: "NO"
+    debian: [protobuf-compiler]
+    fedora: [protobuf-compiler]
+    optional: "NO"
+    purpose: hardware wallets
+
+  - dep: hidapi
+    min: "?"
+    built: "NO"
+    debian: [libhidapi-dev]
+    fedora: [hidapi-devel]
+    homebrew: [hidapi]
+    msys2: [mingw-w64-x86_64-hidapi]
+    optional: "NO"
+    purpose: hardware wallets, linked
+
+  - dep: libusb
+    min: "?"
+    built: "NO"
+    debian: [libusb-1.0-0-dev]
+    fedora: [libusb1-devel]
+    msys2: [mingw-w64-x86_64-libusb]
+    optional: "NO"
+    purpose: hardware wallets, linked
+
+  - dep: libudev
+    min: "?"
+    built: "NO"
+    debian: [libudev-dev]
+    fedora: [systemd-devel]
+    optional: "NO"
+    purpose: linked by hidapi and libusb, on Linux
+
+  - dep: libunwind
+    min: any
+    built: "NO"
+    debian: [libunwind8-dev]
+    fedora: [libunwind-devel]
+    optional: "YES"
+    purpose: stack traces of monero-project
+
+  - dep: liblzma
+    min: any
+    built: "NO"
+    debian: [liblzma-dev]
+    fedora: [xz-devel]
+    optional: "YES"
+    purpose: for libunwind
+
+  - dep: libreadline
+    min: 6.3.0 [^monero]
+    built: "NO"
+    debian: [libreadline6-dev]
+    fedora: [readline-devel]
+    optional: "YES"
+    purpose: input editing of monero-project
+
+  - dep: ccache
+    min: any
+    built: "NO"
+    debian: [ccache]
+    fedora: [ccache]
+    homebrew: [ccache]
+    optional: "YES"
+    purpose: compilation cache
+
+  - dep: lcov
+    min: "?"
+    built: "NO"
+    debian: [lcov, libjson-xs-perl]
+    optional: "YES"
+    purpose: the coverage of the C++, and `libjson-xs-perl` for it to be fast
+
+  - dep: git, curl, wget
+    min: any
+    built: "NO"
+    debian: [git, curl, wget]
+    fedora: [git, wget]
+    msys2: [git, wget]
+    optional: "NO"
+    purpose: the clone of the repository, and the downloads of the static libraries
