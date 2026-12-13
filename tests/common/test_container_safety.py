@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import os
 import subprocess
-import sys
-import textwrap
 
 from typing import Any
 
@@ -13,20 +10,7 @@ from monero import (
     MoneroAddAuxiliaryPowResult, MoneroAuxiliaryPow, MoneroConnectionSpan, MoneroDaemonSyncInfo, MoneroKeyImage,
     MoneroKeyImageExportResult, MoneroPeer
 )
-from utils import BaseTestClass
-
-
-def _run(code: str) -> subprocess.CompletedProcess[str]:
-    """Run the code in a process of its own: what these tests guard against is the end of the process, which would end the tests too."""
-    env: dict[str, str] = {**os.environ, "PYTHONPATH": os.pathsep.join(path for path in sys.path if path)}
-    return subprocess.run([sys.executable, "-c", textwrap.dedent(code)], capture_output=True, text=True, check=False, env=env, timeout=120)
-
-
-def _ok(code: str) -> str:
-    """The output of the code, which has to end normally."""
-    result: subprocess.CompletedProcess[str] = _run(code)
-    assert result.returncode == 0, f"the process ended with {result.returncode}: {result.stderr[-400:]}"
-    return result.stdout.strip()
+from utils import BaseTestClass, ChildProcess
 
 
 @pytest.mark.unit
@@ -41,7 +25,7 @@ class TestContainerSafety(BaseTestClass):
 
     # Can empty a vector in the loop that iterates it: the loop ends, as the one of a list does
     def test_iterate_while_the_vector_is_cleared(self) -> None:
-        out: str = _ok("""
+        out: str = ChildProcess.ok("""
             from monero import MoneroBlock, MoneroTxWallet
             block = MoneroBlock()
             block.txs = [MoneroTxWallet() for _ in range(5)]
@@ -56,7 +40,7 @@ class TestContainerSafety(BaseTestClass):
 
     # Can replace the list of a property in the loop that iterates it
     def test_iterate_while_the_property_is_replaced(self) -> None:
-        out: str = _ok("""
+        out: str = ChildProcess.ok("""
             from monero import MoneroBlock, MoneroTxWallet
             block = MoneroBlock()
             block.txs = [MoneroTxWallet() for _ in range(5)]
@@ -71,7 +55,7 @@ class TestContainerSafety(BaseTestClass):
     # Can add to a vector in the loop that iterates it, and see the same elements as the loop of a list does
     @pytest.mark.parametrize("operation", ["append", "pop", "clear"])
     def test_iterate_like_a_list(self, operation: str) -> None:
-        out: str = _ok(f"""
+        out: str = ChildProcess.ok(f"""
             from monero import VectorUint64
             def loop(items):
                 seen = []
@@ -106,7 +90,7 @@ class TestContainerSafety(BaseTestClass):
         ("VectorUint64", "list(range(1000))")
     ])
     def test_extend_with_itself(self, vector_type: str, items: str) -> None:
-        out: str = _ok(f"""
+        out: str = ChildProcess.ok(f"""
             import monero
             items = {items}
             vector = monero.{vector_type}(items)
@@ -124,7 +108,7 @@ class TestContainerSafety(BaseTestClass):
     # Can look for an object whose __eq__ changes the vector: it does not end the process
     @pytest.mark.parametrize("operation", ["x in vector", "vector.count(x)", "vector.index(x)", "vector.remove(x)"])
     def test_compare_with_an_object_that_changes_the_vector(self, operation: str) -> None:
-        result: subprocess.CompletedProcess[str] = _run(f"""
+        result: subprocess.CompletedProcess[str] = ChildProcess.run(f"""
             from monero import MoneroTxWallet, VectorMoneroTxWallet
             vector = VectorMoneroTxWallet([MoneroTxWallet() for _ in range(2000)])
             class Changes:

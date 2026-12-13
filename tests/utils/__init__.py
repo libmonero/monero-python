@@ -53,6 +53,7 @@ from .txs_structure_tester import TxsStructureTester
 from .docker_wallet_rpc_manager import DockerWalletRpcManager
 from .rpc_connection_utils import RpcConnectionUtils
 from .base_test_class import BaseTestClass
+from .child_process import ChildProcess
 from .wallet_transfers_utils import WalletTransfersUtils
 from .wallet_txs_utils import WalletTxsUtils
 from .wallet_send_utils import WalletSendUtils
@@ -104,6 +105,7 @@ __all__ = [
     'DockerWalletRpcManager',
     'RpcConnectionUtils',
     'BaseTestClass',
+    'ChildProcess',
     'WalletErrorUtils',
     'WalletCall',
     'WALLET_CALLS',

@@ -52,6 +52,7 @@
  * Parts of this file are originally copyright (c) 2012-2013 The Cryptonote developers
  */
 #include "py_monero_bindings.h"
+#include "py_monero_listeners.h"
 
 PYBIND11_MODULE(monero, m) {
   m.doc() = "";
@@ -71,4 +72,7 @@ PYBIND11_MODULE(monero, m) {
   py_monero_bind_wallet(m);
   py_monero_bind_wallet_full(m);
   py_monero_bind_utils(m);
+
+  // the threads of C++ stop calling python, and their pollers stop, before the interpreter finalizes: see py_monero_shutdown.h
+  py_listeners::register_atexit();
 }
