@@ -81,6 +81,56 @@ class TestContainerSafety(BaseTestClass):
         assert list(iterator) == ["b", "c"]
         assert list(vector_string()) == []
 
+    # Can leave an iterator that ended ended, as the one of a list is, though the vector grows after it
+    def test_iterator_that_ended_stays_ended(self) -> None:
+        vector_string: Any = getattr(monero, "VectorString")
+        vector: Any = vector_string(["a"])
+        items: list[str] = ["a"]
+        iterator: Any = iter(vector)
+        reference: Any = iter(items)
+        assert list(iterator) == list(reference) == ["a"]
+        vector.append("b")
+        items.append("b")
+        assert list(iterator) == list(reference) == []
+        with pytest.raises(StopIteration):
+            next(iterator)
+
+    # Can iterate a vector with two loops at once: each has its own place
+    def test_iterate_nested(self) -> None:
+        vector_string: Any = getattr(monero, "VectorString")
+        vector: Any = vector_string(["a", "b", "c"])
+        assert [(x, y) for x in vector for y in vector] == [(x, y) for x in "abc" for y in "abc"]
+
+    # Can keep iterating when the object that has the vector is dropped, as the iterator keeps it alive
+    def test_iterator_keeps_the_vector_alive(self) -> None:
+        out: str = ChildProcess.ok("""
+            import gc
+            from monero import MoneroBlock, MoneroTxWallet, VectorString
+            block = MoneroBlock()
+            block.txs = [MoneroTxWallet() for _ in range(5)]
+            from_property = iter(block.txs)
+            from_vector = iter(VectorString(["a", "b"]))
+            del block
+            gc.collect()
+            print(len(list(from_property)), list(from_vector))
+        """)
+        assert out == "5 ['a', 'b']"
+
+    # Can get from the loop what the vector gives for the item: the same object of a vector of objects, a reference to the item of a vector
+    # of values
+    def test_iterate_gives_the_items(self) -> None:
+        from monero import MoneroBlock, MoneroSubaddress, MoneroTxWallet
+        block: MoneroBlock = MoneroBlock()
+        block.txs = [MoneroTxWallet() for _ in range(3)]
+        txs: Any = block.txs
+        looped: list[Any] = list(txs)
+        assert all(looped[i] is txs[i] for i in range(3))
+        vector_subaddress: Any = getattr(monero, "VectorMoneroSubaddress")
+        subaddresses: Any = vector_subaddress([MoneroSubaddress(), MoneroSubaddress()])
+        for subaddress in subaddresses:
+            subaddress.label = "looped"
+        assert [subaddress.label for subaddress in subaddresses] == ["looped", "looped"]
+
     # Can extend a vector with itself, as a list does
     @pytest.mark.parametrize("vector_type, items", [
         ("VectorString", '["a" * 40, "b" * 40, "c" * 40] * 300'),

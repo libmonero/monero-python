@@ -102,19 +102,32 @@ namespace {
 
   // The iterator of bind_vector is a pair of iterators of C++: a vector that is emptied or that grows while a loop runs leaves it pointing to
   // freed memory (a segmentation fault, or the bytes of the heap as the next element). A list does not have it, a loop asks for the item at
-  // its index while there is one. The same here, with the item that the vector gives for that index
+  // its index while there is one. The same here: the iterator keeps the vector and the index, and looks at the size of the vector at each step
+  template <typename Vector>
+  struct index_iterator_state {
+    py::object owner;  // the python object of the vector, which the iterator keeps alive
+    Vector* vector;
+    size_t index = 0;
+    bool done = false; // an iterator that ended stays ended, as the one of a list, though the vector grows later
+  };
+
   template <typename Vector, typename Class_>
   Class_& safe_iteration(Class_&& cl) {
-    py::dict scope;
-    py::exec(R"(
-def iterate(vector):
-    index = 0
-    while index < len(vector):
-        yield vector[index]
-        index += 1
-)", scope);
-    py::object iterate = scope["iterate"];
-    cl.def("__iter__", [iterate](const py::object& self) { return iterate(self); }, py::prepend());
+    using State = index_iterator_state<Vector>;
+    // registered once for each vector, without a name in the module, as the iterators of pybind11 are
+    if (!py::detail::get_type_info(typeid(State), false)) {
+      py::class_<State>(py::handle(), "iterator", py::module_local())
+        .def("__iter__", [](State& state) -> State& { return state; })
+        .def("__next__", [](State& state) -> py::object {
+          if (state.done || state.index >= state.vector->size()) {
+            state.done = true;
+            throw py::stop_iteration();
+          }
+          // as the item of the vector: a reference to it, which the python object of the vector keeps alive
+          return py::cast((*state.vector)[state.index++], py::return_value_policy::reference_internal, state.owner);
+        });
+    }
+    cl.def("__iter__", [](const py::object& self) { return State{self, &py::cast<Vector&>(self)}; }, py::prepend());
     return cl;
   }
 
