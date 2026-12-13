@@ -24,6 +24,8 @@ nav:
     - Debian Package: 'getting_started/build_debian.md'
     - RPM Package: 'getting_started/build_rpm.md'
     - Windows: 'getting_started/build_windows.md'
+    - Build Options: 'getting_started/build_options.md'
+    - Build Troubleshooting: 'getting_started/build_troubleshooting.md'
 - Documentation:
   - Architecture: 'api/architecture.md'
   - API Reference:

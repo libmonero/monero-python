@@ -1,0 +1,139 @@
+# The tables of the page "Build Options" (getting_started/build_options.md), which docs/mkdocs/variables.py reads and checks against
+# CMakeLists.txt and the scripts: a name that is not there, an option of CMakeLists.txt that is not here, fails the build of the site.
+
+# What the module takes from cmake: -D<name>=<value>. The default of an option() is read from CMakeLists.txt, the one of a cache variable
+# is written here
+cmake:
+  - name: CMAKE_BUILD_TYPE
+    default: Release
+    effect: >-
+      The type of the build. With none given the build is `Release`, but for the ones with the coverage or the sanitizer, which set their own
+      flags. `Debug` is for the debugger of C++, see [the folders](#the-folders). The wheels and the packages are built as `Release`.
+
+  - name: USE_CCACHE
+    effect: >-
+      Runs the compiler through [ccache](https://ccache.dev/){ target="_blank" rel="noopener" } when it is found, unless a launcher was given
+      with `CMAKE_CXX_COMPILER_LAUNCHER`. The choice stays in the `CMakeCache.txt` of the folder: a build made once with it off goes on
+      without it, so `-DUSE_CCACHE=ON` is given again to turn it on.
+
+  - name: ENABLE_LTO
+    effect: >-
+      Link-time optimization of the module. It makes the link longer: `OFF` for the builds of every day. CI turns it off for everything
+      but a release.
+
+  - name: USE_PCH
+    effect: >-
+      Precompiles `py_monero_helpers.h`, which every source of the bindings includes. It needs CMake 3.16, makes the compile of the module
+      shorter (the whole module took 9% less CPU with GCC 13, a source of the bindings 27 to 53% less in its front end), and takes disk and
+      memory to make it. ccache does not cache a source that uses it. It is not tried with MSVC, clang or MinGW.
+
+  - name: BINDINGS_O1
+    effect: >-
+      Compiles the module with `-O1` and not `-O3` (GCC and clang, `Release` only): 24% less CPU to compile. The glue between Python and C++
+      runs 1 to 18% slower, which is nothing next to a call to a daemon or to a wallet. Off, because it changes what is shipped.
+
+  - name: ENABLE_COVERAGE
+    effect: >-
+      Builds the module with gcov (`-O0 -g --coverage`), no LTO, and the counters in atomic updates. See [Local
+      Coverage](../tests/running/coverage.md). monero-cpp has to be built with it too (`COVERAGE=ON`).
+
+  - name: ENABLE_TSAN
+    effect: >-
+      Builds the module with ThreadSanitizer (`-O1 -g`), no LTO. It does not go with `ENABLE_COVERAGE`. monero-cpp has to be built with it too
+      (`SANITIZE=thread`). See [Thread Sanitizer](../tests/running/thread-sanitizer.md).
+
+  - name: MONERO_CPP
+    default: external/monero-cpp
+    effect: The source of monero-cpp.
+
+  - name: MONERO_CPP_BUILD
+    default: "`<MONERO_CPP>`/build"
+    effect: Where `libmonero-cpp.a` is. The build with ThreadSanitizer gives it `build/tsan-monero-cpp`.
+
+  - name: MONERO_PROJECT
+    default: "`<MONERO_CPP>`/external/monero-project"
+    effect: The source of monero-project.
+
+  - name: MONERO_PROJECT_BUILD
+    default: "`<MONERO_PROJECT>`/build/release"
+    effect: >-
+      The folder of monero-project whose libraries the module links, one of `build/release`, `build/debug` and `build/tsan` of it
+      (`MONERO_PROJECT_VARIANT` below).
+
+  - name: pybind11_DIR
+    external: true  # of find_package(pybind11), not a name of CMakeLists.txt
+    default: "the one that CMake finds"
+    effect: >-
+      Where the CMake files of pybind11 are. The commands of this page give it `"$(python3 -m pybind11 --cmakedir)"`: the pybind11 of the
+      first `python3` of the path, which is the one of `requirements-build.txt` when that is the Python of `.venv`.
+
+# What the scripts read from the environment: VAR=value ./bin/script. Each name has to be in each file of "where"
+variables:
+  - name: JOBS
+    where: [bin/build_monero_cpp.sh, bin/install_static_deps.sh, bin/build_libmonero_python.sh]
+    default: "3 (the cpus for `install_static_deps.sh`)"
+    effect: The compilers that run at once. A compiler of monero takes up to 1.5 GB of memory.
+
+  - name: MONERO_JOBS
+    where: [bin/monero_jobs.sh]
+    default: "3"
+    effect: >-
+      The jobs of the tasks of VS Code, if `.cache/monero-jobs` (the entry Jobs of the button Build) has none. `bin/monero_jobs.sh` prints
+      the number that the tasks use.
+
+  - name: COVERAGE
+    where: [bin/build_monero_cpp.sh]
+    default: "not `ON`"
+    effect: "`ON` builds monero-cpp with gcov. Each run says it: the folder is kept, and the value of the last run would stay in its cache."
+
+  - name: SANITIZE
+    where: [bin/build_monero_cpp.sh]
+    default: empty
+    effect: "`thread` builds monero-cpp with ThreadSanitizer in `build/tsan-monero-cpp`, and monero-project with it (variant `tsan`)."
+
+  - name: MONERO_PROJECT_VARIANT
+    where: [bin/build_monero_cpp.sh]
+    default: "`release`, or `tsan` with `SANITIZE=thread`"
+    effect: >-
+      How monero-project is built, in `build/<variant>` of its folder: `release` (optimized, what the module and the packages link),
+      `debug` (optimized with the symbols) or `tsan`.
+
+  - name: OPENSSL_ROOT_DIR
+    where: [bin/build_monero_cpp.sh]
+    default: "the OpenSSL of the system (the one of Homebrew on macOS)"
+    effect: The OpenSSL that monero-project and monero-cpp are built with.
+
+  - name: STATIC_DEPS_DIR
+    where: [bin/install_static_deps.sh]
+    default: a temporary folder
+    effect: Where the static expat and unbound are staged. CI keeps it in its cache, and what is there is copied and not built again.
+
+  - name: BUILD_DIR
+    where: [bin/capture_coverage.sh, bin/pytest_coverage.sh, bin/pytest_tsan.sh]
+    default: "`build/release`, `build/coverage` and `build/tsan`, in that order"
+    effect: The folder of the module that the script runs on or reads the counters of.
+
+  - name: SKIP_MONERO_CPP
+    where: [bin/capture_coverage.sh]
+    default: "0"
+    effect: "`1` leaves out the coverage of monero-cpp, as when it was built without it."
+
+  - name: KEEP
+    where: [bin/pytest_coverage.sh]
+    default: "0"
+    effect: "`1` adds the run to what the earlier ones covered; by default each run starts from nothing."
+
+  - name: PYTHON
+    where: [bin/pytest_coverage.sh, bin/pytest_tsan.sh]
+    default: "`.venv/bin/python`, or `python3`"
+    effect: The interpreter that runs the tests.
+
+  - name: ENABLE_LTO
+    where: [debian/rules, rpm/python3-monero.spec]
+    default: unset
+    effect: "`OFF` builds the module of the package without link-time optimization. CI sets it for everything but a release."
+
+  - name: BINDINGS_O1
+    where: [debian/rules, rpm/python3-monero.spec]
+    default: unset
+    effect: "`ON` builds the module of the package with `-O1`. CI sets it for everything but a release."

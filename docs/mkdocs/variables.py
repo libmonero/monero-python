@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import tomllib
@@ -130,6 +131,61 @@ def table(values: dict[str, str]) -> list[dict[str, str]]:
     return shown
 
 
+def build_options() -> dict[str, Any]:
+    """The tables of the page of the build options, from build_options.yml, checked: an option() of CMakeLists.txt that has no row, a name
+    that is not in the file that the row says, fail the build."""
+    data = yaml.safe_load((Path(__file__).parent / "build_options.yml").read_text(encoding="utf-8"))
+    cmake = read("CMakeLists.txt")
+    declared = dict(re.findall(r'^option\((\w+) "[^"]*" (ON|OFF)\)', cmake, re.MULTILINE))
+    problems: list[str] = []
+    options = []
+    for row in data["cmake"]:
+        name = row["name"]
+        if name in declared:
+            default = declared[name]
+        elif "default" in row and (row.get("external") or re.search(rf"\b{name}\b", cmake)):
+            default = row["default"]
+        else:
+            problems.append(f"{name} is not in CMakeLists.txt, or it is a cache variable with no default in build_options.yml")
+            continue
+        options.append({"name": name, "default": default, "effect": " ".join(row["effect"].split())})
+    problems += [f"option {name} of CMakeLists.txt has no row in build_options.yml" for name in declared if name not in {o["name"] for o in options}]
+    variables = []
+    for row in data["variables"]:
+        for path in row["where"]:
+            if not re.search(rf"\b{row['name']}\b", read(path)):
+                problems.append(f"{row['name']} is not in {path}")
+        variables.append({**row, "where": ", ".join(f"`{path}`" for path in row["where"]), "effect": " ".join(row["effect"].split())})
+    if problems:
+        raise ValueError("docs/mkdocs/build_options.yml does not match the files of the repository:\n  " + "\n  ".join(problems))
+    return {"cmake": options, "variables": variables}
+
+
+def tasks() -> dict[str, dict[str, Any]]:
+    """The tasks of .vscode/tasks.json by label. The file has comments of whole lines and commas before a closing bracket."""
+    text = re.sub(r"(?m)^\s*//.*$", "", read(".vscode/tasks.json"))
+    text = re.sub(r",(\s*[}\]])", r"\1", text)
+    return {task["label"]: task for task in json.loads(text)["tasks"]}
+
+
+def command_steps(label: str, all_tasks: dict[str, dict[str, Any]], seen: list[str]) -> None:
+    """The tasks that a task runs, in order, and then the task: the ones that it depends on first, once each."""
+    for dependency in all_tasks[label].get("dependsOn", []):
+        if dependency not in seen:
+            command_steps(dependency, all_tasks, seen)
+    if label not in seen:
+        seen.append(label)
+
+
+def shell_command(command: str) -> str:
+    """A command of a task as it is written in a terminal of the root of the repository: the number of jobs is 3, and the && break the line."""
+    command = command.replace('"$(./bin/monero_jobs.sh)"', "3").replace("$(./bin/monero_jobs.sh)", "3")
+    command = command.replace("${workspaceFolder}", "$PWD")
+    # one flag of cmake in a line
+    command = re.sub(r" (-D\w+)", r" \\\n    \1", command)
+    return command.replace(" && ", " &&\n    ")
+
+
 def dependencies() -> dict[str, Any]:
     """What the page of the dependencies shows, read from the files where each version is pinned, so that it is the one of the commit."""
     pyproject = tomllib.loads(read("pyproject.toml"))
@@ -191,8 +247,18 @@ def define_env(env: Any) -> None:
     env.variables["commit"] = os.environ.get("GITHUB_SHA", "")
     # the versions that the page of the dependencies shows, from the files that pin them
     env.variables["deps"] = dependencies()
+    # the options and the variables of the build, for the page of the build options
+    env.variables["build_options"] = build_options()
 
     @env.macro
     def source(path: str) -> str:
         """A link to a file of the repository, on main, which opens in a new tab."""
         return f'[`{path}`]({BLOB}{path}){{ target="_blank" rel="noopener" }}'
+
+    @env.macro
+    def build_steps(label: str) -> str:
+        """The commands that a build task of VS Code runs, with the ones that it depends on first, for a code block of the docs."""
+        all_tasks = tasks()
+        steps: list[str] = []
+        command_steps(label, all_tasks, steps)
+        return "\n\n".join(f"# {step}\n{shell_command(all_tasks[step]['command'])}" for step in steps)
