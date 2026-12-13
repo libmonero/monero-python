@@ -12,9 +12,22 @@ on:
       - 'src/monero/**'
       - 'docs/architecture.png'
       - 'README.md'
-      - 'bin/check_examples.py'
       - 'tests/wallet/wallet_support.yml'
-      - '.github/workflows/docs.yml'
+      # the files that the tables of the pages are read from (docs/mkdocs/variables.py): a change of one that the page does not follow
+      # fails the build, and a pull request has to find it, not main after the merge
+      - 'bin/**'
+      - 'CMakeLists.txt'
+      - 'pyproject.toml'
+      - 'requirements-build.txt'
+      - 'tests/requirements.txt'
+      - 'tests/docker-compose.yml'
+      - 'debian/**'
+      - 'rpm/**'
+      - '.vscode/tasks.json'
+      - '.vscode/extensions/**'
+      - '.github/python-version*'
+      - '.github/release-notes.md'
+      - '.github/workflows/**'
   workflow_call:
 
 # A new push to a pull request cancels the previous run. Runs that are not from a pull request get their own group so they are never

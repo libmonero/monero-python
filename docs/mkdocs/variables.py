@@ -161,6 +161,178 @@ def build_options() -> dict[str, Any]:
     return {"cmake": options, "variables": variables}
 
 
+def code_lines(path: Path) -> str:
+    """The text of a file of a script or a workflow without its comments of whole lines and the files that hashFiles() of a workflow reads
+    (the key of a cache): what a comment says about a script, and what changes a key, is not a call."""
+    text = re.sub(r"(?m)^\s*(#|//).*$", "", path.read_text(encoding="utf-8", errors="replace"))
+    return re.sub(r"hashFiles\([^)]*\)", "", text)
+
+
+def callers() -> dict[str, list[str]]:
+    """What calls each file of bin/, from the files that do: the workflows, the tasks and the buttons of VS Code, the packages and the
+    shell scripts of bin/. A mention in a comment is not a call. The names are in the order that the page shows them."""
+    names = sorted(path.name for path in (ROOT / "bin").iterdir() if path.is_file())
+    sources: list[tuple[str, Path]] = []
+    sources += [(path.name, path) for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))]
+    sources += [("VS Code", path) for path in [ROOT / ".vscode" / "tasks.json", *sorted((ROOT / ".vscode" / "extensions").rglob("*.js"))]]
+    sources += [("deb package", path) for path in [ROOT / "debian" / "rules", *sorted((ROOT / "debian").glob("*.sh"))]]
+    sources += [("rpm package", path) for path in [*sorted((ROOT / "rpm").glob("*.sh")), *sorted((ROOT / "rpm").glob("*.spec"))]]
+    sources += [(path.name, path) for path in sorted((ROOT / "bin").glob("*.sh"))]
+    found: dict[str, list[str]] = {name: [] for name in names}
+    for label, path in sources:
+        text = code_lines(path)
+        for name in names:
+            if label == name or label in found[name]:
+                continue
+            # a script of bin/ can name its sibling with no folder, the others with bin/
+            prefix = r"(?<![\w.-])" if path.parent.name == "bin" else r"bin/"
+            if re.search(prefix + re.escape(name) + r"(?!\w)", text):
+                found[name].append(label)
+    return found
+
+
+def scripts() -> list[dict[str, Any]]:
+    """The groups of scripts of the page of the scripts, from scripts.yml, checked: a file of bin/ that has no row, a row whose file is not
+    there, a variable that its script does not read, fail the build. What calls each one is read from the files that do."""
+    data = yaml.safe_load((Path(__file__).parent / "scripts.yml").read_text(encoding="utf-8"))
+    called = callers()
+    problems: list[str] = []
+    listed: list[str] = []
+    groups = []
+    for group in data["groups"]:
+        rows = []
+        for row in group["scripts"]:
+            name = row["name"]
+            listed.append(name)
+            if name not in called:
+                problems.append(f"bin/{name} is in scripts.yml and is not a file")
+                continue
+            text = read(f"bin/{name}")
+            for variable in row.get("env", []):
+                if not re.search(rf"\b{variable}\b", text):
+                    problems.append(f"bin/{name} does not read {variable}")
+            takes = [" ".join(row["args"].split())] if row.get("args") else []
+            if row.get("env"):
+                takes.append("variables " + ", ".join(f"`{variable}`" for variable in row["env"]))
+            rows.append(
+                {
+                    "path": f"bin/{name}",
+                    "what": " ".join(row["what"].split()),
+                    "takes": "; ".join(takes),
+                    "used_by": ", ".join(f"`{label}`" if "." in label else label for label in called[name]),
+                }
+            )
+        groups.append({"title": group["title"], "intro": " ".join(group["intro"].split()), "rows": rows})
+    problems += [f"bin/{name} has no row in scripts.yml" for name in called if name not in listed]
+    problems += [f"bin/{name} has more than one row in scripts.yml" for name in sorted(set(listed)) if listed.count(name) > 1]
+    if problems:
+        raise ValueError("docs/mkdocs/scripts.yml does not match the files of bin/:\n  " + "\n  ".join(problems))
+    return groups
+
+
+def workflow_map(text: str, name: str) -> dict[str, str]:
+    """A map of a workflow that is indexed by the release of the matrix: NAME: ${{ fromJSON('{...}')[matrix.release] }}."""
+    match = re.search(rf"^\s*{name}: \$\{{\{{ fromJSON\('(\{{[^']*\}})'\)\[matrix\.release\] \}}\}}", text, re.MULTILINE)
+    if not match:
+        raise ValueError(f"{name} is not a map of the release in the workflow")
+    return json.loads(match.group(1))
+
+
+def packages() -> dict[str, Any]:
+    """The releases that the packages are built and tested for, for the page of the packages: the ones of packages.yml, with what the two
+    workflows say of each, and checked: a release that the workflows build and the file does not name (or the other way round), the images
+    that the two workflows do not have the same, a page that does not name a release, fail the build."""
+    names: dict[str, str] = yaml.safe_load((Path(__file__).parent / "packages.yml").read_text(encoding="utf-8"))["releases"]
+    build = read(".github/workflows/build-packages.yml")
+    test = read(".github/workflows/test-packages.yml")
+    folders = workflow_map(build, "PACKAGE_DIR")
+    images = workflow_map(build, "DOCKER_IMAGE")
+    dists = workflow_map(build, "DIST")
+    problems: list[str] = []
+
+    # the lists of the matrix: the rpm releases, the deb ones of a pull request, the deb ones of the rest
+    lists = re.search(r"release: \$\{\{ fromJSON\((.*)\) \}\}", build)
+    if not lists:
+        raise ValueError("the matrix of the release is not in build-packages.yml")
+    rpm_list, pull_request_list, deb_list = (json.loads(each) for each in re.findall(r"'(\[[^']*\])'", lists.group(1)))
+    # the architectures of the matrix, and what it leaves out
+    architectures = re.search(r"^\s*arch: \[([^\]]*)\]", build, re.MULTILINE)
+    if not architectures:
+        raise ValueError("the architectures are not in build-packages.yml")
+    built = [each.strip() for each in architectures.group(1).split(",")]
+    excluded = re.findall(r"release: (\w+), arch: (\w+) \}", build)
+    # the same of the tests: the deb job has the first list of architectures, the rpm job the second
+    tested = [[each.strip() for each in found.split(",")] for found in re.findall(r"^\s*arch: \[([^\]]*)\]", test, re.MULTILINE)]
+    test_lists = re.findall(r"release: (?:\$\{\{ fromJSON\((.*)\) \}\}|\[([^\]]*)\])", test)
+    if len(tested) != 2 or len(test_lists) != 2:
+        raise ValueError("test-packages.yml has no deb job and rpm job with a matrix of the release and of the architecture")
+    test_deb = {each for found in re.findall(r"'(\[[^']*\])'", test_lists[0][0]) for each in json.loads(found)}
+    test_rpm = {each.strip() for each in test_lists[1][1].split(",")}
+    test_images = {**workflow_map(test[: test.index("\n  rpm:")], "DOCKER_IMAGE"), **workflow_map(test[test.index("\n  rpm:") :], "DOCKER_IMAGE")}
+
+    if set(deb_list) | set(rpm_list) != set(images):
+        problems.append("the matrix of build-packages.yml and its maps do not have the same releases")
+    if set(names) != set(images):
+        problems.append(f"packages.yml names {sorted(names)}, build-packages.yml builds {sorted(images)}")
+    if test_deb != set(deb_list) or test_rpm != set(rpm_list):
+        problems.append("test-packages.yml does not test the releases that build-packages.yml builds")
+    if test_images != {key: images[key] for key in test_images}:
+        problems.append("test-packages.yml uses another image than build-packages.yml for a release")
+
+    # the pages that name the releases: the first three by what the name of the file has of the release, the last one by its id
+    pages = {
+        "README.md": read("README.md"),
+        "getting_started/installation.md": read("docs/mkdocs/docs/en/getting_started/installation.md"),
+        ".github/release-notes.md": read(".github/release-notes.md"),
+    }
+    tests_page = read("docs/mkdocs/docs/en/tests/index.md")
+    rows = []
+    for release, name in names.items():
+        if release not in images:
+            continue
+        deb = folders[release] == "debian"
+        # what the name of the file has that is of the release: -1<release>1_ of a deb, -1.<dist>. of an rpm
+        tag = release if deb else dists[release]
+        for page, text in pages.items():
+            if tag not in text:
+                problems.append(f"{page} does not name {tag} ({name})")
+        if release not in tests_page:
+            problems.append(f"tests/index.md does not name {release} ({name})")
+        rows.append(
+            {
+                "id": release,
+                "name": name,
+                "format": "deb" if deb else "rpm",
+                "image": images[release],
+                "file": f"python3-monero_<version>-1{release}1_<arch>.deb" if deb else f"python3-monero-<version>-1.{dists[release]}.<arch>.rpm",
+                "built": ", ".join(each for each in built if (release, each) not in excluded),
+                "tested": ", ".join(tested[0 if deb else 1]),
+                "untested": ", ".join(each for each in built if (release, each) not in excluded and each not in tested[0 if deb else 1]),
+                "pull_requests": release in (pull_request_list if deb else rpm_list),
+            }
+        )
+    if problems:
+        raise ValueError("the packages do not match the files of the repository:\n  " + "\n  ".join(problems))
+    return {"rows": rows}
+
+
+def platforms() -> dict[str, Any]:
+    """What the page of the supported platforms says that is not about the packages, read from the files that decide it: the Python of the
+    wheels, the macOS and the Windows that they are built on, the Python that the package asks for."""
+    macos = re.search(r"^\s*os: \[([^\]]*)\]", read(".github/workflows/build-macos.yml"), re.MULTILINE)
+    windows = re.findall(r"^\s*- arch: (\w+)$", read(".github/workflows/build-windows.yml"), re.MULTILINE)
+    if not macos or sorted(windows) != ["x86", "x86_64"]:
+        raise ValueError("the matrices of build-macos.yml and build-windows.yml are not the ones that the page of the platforms describes")
+    runners = [each.strip().removeprefix("macos-") for each in macos.group(1).split(",")]
+    requires = tomllib.loads(read("pyproject.toml"))["project"]["requires-python"]
+    return {
+        "python_windows": read(".github/python-version").strip(),
+        "python_macos": read(".github/python-version-macos").strip(),
+        "macos": " and ".join(runners),
+        "requires_python": requires.removeprefix(">="),
+    }
+
+
 def tasks() -> dict[str, dict[str, Any]]:
     """The tasks of .vscode/tasks.json by label. The file has comments of whole lines and commas before a closing bracket."""
     text = re.sub(r"(?m)^\s*//.*$", "", read(".vscode/tasks.json"))
@@ -249,6 +421,12 @@ def define_env(env: Any) -> None:
     env.variables["deps"] = dependencies()
     # the options and the variables of the build, for the page of the build options
     env.variables["build_options"] = build_options()
+    # the scripts of bin/, for the page of the scripts
+    env.variables["script_groups"] = scripts()
+    # the releases that the packages are built for, for the page of the packages
+    env.variables["packages"] = packages()
+    # the wheels and the Python, for the page of the platforms
+    env.variables["platforms"] = platforms()
 
     @env.macro
     def source(path: str) -> str:

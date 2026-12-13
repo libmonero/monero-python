@@ -1,0 +1,13 @@
+# The names of the releases that the page "Packages" (contributing/packages.md) shows, which variables.py reads and checks. The id is the
+# one that .github/workflows/build-packages.yml gives the release in its matrix. Everything else of the table (the image, the architectures,
+# whether a pull request builds it) is read from the workflows, so it is the one of the commit: the build of the docs fails when this list
+# has a release that the workflows do not build, or the other way round, and when the pages that name the releases do not name each one.
+releases:
+  resolute: Ubuntu 26.04
+  noble: Ubuntu 24.04
+  jammy: Ubuntu 22.04
+  trixie: Debian 13
+  bookworm: Debian 12
+  fedora45: Fedora 45
+  fedora44: Fedora 44
+  el10: RHEL, AlmaLinux and Rocky Linux 10

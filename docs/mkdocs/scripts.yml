@@ -1,0 +1,180 @@
+# The scripts of bin/ for the page contributing/scripts.md. The page shows them in these groups, and variables.py checks that
+# every file of bin/ is in one (and that every file here exists), and that each variable of `env` is read by its script. What
+# calls each script is not written here: variables.py looks for it in the workflows, the tasks of VS Code, the packages and the
+# other scripts, so the column of the page stays what the files do.
+#
+# name   the file of bin/
+# what   one sentence, as the page shows it
+# args   what it takes on the command line (optional)
+# env    the environment variables that it reads (optional, each one is checked)
+groups:
+  - title: Building the module
+    intro: >-
+      What the README and [Build from Source](../getting_started/dependencies.md) run, and what the packages and CI run for the same
+      builds. The variables are in [Build Options](../getting_started/build_options.md).
+    scripts:
+      - name: build_libmonero_python.sh
+        what: >-
+          monero-project, monero-cpp and the module, in `build/release`: the steps of the README for Linux and macOS. In MSYS2 it runs
+          the script of monero-cpp for the toolchain of Windows instead.
+        env: [JOBS]
+      - name: build_monero_cpp.sh
+        what: >-
+          The static libraries of monero-project and of monero-cpp that the module links to, on Linux and macOS. Windows has its own
+          toolchain, in `build-windows.yml`.
+        args: "`monero-project` or `monero-cpp` for one of them, both with none"
+        env: [JOBS, COVERAGE, SANITIZE, MONERO_PROJECT_VARIANT, OPENSSL_ROOT_DIR]
+      - name: hardening_flags.sh
+        what: >-
+          Sourced by the scripts that build the static libraries, it does not run alone: on Linux it adds the flags of the hardening
+          that the compiler takes to `CFLAGS` and `CXXFLAGS`.
+        env: [CC, CFLAGS, CXXFLAGS]
+      - name: monero_jobs.sh
+        what: >-
+          Prints the number of jobs of the builds of VS Code: the one of the Jobs button (the file `.cache/monero-jobs`), else
+          `MONERO_JOBS`, else 3.
+        env: [MONERO_JOBS]
+      - name: update_submodules.sh
+        what: "`git submodule update --init --recursive`, for after a `git pull` that moves the submodules."
+      - name: generate_typings.sh
+        what: >-
+          The stubs that `pybind11-stubgen` makes from the module, in `typings/`, which git ignores. They are not the ones of
+          `src/monero`, which are written by hand.
+  - title: Dependencies
+    intro: >-
+      What the builds and the tests need installed, the versions of each are in [Dependencies](../getting_started/dependencies.md).
+    scripts:
+      - name: install_dependencies_linux.sh
+        what: >-
+          The packages of apt to build on Linux, or with `test` the ones to run the module (the shared libraries that it is linked to,
+          and lcov).
+        args: "`test`, or none for the build"
+      - name: show_versions_linux.sh
+        what: >-
+          The versions of the tools and the libraries of the packages above, which the distribution of the runner decides: it is the
+          only record of what a run was built and tested with.
+      - name: install_static_deps.sh
+        what: >-
+          expat and unbound as static libraries, with the versions and the checksums that only this script has, installed in
+          `/usr/local`. On 32 bit Windows it builds unbound only, in the prefix of MSYS2.
+        args: "the folder where it stages them (optional)"
+        env: [JOBS, STATIC_DEPS_DIR]
+      - name: install_boost_macos.sh
+        what: >-
+          boost 1.85 on macOS, from the formula of brew with its deprecation lines taken out, in a tap of its own: brew disabled the
+          formula.
+      - name: install_msys2_pins.sh
+        what: >-
+          A group of the packages of MSYS2 that the Windows build pins, each one downloaded and checked against its sha256, and
+          installed with a single `pacman -U`.
+        args: "`<group>` and `x86_64` (the default) or `i686`"
+        env: [MSYS2_REPO]
+      - name: msys2_pins.txt
+        what: "The pins of the 64 bit Windows build: a line of `<group> <sha256> <file>` for each package."
+      - name: msys2_pins_i686.txt
+        what: "The same for the 32 bit build, whose repository of MSYS2 only has a few dozen packages left."
+      - name: setup_venv.sh
+        what: >-
+          `.venv`, with the versions that CI builds, tests and makes the docs with (`requirements-build.txt`,
+          `tests/requirements.txt` and `docs/mkdocs/requirements.in`). Run it again after one of them changes.
+  - title: Tests and coverage
+    intro: >-
+      The network of the tests, and the runs with the coverage and with the sanitizer. They are explained in
+      [Tests](../tests/index.md).
+    scripts:
+      - name: setup_test_environment.sh
+        what: >-
+          Starts the containers of the tests: the two nodes and the three wallet servers of `tests/docker-compose.yml`.
+      - name: cleanup_test_environment.sh
+        what: >-
+          Removes those containers with their volumes, and what the tests leave in the repository: the wallets, the logs, the coverage
+          with the counters of gcov, and the caches.
+      - name: pytest_coverage.sh
+        what: >-
+          pytest on the build of `build/coverage`, and the HTML reports of the Python code, of the bindings and of monero-cpp in
+          `coverage/html/`.
+        args: "what pytest takes: `-m unit`, a folder, a file"
+        env: [PYTHON, BUILD_DIR, KEEP]
+      - name: pytest_tsan.sh
+        what: >-
+          pytest on the build of `build/tsan`, with the runtime of ThreadSanitizer preloaded; it fails if the sanitizer reported a
+          race. Linux only.
+        args: "what pytest takes"
+        env: [PYTHON, BUILD_DIR, TSAN_OPTIONS, CC]
+      - name: capture_coverage.sh
+        what: >-
+          The coverage of a run of the tests as lcov tracefiles, `coverage/coverage.info` (the bindings) and
+          `coverage/coverage_monero_cpp.info`, which `test-coverage.yml` merges with the ones of the other test jobs.
+        env: [BUILD_DIR, SKIP_MONERO_CPP]
+      - name: diagnose_dns.py
+        what: >-
+          Where the process of the 32 bit Windows tests ended in the first lookup of the DNS (`buffer overflow detected`): it runs
+          that call in a child process in four variants and says how each one ended. Its exit code is always 0.
+  - title: Checks of the repository
+    intro: >-
+      The same checks as `checks.yml` and `docs.yml`, with the same versions, which each script installs in `.cache`. VS Code has a
+      task for most of them ([VS Code](../tests/vscode/checks.md)).
+    scripts:
+      - name: check_types.sh
+        what: "Installs pyright and the tools of the tests at the versions of CI, in `.cache`, and runs `check_types.py`."
+      - name: check_types.py
+        what: >-
+          pyright on the tests, the scripts and the stubs, with the rules of `.vscode/settings.json`, and the stubs once more with
+          the oldest Python that the package supports.
+      - name: check_spelling.sh
+        what: "codespell on the files of git, with the version of `checks.yml` and the words of `.codespellrc`."
+        args: "`-w` fixes the typos that have a single correction"
+      - name: check_links.sh
+        what: >-
+          lychee on the links to the web of the docs, the docstrings of the stubs and the README, with `lychee.toml`. It needs the
+          network.
+        args: "the options of lychee, as `-vv`"
+        env: [GITHUB_TOKEN, LINKS_REF]
+      - name: lint_workflows.sh
+        what: "actionlint and zizmor on the workflows, with the versions of `checks.yml`."
+        env: [GH_TOKEN]
+      - name: lint_bindings.py
+        what: >-
+          The installed module against `pybind11-stubgen`, which fails on an error or a warning, and against the stubs of `src/monero`,
+          which fails where they differ from the signatures of the module.
+        args: "the name of the module, `monero` by default"
+      - name: check_examples.py
+        what: >-
+          The Python blocks of the docs and of the README against the stubs, with pyright. The module is not needed.
+      - name: docs.sh
+        what: "The site of `docs/mkdocs` with the versions of `requirements.in`: it serves it, builds it with `--strict`, or only checks the examples."
+        args: "`serve` (the default), `build` or `check`"
+  - title: Checks of the hardening
+    intro: >-
+      They look in the binary of the module for what the flags of the build should have left (on Linux RELRO, the stack protector,
+      FORTIFY and the branch protection, on Windows the flags of the image) and for what it exports, which is `PyInit_monero` and
+      little else. They fail when it is not there. One for each format.
+    scripts:
+      - name: check_elf_hardening.sh
+        what: "The module on Linux (`.so` of ELF): the segments, the dynamic section, the exports, and how much of the code has the stack protector."
+        args: "the path of the module"
+      - name: check_macho_hardening.sh
+        what: "The module on macOS (`.so` of Mach-O). Run it on macOS, which has `nm` and `otool`."
+        args: "the path of the module"
+      - name: check_pe_hardening.sh
+        what: "The module on Windows (`.pyd`). Run it in MSYS2, it needs `objdump`, `c++filt` and `awk`."
+        args: "the path of the module"
+  - title: Helpers of CI and of the packages
+    intro: >-
+      Small ones that the workflows and the package scripts share.
+    scripts:
+      - name: retry.sh
+        what: >-
+          Runs a command and again if it fails, waiting twice as long each time: a lookup of the DNS that fails on a runner would
+          fail the job, and dnf does not try again by itself.
+        args: "the command"
+        env: [RETRIES, DELAY]
+      - name: job_summary.sh
+        what: "Prints what it reads, and adds it to the summary of the job (the page of the run) as a block of code. Outside of GitHub Actions it only prints."
+        args: "the title of the block"
+        env: [GITHUB_STEP_SUMMARY]
+      - name: linux32_if_needed.sh
+        what: >-
+          Runs a command as a 32 bit arm process in the armhf container of CI: under `linux32` when the container runs on a 64 bit
+          arm kernel, which would report `aarch64`, and as it is under QEMU.
+        args: "the command"

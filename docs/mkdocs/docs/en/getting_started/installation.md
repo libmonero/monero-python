@@ -46,7 +46,8 @@ OpenSSL 4. It also has no support for Trezor hardware wallets, as monero checks 
 protobuf 6 of Fedora 45 does not.
 
 For a version of Python, a system or an architecture that has no package, such as a Mac with an Intel processor, which has no wheel since
-0.9.14, [build it from source](build_linux_macos.md).
+0.9.14, [build it from source](build_linux_macos.md). [Supported Platforms](platforms.md) has what CI tests on each, and the files for a
+Raspberry Pi.
 
 ## Checking the download
 

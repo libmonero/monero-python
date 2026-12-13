@@ -18,6 +18,7 @@ nav:
 - Home: 'index.md'
 - Getting Started:
   - Installation: 'getting_started/installation.md'
+  - Supported Platforms: 'getting_started/platforms.md'
   - Build from Source:
     - Dependencies: 'getting_started/dependencies.md'
     - Linux and macOS: 'getting_started/build_linux_macos.md'
@@ -137,6 +138,8 @@ nav:
   - Writing the Docs: 'contributing/docs.md'
   - Commits and Pull Requests: 'contributing/commits.md'
   - Continuous Integration: 'contributing/ci.md'
+  - Scripts: 'contributing/scripts.md'
+  - Packages: 'contributing/packages.md'
   - Releases: 'contributing/releases.md'
 # the notes of each release are the ones that GitHub generates for it (release.yml), they are not copied here
 - Changelog: 'https://github.com/libmonero/monero-python/releases'

@@ -119,9 +119,22 @@ A page can use the variables of [mkdocs-macros](https://mkdocs-macros-plugin.rea
 | --- | --- | --- |
 | `commit` | `GITHUB_SHA`, read by `docs/mkdocs/variables.py` | the Coverage page |
 | `wallet_support` | `tests/wallet/wallet_support.yml` | the Wallet Support page |
+| `deps` | the files that pin each version, with the rows of `docs/mkdocs/dependencies.yml` | the Dependencies page |
+| `build_options` | `CMakeLists.txt` and the scripts of `bin/`, with `docs/mkdocs/build_options.yml` | the Build Options page |
+| `script_groups` | `bin/`, with `docs/mkdocs/scripts.yml`; what calls each script is read from the workflows, the tasks of VS Code, the packages and the other scripts | the Scripts page |
+| `packages` | `build-packages.yml` and `test-packages.yml`, with the names of `docs/mkdocs/packages.yml` | the Packages and Supported Platforms pages |
+| `platforms` | the Python of the wheels (`.github/python-version*`), the matrices of the builds of macOS and Windows, `pyproject.toml` | the Supported Platforms page |
+
+and two macros: `source("path")` is a link to a file of the repository on `main`, and `build_steps("label")` the commands that a build task of
+VS Code runs.
 
 A variable that does not exist fails the build. A page that shows these braces as text, as this one, has `render_macros: false` in its
 front matter.
+
+The tables of the pages above are read from the files that decide them, and not written twice: the build fails when a file and what the
+docs say of it differ, as a script of `bin/` that has no row in `scripts.yml`, a release of the workflows that `packages.yml` does not name, an
+option of `CMakeLists.txt` that has no row in `build_options.yml`, or a package of the spec that the Dependencies table lacks. The message
+says which one, and the file to change.
 
 ## The checks
 

@@ -13,6 +13,8 @@ the [#monero-python](https://matrix.to/#/%23monero-python:monero.social) workgro
 | [Writing the Docs](docs.md) | a page, the docstrings of the API, the code of the examples, snippets and macros, and their checks |
 | [Commits and Pull Requests](commits.md) | how a commit is written, and what CI checks on a pull request |
 | [Continuous Integration](ci.md) | the workflows, Dependabot, the cache of the builds |
+| [Scripts](scripts.md) | what each script of `bin/` does, with its variables, and what runs it |
+| [Packages](packages.md) | the deb and rpm packages: how they are built and tested, and how to add a distribution |
 | [Releases](releases.md) | how a version is released, and how a download is verified |
 
 ## The way of a change
