@@ -69,8 +69,11 @@
 // a callback of the poller is running with it (monero_daemon_rpc and monero_wallet_rpc wait for the callbacks, monero_wallet_full takes the
 // mutex that its notifications hold).
 #include "py_monero_helpers.h"
+#include "py_monero_shutdown.h"
 
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace py_listeners {
 
@@ -145,6 +148,34 @@ inline void clear(const py::handle& owner) {
   py::object released = py::reinterpret_steal<py::object>(PySequence_List(list.ptr()));
   if (!released) throw py::error_already_set();
   if (PyList_SetSlice(list.ptr(), 0, PyList_GET_SIZE(list.ptr()), nullptr) != 0) throw py::error_already_set();
+}
+
+// What runs when the interpreter exits, before it finalizes (see py_monero_shutdown.h). The calls of the threads of C++ to python stop, and so do
+// their pollers: a poller that kept polling would be running while the process destroys what it uses, as the interpreter no longer holds
+// it back by the GIL. The pollers of the owners that have listeners stop with the last of them.
+inline void close_all() {
+  py_shutdown::stop_calls();
+  std::vector<std::pair<py::object, py::list>> owners;
+  for (const auto& entry : lists()) {
+    if (PyList_GET_SIZE(entry.second) > 0) {
+      // a list of its own, as removing a listener lets it go from the list of the owner
+      owners.emplace_back(py::reinterpret_borrow<py::object>(entry.first), py::list(py::reinterpret_borrow<py::object>(entry.second)));
+    }
+  }
+  for (auto& [owner, listeners] : owners) {
+    // each owner has its own remove_listener(), and the daemon is the only one that has remove_listeners()
+    for (py::handle listener : listeners) {
+      try {
+        owner.attr("remove_listener")(listener);
+      } catch (py::error_already_set& e) {
+        e.discard_as_unraisable("remove_listener");
+      }
+    }
+  }
+}
+
+inline void register_atexit() {
+  py::module_::import("atexit").attr("register")(py::cpp_function([]() { close_all(); }));
 }
 
 }  // namespace py_listeners

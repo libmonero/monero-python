@@ -83,6 +83,8 @@ public:
   }
 
   void on_output_received(const monero_output_wallet& output) override {
+    py_shutdown::listener_call listener_call_guard;
+    if (!listener_call_guard) return;
     try {
       py::gil_scoped_acquire gil;
       py::function override = py::get_override(static_cast<const monero_wallet_listener*>(this), "on_output_received");
@@ -95,6 +97,8 @@ public:
   }
 
   void on_output_spent(const monero_output_wallet& output) override {
+    py_shutdown::listener_call listener_call_guard;
+    if (!listener_call_guard) return;
     try {
       py::gil_scoped_acquire gil;
       py::function override = py::get_override(static_cast<const monero_wallet_listener*>(this), "on_output_spent");
