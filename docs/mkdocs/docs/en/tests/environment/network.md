@@ -44,8 +44,12 @@ docker compose -f tests/docker-compose.yml down -v
 | `xmr_wallet_2` | `monero-wallet-rpc` | a wallet rpc server on `node_2` | 18083 |
 | `xmr_wallet_3` | `monero-wallet-rpc` | a wallet rpc server on `node_2` | 18084 |
 
-- The images are `ghcr.io/libmonero/monero-daemon-rpc` and `ghcr.io/libmonero/monero-wallet-rpc`, at the tag `master`. To test
-  with others, set `MONERO_TAG` before starting them: `MONERO_TAG=<tag> ./bin/setup_test_environment.sh`.
+- The images are `ghcr.io/libmonero/monero-daemon-rpc` and `ghcr.io/libmonero/monero-wallet-rpc`, at the tag `master`, pinned by
+  the digest that the tests were run on: a new build of `master` does not change them. To test with others, set the whole image
+  before starting them, `MONERO_DAEMON_IMAGE=ghcr.io/libmonero/monero-daemon-rpc:<tag>` and
+  `MONERO_WALLET_IMAGE=ghcr.io/libmonero/monero-wallet-rpc:<tag>`, as in
+  `MONERO_DAEMON_IMAGE=... MONERO_WALLET_IMAGE=... ./bin/setup_test_environment.sh`. `./bin/check_pins.sh` says when `master` has
+  moved ([Continuous Integration](../../contributing/ci.md#what-dependabot-does-not-see)).
 - The two nodes are each other's only peer (`--add-exclusive-node`), on `--regtest` with `--fixed-difficulty=500`: a block takes
   little to mine, and the chain is the one of the tests alone.
 - The rpc of the nodes asks for the login `rpc_daemon_user:abc123`, the wallet rpc servers for `rpc_user:abc123`. The wallet files

@@ -1,5 +1,10 @@
 # The ports are published on the loopback of the host only: the daemons and the wallets have a login that is known (it is in this file and in the
 # config of the tests), and some of them allow any origin and an external bind, so they are not for the network that the host is on.
+#
+# The images are pinned by the digest of the index of their tag, which has both the amd64 and the arm64 image, so that a new build of `master`
+# does not change the tests: the digest is what docker pulls, and the tag is only to read. MONERO_DAEMON_IMAGE and MONERO_WALLET_IMAGE take
+# another image, with its tag or its digest. ./bin/check_pins.sh says when `master` has moved: update the digests here with what it prints, and
+# let CI run the integration tests on them.
 services:
 
   # The dev container is not used, it is just handy to run `docker-compose up dev` to start all services
@@ -13,7 +18,7 @@ services:
       - xmr_wallet_3
 
   node_1:
-    image: ghcr.io/libmonero/monero-daemon-rpc:${MONERO_TAG:-master}
+    image: ${MONERO_DAEMON_IMAGE:-ghcr.io/libmonero/monero-daemon-rpc:master@sha256:795f48802b8cdc04edcaf1583c51700551b3df4d8a71321d884db9fba06c79df}
     command: [
       "--fixed-difficulty=500",
       "--log-level=3",
@@ -41,7 +46,7 @@ services:
     restart: on-failure
 
   node_2:
-    image: ghcr.io/libmonero/monero-daemon-rpc:${MONERO_TAG:-master}
+    image: ${MONERO_DAEMON_IMAGE:-ghcr.io/libmonero/monero-daemon-rpc:master@sha256:795f48802b8cdc04edcaf1583c51700551b3df4d8a71321d884db9fba06c79df}
     command: [
       "--fixed-difficulty=500",
       "--log-level=3",
@@ -76,7 +81,7 @@ services:
     restart: on-failure
 
   xmr_wallet_1:
-    image: ghcr.io/libmonero/monero-wallet-rpc:${MONERO_TAG:-master}
+    image: ${MONERO_WALLET_IMAGE:-ghcr.io/libmonero/monero-wallet-rpc:master@sha256:ec4389e08263518ff5460912ac0fb92fad4dcf0aefb5817a18cfc033ef549262}
     command: [
       "--log-level=3",
       "--allow-mismatched-daemon-version",
@@ -101,7 +106,7 @@ services:
       - node_2
 
   xmr_wallet_2:
-    image: ghcr.io/libmonero/monero-wallet-rpc:${MONERO_TAG:-master}
+    image: ${MONERO_WALLET_IMAGE:-ghcr.io/libmonero/monero-wallet-rpc:master@sha256:ec4389e08263518ff5460912ac0fb92fad4dcf0aefb5817a18cfc033ef549262}
     command: [
       "--log-level=3",
       "--allow-mismatched-daemon-version",
@@ -126,7 +131,7 @@ services:
       - node_2
 
   xmr_wallet_3:
-    image: ghcr.io/libmonero/monero-wallet-rpc:${MONERO_TAG:-master}
+    image: ${MONERO_WALLET_IMAGE:-ghcr.io/libmonero/monero-wallet-rpc:master@sha256:ec4389e08263518ff5460912ac0fb92fad4dcf0aefb5817a18cfc033ef549262}
     command: [
       "--log-level=3",
       "--allow-mismatched-daemon-version",
