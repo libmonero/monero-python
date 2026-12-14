@@ -101,6 +101,22 @@
             "problemMatcher": ["$gcc"]
         },
         {
+            // the wheel of the module for the Python of the PATH (the .venv), in wheelhouse/, as CI builds the ones of a release: the module is
+            // built after monero-cpp, without link-time optimization (ENABLE_LTO=OFF, which makes the link longer) and with ccache, in build/wheel/
+            // so that the next build only compiles what changed, and the wheel is repaired with the tool of the system, which
+            // bin/build_wheel.sh picks: auditwheel on Linux (the tag is the one of the glibc of this machine), delocate on macOS, delvewheel on
+            // Windows (in an MSYS2 shell). The libraries that the module links are in the wheel. The tools are the ones of
+            // requirements-build.txt, which "setup: venv" installs: the build stops at once, before it compiles, if the one of the system is not
+            // in the PATH of the Python. On Windows, where nice and the jobs of the button are not, it is the plain build
+            "label": "build: monero-python wheel",
+            "detail": "build the wheel of monero-python",
+            "type": "shell",
+            "dependsOn": ["build: monero-cpp"],
+            "command": "BUILD_DIR=build/wheel ENABLE_LTO=OFF JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_wheel.sh",
+            "windows": { "command": "BUILD_DIR=build/wheel ENABLE_LTO=OFF ./bin/build_wheel.sh" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
             // monero-cpp and monero-project with ThreadSanitizer, which the build of the module with it runs first: monero-cpp is where
             // the threads of the wallets are, and monero-project (wallet2, epee) is what they call. In folders of their own,
             // build/tsan-monero-cpp/ and build/tsan of monero-project, so the other builds are not touched. The first build of monero-project
@@ -185,6 +201,15 @@
             "problemMatcher": []
         },
         {
+            // the wheels of wheelhouse/, and the build that made them, build/wheel/
+            "label": "clean: monero-python wheel",
+            "type": "shell",
+            "command": "rm -rf wheelhouse build/wheel",
+            "windows": { "command": "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue wheelhouse, build/wheel" },
+            "options": { "statusbar": { "hide": true } },
+            "problemMatcher": []
+        },
+        {
             // monero-cpp and monero-project: the objects and the libraries of their folders, which the next build makes again
             "label": "clean: monero-cpp",
             "type": "shell",
@@ -218,6 +243,13 @@
             // the clean of build/tsan/, then its build
             "label": "rebuild: monero-python module (thread sanitizer)",
             "dependsOn": ["clean: monero-python module (thread sanitizer)", "build: monero-python module (thread sanitizer)"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            // the clean of the wheel and of build/wheel/, then its build
+            "label": "rebuild: monero-python wheel",
+            "dependsOn": ["clean: monero-python wheel", "build: monero-python wheel"],
             "dependsOrder": "sequence",
             "problemMatcher": []
         },

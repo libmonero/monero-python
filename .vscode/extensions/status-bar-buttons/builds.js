@@ -63,6 +63,17 @@ const TARGETS = [
             clean: 'clean: monero-python module (thread sanitizer)',
         },
     },
+    {
+        name: 'Wheel',
+        variant: ' (wheel)',
+        icon: 'package',
+        description: 'the wheel for the Python of the environment, repaired for the system (auditwheel, delocate or delvewheel), in wheelhouse/; clean removes it too',
+        tasks: {
+            build: 'build: monero-python wheel',
+            rebuild: 'rebuild: monero-python wheel',
+            clean: 'clean: monero-python wheel',
+        },
+    },
 ];
 // The tasks that the button follows, so that it spins while one runs, waits for the ones of the others and not for its own, and is red when
 // one fails: each action on each target, in the order that the rebuild comes before the clean and the build that it runs, and the steps
