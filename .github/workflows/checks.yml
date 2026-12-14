@@ -78,9 +78,11 @@ jobs:
               fi
               ;;
           esac
-          echo "links=$links" >> "$GITHUB_OUTPUT"
-          echo "workflows=$workflows" >> "$GITHUB_OUTPUT"
-          echo "pins=$pins" >> "$GITHUB_OUTPUT"
+          {
+            echo "links=$links"
+            echo "workflows=$workflows"
+            echo "pins=$pins"
+          } >> "$GITHUB_OUTPUT"
 
   # pyright on the Python code: the tests, the scripts and the stubs, in strict mode with the rules of .vscode/settings.json, as Pylance shows
   # in VS Code, and the stubs again as the oldest Python of the package reads them. An error or a warning fails the run.
