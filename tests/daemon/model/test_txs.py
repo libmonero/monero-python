@@ -13,7 +13,7 @@ from monero import (
     TxHeightComparator,
 )
 
-from utils import AssertUtils, BaseTestClass
+from utils import AssertUtils, BaseTestClass, ChildProcess
 
 logger: logging.Logger = logging.getLogger("TestMoneroDaemonModelTxs")
 
@@ -309,6 +309,33 @@ class TestMoneroDaemonModelTxs(BaseTestClass):
         assert a.inputs[0].amount == 5000  # filled from b's matching input
         assert a.inputs[1].key_image.hex == "2" * 64 # pyright: ignore[reportOptionalMemberAccess]
         assert a.inputs[1].tx is a  # appended input is repointed at a
+
+    # Can merge txs whose inputs and outputs have no key image: monero-cpp read it without looking if it was there, and the process ended
+    # (woodser/monero-cpp#208 and #211). The inputs and the outputs that have none are not matched with another one: they are added. In a
+    # process of its own, as the crash would end the tests
+    def test_tx_merge_inputs_and_outputs_without_key_image(self) -> None:
+        output: str = ChildProcess.ok("""
+            from monero import MoneroKeyImage, MoneroOutput, MoneroTx
+
+            def make_tx(with_key_image: bool) -> MoneroTx:
+                tx = MoneroTx(hash="a" * 64, is_confirmed=True)
+                tx_input = MoneroOutput()
+                tx_input.tx = tx
+                tx_output = MoneroOutput()
+                tx_output.tx = tx
+                if with_key_image:
+                    tx_input.key_image = MoneroKeyImage(hex="1" * 64)
+                    tx_output.key_image = MoneroKeyImage(hex="2" * 64)
+                tx.inputs = [tx_input]
+                tx.outputs = [tx_output]
+                return tx
+
+            for name, a, b in [("none/none", make_tx(False), make_tx(False)), ("with/none", make_tx(True), make_tx(False)),
+                               ("none/with", make_tx(False), make_tx(True)), ("with/with", make_tx(True), make_tx(True))]:
+                a.merge(b)
+                print(name, len(a.inputs), len(a.outputs))
+        """)
+        assert output.splitlines() == ["none/none 2 2", "with/none 2 2", "none/with 2 2", "with/with 1 1"]
 
     def test_tx_lt_height_comparator(self) -> None:
         tx_a: MoneroTx = MoneroTx()

@@ -20,7 +20,7 @@ Suggested order, one pull request each: 1 (the pull request of monero-cpp is due
 
 ## 1. Let ccache cache monero-cpp in the coverage build
 
-**Problem.** ccache 4.9.1, the one of Ubuntu 24.04, does not know `-fprofile-update=atomic` and does not cache a file compiled with it. [CMakeLists.txt](CMakeLists.txt#L53-L65) gives it the flag as it is (`--ccache-skip`) for the module, but monero-cpp adds the flag in its own `CMakeLists.txt` (line 29, in the submodule at `d04eaa6`), so its files are compiled from scratch in [build-linux.yml](.github/workflows/build-linux.yml#L87) on every run. [docs/ci-ccache.md](docs/ci-ccache.md) says the same.
+**Problem.** ccache 4.9.1, the one of Ubuntu 24.04, does not know `-fprofile-update=atomic` and does not cache a file compiled with it. [CMakeLists.txt](CMakeLists.txt#L53-L65) gives it the flag as it is (`--ccache-skip`) for the module, but monero-cpp adds the flag in its own `CMakeLists.txt` (line 29, in the submodule at `4cd4dbe`), so its files are compiled from scratch in [build-linux.yml](.github/workflows/build-linux.yml#L87) on every run. [docs/ci-ccache.md](docs/ci-ccache.md) says the same.
 
 **Change.** The same lines in the `CMakeLists.txt` of monero-cpp, made in the fork (`~/Git/libmonero/monero-cpp`), then a pull request to woodser/monero-cpp, then an update of the submodule here:
 
