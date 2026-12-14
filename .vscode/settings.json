@@ -50,6 +50,10 @@
     "C_Cpp.default.compileCommands": "${workspaceFolder}/build/release/compile_commands.json",
     "C_Cpp.default.cppStandard": "c++17",
 
+    // the shellcheck of the .venv, which "setup: venv" installs (requirements-build.txt): the version of the runners of GitHub, as bin/lint_workflows.sh
+    // uses. It is on Linux only: on macOS and Windows put shellcheck in the PATH and clear this setting in your user settings
+    "shellcheck.executablePath": "${workspaceFolder}/.venv/bin/shellcheck",
+
     // monero-project, the builds and the test wallets have too many files to watch and to index
     "files.watcherExclude": {
         "**/external/**": true,
