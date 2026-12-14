@@ -6,7 +6,7 @@ import threading
 from time import monotonic, sleep
 from typing import Any, Callable
 
-from monero import MoneroRpcConnection, MoneroConnectionType, MoneroError, MoneroRpcError, MoneroUtils
+from monero import MoneroRpcConnection, MoneroConnectionType, MoneroError, MoneroRpcError, MoneroUtils, MoneroWalletConfig
 from utils import (
     TestUtils as Utils, RpcConnectionUtils,
     StringUtils, BaseTestClass, FakeRawRpcServer
@@ -518,6 +518,15 @@ class TestMoneroRpcConnectionTimeout(BaseTestClass):
             assert connection.send_json_request("get_info") == {"status": "OK"}
 
 
+# what a test calls on a connection, to serialize it or a config that has it as its server
+SERIALIZATIONS: dict[str, Callable[[MoneroRpcConnection], Any]] = {
+    "connection.serialize": lambda connection: connection.serialize(),
+    "config.serialize": lambda connection: MoneroWalletConfig(server=connection).serialize(),
+    "config.__repr__": lambda connection: repr(MoneroWalletConfig(server=connection)),
+    "config.__eq__": lambda connection: MoneroWalletConfig(server=connection) == MoneroWalletConfig(server=connection),
+}
+
+
 @pytest.mark.unit
 class TestMoneroRpcConnectionState(BaseTestClass):
     """Rpc connection unit tests of what it shows and of what it waits for."""
@@ -546,6 +555,15 @@ class TestMoneroRpcConnectionState(BaseTestClass):
     # Can read the state of a connection while another thread waits for a slow request on it, without stopping the threads of python
     @pytest.mark.parametrize("name", ["is_online", "is_authenticated", "is_connected", "is_onion", "is_i2p", "__repr__"])
     def test_state_does_not_hold_the_gil_while_it_waits(self, name: str) -> None:
+        self.check_call_does_not_hold_the_gil_while_it_waits(lambda connection: getattr(connection, name)())
+
+    # Can serialize a connection, and a config that has it as its server, while another thread waits for a slow request on it: the JSON of a
+    # connection takes its mutex, as the getters of its state do
+    @pytest.mark.parametrize("name", list(SERIALIZATIONS))
+    def test_serialize_does_not_hold_the_gil_while_it_waits(self, name: str) -> None:
+        self.check_call_does_not_hold_the_gil_while_it_waits(SERIALIZATIONS[name])
+
+    def check_call_does_not_hold_the_gil_while_it_waits(self, call: Callable[[MoneroRpcConnection], Any]) -> None:
         ticks: list[int] = [0]
         stop: threading.Event = threading.Event()
 
@@ -567,7 +585,7 @@ class TestMoneroRpcConnectionState(BaseTestClass):
             sleep(window)
             before: int = ticks[0]
             start: float = monotonic()
-            getattr(connection, name)()
+            call(connection)
             elapsed: float = monotonic() - start
             during: int = ticks[0] - before
             stop.set()

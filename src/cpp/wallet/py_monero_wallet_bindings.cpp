@@ -359,7 +359,19 @@ void py_monero_bind_wallet(py::module_& m) {
       MONERO_CATCH_AND_RETHROW(self.copy());
     })
     .def("__repr__", [](const py::object& self) {
-      MONERO_CATCH_AND_RETHROW(PyGenUtils::repr(self, PyGenUtils::serialize_redacted(self.cast<const monero_wallet_config&>(), {"password", "seed", "seedOffset", "privateViewKey", "privateSpendKey"})));
+      // serialized without the GIL, as the server of the config is a connection, which takes its mutex to be serialized
+      // TODO monero-cpp: the mutex that a connection holds during a request, see the repr of MoneroRpcConnection
+      const monero_wallet_config& config = self.cast<const monero_wallet_config&>();
+      std::string json;
+      try {
+        py::gil_scoped_release release;
+        json = PyGenUtils::serialize_redacted(config, {"password", "seed", "seedOffset", "privateViewKey", "privateSpendKey"});
+      } catch (const monero_error&) {
+        throw;
+      } catch (const std::exception& e) {
+        throw monero_error(e.what());
+      }
+      return PyGenUtils::repr(self, json);
     });
 
   // monero_subaddress

@@ -402,21 +402,44 @@ void py_monero_bind_errors_and_enums(py::module_& m) {
 
 }
 
+namespace {
+
+// serialize() of a connection, and of a config that has one as its server, takes the mutex of the connection, which a request in another thread
+// holds until the server answers: they wait for it without the GIL, as the getters of its state do, or the other threads of python all wait for
+// that request, and a server in this process cannot answer it. The other structs are serialized with it: a thread that changes one while another
+// serializes it would be a race
+// TODO monero-cpp: the same as the getters of the state below, invoke_post() holds m_mutex during the whole request. Copy what the request needs
+// under the lock and do the I/O outside of it, and the wait (and this function) is gone
+std::string serialize_waiting_without_gil(const serializable_struct& s) {
+  if (dynamic_cast<const monero_rpc_connection*>(&s) == nullptr && dynamic_cast<const monero_wallet_config*>(&s) == nullptr) return s.serialize();
+  try {
+    py::gil_scoped_release release;
+    return s.serialize();
+  } catch (const monero_error&) {
+    throw;
+  } catch (const std::exception& e) {
+    throw monero_error(e.what());
+  }
+}
+
+}
+
 void py_monero_bind_common(py::module_& m) {
   PyMoneroCommonTypes t;
 
   // serializable_struct
   t.py_serializable_struct
+    // serialize(), == and repr() wait for the mutex of a connection, or of the one that a config has as its server, without the GIL
     .def("serialize", [](serializable_struct& self) {
-      MONERO_CATCH_AND_RETHROW(self.serialize());
+      MONERO_CATCH_AND_RETHROW(serialize_waiting_without_gil(self));
     })
     .def("__eq__", [](const py::object& self, const py::object& other) -> py::object {
       // structs of the same type are equal if they serialize the same, without their back references like monero-java
       if (!py::type::of(self).is(py::type::of(other))) return py::reinterpret_borrow<py::object>(Py_NotImplemented);
-      MONERO_CATCH_AND_RETHROW(py::bool_(self.cast<const serializable_struct&>().serialize() == other.cast<const serializable_struct&>().serialize()));
+      MONERO_CATCH_AND_RETHROW(py::bool_(serialize_waiting_without_gil(self.cast<const serializable_struct&>()) == serialize_waiting_without_gil(other.cast<const serializable_struct&>())));
     }, py::arg("other"), py::is_operator())
     .def("__repr__", [](const py::object& self) {
-      MONERO_CATCH_AND_RETHROW(PyGenUtils::repr(self, self.cast<const serializable_struct&>().serialize()));
+      MONERO_CATCH_AND_RETHROW(PyGenUtils::repr(self, serialize_waiting_without_gil(self.cast<const serializable_struct&>())));
     });
 
   // monero_rpc_payment_info
