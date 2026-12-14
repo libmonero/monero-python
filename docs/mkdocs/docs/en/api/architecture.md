@@ -66,6 +66,11 @@ A wallet or a daemon can call its listeners from a thread of its own, the one th
 daemon, and not from the thread that added them: a listener that changes the state of the application has to be safe to call from
 another thread ([Listening to a Wallet](../examples/basics/listening_to_a_wallet.md)).
 
+When the interpreter exits, the library stops the listeners before it finalizes: the calls to a listener that are running have up to 5
+seconds to return, the ones that come later do nothing, and then every listener of every wallet and daemon is removed, which stops the
+threads that call them. A script does not get a notification that comes after its last line: one that needs the last notification waits
+for it before it ends, as it waits for a thread.
+
 ## Threads and the GIL
 
 The methods of the daemon and of the wallets release the GIL while they run: a sync, a request to a server, the creation of a

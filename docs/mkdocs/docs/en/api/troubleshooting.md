@@ -49,4 +49,18 @@ What goes wrong most often, what it means, and what to do. The [log of monero](u
 | it still grows, with everything freed | the allocator of glibc keeps memory that the process freed | jemalloc as the allocator, with `LD_PRELOAD` ([Memory](architecture.md#memory)) |
 | `output.tx` is `None` in an output that a listener kept | the wallet freed it after calling the listener | copy what is needed in the listener ([Listening to a Wallet](../examples/basics/listening_to_a_wallet.md)) |
 | an exception raised in a listener is printed, and the caller does not get it | the wallet or the daemon calls the listener from its own thread, so the exception cannot go back to the code that started it: it goes to `sys.unraisablehook` | catch it in the listener, or set `sys.unraisablehook` to handle it |
+| a listener is not called for what happens as the script ends | the library stops the listeners when the interpreter exits: the calls in progress have up to 5 seconds to return, and then the listeners are removed | wait for the notification before the script ends ([Architecture](architecture.md#listeners)) |
 | `except MoneroError` does not catch an error | that call still raises a `RuntimeError` | `except RuntimeError` catches both ([Errors](errors.md)) |
+
+## The process ends
+
+A call that ends the process, with a segmentation fault or an abort, and not with an exception, has a defect of monero-cpp behind it, which
+the library does not catch. The first three come up with objects that Python builds by hand or leaves incomplete, as a test does: the
+objects that a wallet or a daemon returns are complete.
+
+| What happens | Why | What to do |
+| --- | --- | --- |
+| `sort()` of a `VectorMoneroTx`, `VectorMoneroTxWallet` or `VectorMoneroIncomingTransfer`, `compare()` of a [comparator](utils/helpers.md#comparators), or `<` between two transfers or outputs ends the process | the comparators of monero-cpp read the `tx` of a transfer or of an output, and the `key_image` of an output, without looking if they are there, and transactions of different blocks at the same height are not in an order that `sort` can use | give the objects what they read, or sort in Python: `sorted(txs, key=lambda tx: (tx.get_height() is None, tx.get_height() or 0))` puts the unconfirmed last, and keeps the order of the transactions of one height |
+| `merge()` ends the process | it reads what the objects have without looking if they have it: the `tx` of an output or of a transfer, and `is_confirmed` of a transaction (an abort in a build that checks the optionals) | merge objects that a wallet or a daemon returned; for objects built by hand, give them what the merge reads |
+| the process ends as a long chain of objects is freed | the objects of the model hold each other with `shared_ptr`, and their destructors call each other: a chain of 60 000 objects overflowed the stack of 8 MB of Linux, one of 50 000 did not | not to build such a chain: a block, its transactions and their transfers and outputs are a few levels deep. [`MoneroUtils.free`][monero.MoneroUtils.free] breaks the links of a graph |
+| the process ends as a node answers | a response of JSON nested some tens of thousands of levels deep overflows the stack of the parser | a node of your own, or `https` ([Security](security.md#what-a-server-and-a-string-can-do)) |

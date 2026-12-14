@@ -98,6 +98,10 @@ They behave as a `list` where a vector of C++ could end the process:
 - They do not take `None`: `append`, `extend`, `insert`, the assignment of an item, the constructor and a field that is set with a list
   that has `None` in it raise `TypeError`, before anything is added.
 
+The `sort()` of `VectorMoneroTx`, `VectorMoneroTxWallet` and `VectorMoneroIncomingTransfer` is the sort of monero-cpp, with its
+comparators, and the comparators end the process on objects that are not complete
+([Troubleshooting](troubleshooting.md#the-process-ends)).
+
 ## Representation
 
 The `repr` of an object is its class with its JSON, `MoneroTxWallet({"hash":"...",...})`, which is what pytest shows when an `==`
