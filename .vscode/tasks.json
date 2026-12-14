@@ -101,18 +101,21 @@
             "problemMatcher": ["$gcc"]
         },
         {
-            // the wheel of the module for the Python of the PATH (the .venv), in wheelhouse/, as CI builds the ones of a release: the module is
+            // the wheel of the module for the Python of the .venv, in wheelhouse/, as CI builds the ones of a release: the module is
             // built after monero-cpp, without link-time optimization (ENABLE_LTO=OFF, which makes the link longer) and with ccache, in build/wheel/
             // so that the next build only compiles what changed, and the wheel is repaired with the tool of the system, which
             // bin/build_wheel.sh picks: auditwheel on Linux (the tag is the one of the glibc of this machine), delocate on macOS, delvewheel on
             // Windows (in an MSYS2 shell). The libraries that the module links are in the wheel. The tools are the ones of
             // requirements-build.txt, which "setup: venv" installs: the build stops at once, before it compiles, if the one of the system is not
-            // in the PATH of the Python. On Windows, where nice and the jobs of the button are not, it is the plain build
+            // next to the Python. The .venv is given as PYTHON, not the interpreter that VS Code selected (${command:python.interpreterPath}, which
+            // can be the one of the system): a task does not activate the .venv, so its PATH has the python3 of the system, which has neither
+            // auditwheel nor the build requirements. On Windows, where nice and the jobs of the button are not, it is the plain build, with
+            // the Python of the MSYS2 shell
             "label": "build: monero-python wheel",
             "detail": "build the wheel of monero-python",
             "type": "shell",
             "dependsOn": ["build: monero-cpp"],
-            "command": "BUILD_DIR=build/wheel ENABLE_LTO=OFF JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_wheel.sh",
+            "command": "PYTHON=\"${workspaceFolder}/.venv/bin/python\" BUILD_DIR=build/wheel ENABLE_LTO=OFF JOBS=\"$(./bin/monero_jobs.sh)\" nice -n 19 ./bin/build_wheel.sh",
             "windows": { "command": "BUILD_DIR=build/wheel ENABLE_LTO=OFF ./bin/build_wheel.sh" },
             "problemMatcher": ["$gcc"]
         },
