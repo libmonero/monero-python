@@ -115,16 +115,33 @@ if [ -n "${BUILD_DIR:-}" ]; then
     settings+=(-C "build-dir=$BUILD_DIR")
 fi
 export CMAKE_BUILD_PARALLEL_LEVEL=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
-"$python" -m pip wheel . -w "$built" --no-build-isolation "${settings[@]}"
 
-# repaired in a folder of its own: the wheelhouse may have the wheels of other versions of Python, or an older build
+# what the build is made with, at the top of the log: the versions that decide the result (a pybind11 of another version writes other
+# signatures, a newer scikit-build-core another default), and the settings that this run was given
+say() { printf '\n==> %s\n' "$*"; }
+say "the wheel for $("$python" -c 'import platform; print(platform.python_implementation(), platform.python_version())') ($python) on $system $machine"
+echo "settings: LTO=$lto, jobs=$CMAKE_BUILD_PARALLEL_LEVEL, build in ${BUILD_DIR:-a temporary folder}, wheelhouse $wheelhouse${plat:+, tag $plat}"
+echo "tools: $("$python" -m pip list --format=freeze 2> /dev/null | grep -iE '^(pybind11|scikit-build-core|setuptools|wheel|auditwheel|patchelf|delocate|delvewheel)==' | tr '\n' ' ' || true)"
+
+# -v: pip shows the output of the build backend only when it fails, so without it nothing is seen of a build of minutes (not even in CI) and
+# build.verbose of pyproject.toml is of no use: with it the configure of cmake, the progress of ninja and the command of each compiler
+say "building the module"
+build_started=$SECONDS
+"$python" -m pip wheel . -w "$built" --no-build-isolation -v "${settings[@]}"
+echo "the module was built in $((SECONDS - build_started)) s"
+
+# repaired in a folder of its own: the wheelhouse may have the wheels of other versions of Python, or an older build. The tools say which
+# libraries they copy (auditwheel does without a flag, with -v it prints what its search of the libraries does, thousands of lines)
 repaired="$built/repaired"
+say "repairing the wheel"
+repair_started=$SECONDS
 case "$system" in
     Linux) auditwheel repair ${plat:+--plat "$plat"} -w "$repaired" "$built"/monero-*.whl ;;
     Darwin) delocate-wheel -v -w "$repaired" "$built"/monero-*.whl ;;
     # the DLLs of the MinGW of the shell: the folder of its compiler
-    *) "$python" -m delvewheel repair "$built"/monero-*.whl -w "$repaired" --add-path "$(cygpath -w "${MINGW_PREFIX:?run it in a MINGW shell of MSYS2}/bin")" ;;
+    *) "$python" -m delvewheel repair -v "$built"/monero-*.whl -w "$repaired" --add-path "$(cygpath -w "${MINGW_PREFIX:?run it in a MINGW shell of MSYS2}/bin")" ;;
 esac
+echo "the wheel was repaired in $((SECONDS - repair_started)) s"
 
 # auditwheel also adds the tags of the older glibc that the wheel is eligible for (manylinux_2_34 as well: what is built on glibc 2.35 uses the
 # symbols of 2.34, and seldom one of 2.35). The wheel of CI is built on 2.35 and tested on 2.36, so its name says that and no other: a single tag

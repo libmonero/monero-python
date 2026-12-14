@@ -244,7 +244,8 @@ jobs:
           # pull requests do not publish it
           lto=OFF
           if [ "$GITHUB_REF_TYPE" = tag ]; then lto=ON; fi
-          "$WIN_PYTHON_EXE" -m pip wheel . -w dist --no-build-isolation \
+          # -v: pip shows the output of the build backend only when it fails, so without it the log has nothing of the build until it ends
+          "$WIN_PYTHON_EXE" -m pip wheel . -w dist --no-build-isolation -v \
             -C "cmake.define.ENABLE_LTO=$lto" \
             -C cmake.define.Python3_EXECUTABLE="$WIN_PYTHON_EXE" \
             -C cmake.define.Python3_FIND_STRATEGY=LOCATION \
@@ -266,7 +267,7 @@ jobs:
         run: |
           export WIN_PYTHON_EXE=$(cygpath -u "$pythonLocation/python.exe")
           MINGW_BIN_WIN=$(cygpath -w "$MINGW_PREFIX/bin")
-          "$WIN_PYTHON_EXE" -m delvewheel repair dist/*.whl -w wheelhouse --add-path "$MINGW_BIN_WIN"
+          "$WIN_PYTHON_EXE" -m delvewheel repair -v dist/*.whl -w wheelhouse --add-path "$MINGW_BIN_WIN"
 
       # the flags of the image (ASLR, DEP) and the exports of the module in the wheel that is published
       - name: Check wheel hardening

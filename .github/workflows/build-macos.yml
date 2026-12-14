@@ -135,7 +135,8 @@ jobs:
         # pull requests do not publish it
         lto=OFF
         if [ "$GITHUB_REF_TYPE" = tag ]; then lto=ON; fi
-        python3 -m pip wheel . -w dist --no-build-isolation -C "cmake.define.ENABLE_LTO=$lto"
+        # -v: pip shows the output of the build backend only when it fails, so without it the log has nothing of the build until it ends
+        python3 -m pip wheel . -w dist --no-build-isolation -v -C "cmake.define.ENABLE_LTO=$lto"
 
     - name: Show ccache statistics
       if: ${{ !cancelled() }}
