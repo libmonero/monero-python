@@ -1,12 +1,16 @@
 name: Checks
 
 # The checks of the files that are not built: the types of the Python code (pyright), the spelling (codespell), the links to the web (lychee)
-# and the workflows (actionlint and zizmor). Each one is a job, with a script in bin/ that runs the same on a machine, with the same version.
+# and the workflows (actionlint and zizmor), and the pins that Dependabot does not see. Each one is a job, with a script in bin/ that runs the
+# same on a machine, with the same version.
 #
-# Every push to main and every pull request runs pyright and codespell. The other two do not run on all of them:
+# Every push to main and every pull request runs pyright and codespell. The other ones do not run on all of them:
 #   - lychee checks the links of the docs once a week (Monday), when the files of its check change, and by hand: it asks the web, so a
 #     page that is down fails a run that has nothing to do with the change
 #   - actionlint and zizmor run when a file of .github changes, and by hand
+#   - the pins (./bin/check_pins.sh: expat and unbound against their latest release, the images of the tests against their tags) run once a
+#     week, when the files of the check change, and by hand, for the same reason as lychee: a release of expat that came out fails a run
+#     that has nothing to do with it
 # GitHub filters by path the whole workflow, not a job, so the job "changes" lists what the push or the pull request changed.
 on:
   push:
@@ -27,7 +31,7 @@ permissions:
   contents: read
 
 jobs:
-  # which of lychee and of actionlint and zizmor run: the list of the files that the push or the pull request changed, from the API of GitHub,
+  # which of lychee, of actionlint and zizmor and of the pins run: the list of the files that the push or the pull request changed, from the API of GitHub,
   # without a checkout. When it can not be listed, both run
   changes:
     name: changed files
@@ -36,6 +40,7 @@ jobs:
     outputs:
       links: ${{ steps.select.outputs.links }}
       workflows: ${{ steps.select.outputs.workflows }}
+      pins: ${{ steps.select.outputs.pins }}
 
     steps:
       - name: Select the checks
@@ -48,28 +53,34 @@ jobs:
         run: |
           links=false
           workflows=false
+          pins=false
           case "$EVENT" in
             schedule)
               links=true
+              pins=true
               ;;
             workflow_dispatch)
               links=true
               workflows=true
+              pins=true
               ;;
             *)
               if files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[].filename'); then
                 echo "$files"
                 if grep -qxE 'lychee\.toml|bin/check_links\.sh|\.github/workflows/checks\.yml' <<< "$files"; then links=true; fi
+                if grep -qxE 'bin/check_pins\.sh|\.github/workflows/checks\.yml' <<< "$files"; then pins=true; fi
                 if grep -q '^\.github/' <<< "$files"; then workflows=true; fi
               else
                 echo "::warning::The changed files of $BASE...$HEAD could not be listed, every check runs"
                 links=true
                 workflows=true
+                pins=true
               fi
               ;;
           esac
           echo "links=$links" >> "$GITHUB_OUTPUT"
           echo "workflows=$workflows" >> "$GITHUB_OUTPUT"
+          echo "pins=$pins" >> "$GITHUB_OUTPUT"
 
   # pyright on the Python code: the tests, the scripts and the stubs, in strict mode with the rules of .vscode/settings.json, as Pylance shows
   # in VS Code, and the stubs again as the oldest Python of the package reads them. An error or a warning fails the run.
@@ -146,6 +157,30 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           LINKS_REF: ${{ github.event.pull_request.head.sha }}
         run: ./bin/check_links.sh
+
+  # The versions that are pinned where Dependabot does not look: the expat and the unbound that bin/install_static_deps.sh builds, against the
+  # latest release of each on GitHub (a release that is not the pinned one fails the run), and the images of tests/docker-compose.yml, against
+  # the digest that the registry has for their tag (a tag that moved is said, and does not fail it). ./bin/check_pins.sh runs the same.
+  pins:
+    name: pins
+    needs: changes
+    if: ${{ needs.changes.outputs.pins == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # the token of the run, for the API of GitHub, which answers fewer requests without one
+      - name: Check the pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          ./bin/check_pins.sh 2>&1 | ./bin/job_summary.sh "pins"
 
   # actionlint reads the workflows (the syntax, the expressions, the shell scripts with shellcheck, the inputs of the actions) and zizmor looks
   # for what is unsafe in them: an expression in a script, a permission that is not needed, an action that is not pinned. Both fail the run.
