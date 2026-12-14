@@ -16,3 +16,6 @@ delocate==0.13.0; sys_platform == "darwin"
 auditwheel==6.8.2; sys_platform == "linux"
 patchelf==0.19.3.0; sys_platform == "linux"
 uv==0.13.15; sys_platform == "linux"
+# the shellcheck that actionlint runs on the scripts of the workflows (bin/lint_workflows.sh): the pip package has the binary of the release.
+# 0.9.0 is the one of the runners of GitHub (ubuntu-24.04), a newer one reports more than CI does
+shellcheck-py==0.9.0.6; sys_platform == "linux"

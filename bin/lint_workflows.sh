@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Lints the workflows as .github/workflows/checks.yml does, with the same actionlint and zizmor: their versions,
 # and the sha256 of actionlint, are read from that workflow, so they stay those of the CI. They are kept in .cache.
+# It needs shellcheck, as the runners of GitHub have it: actionlint checks the scripts of the steps with it, and skips them without a word
+# when there is none, so a run without it would pass what CI fails. The one of the .venv (requirements-build.txt, 0.9.0 as the runners) is
+# used when there is one, the one of the PATH otherwise.
 #
 #   GH_TOKEN  a token for the audits of zizmor that ask GitHub, they are skipped without it
 set -euo pipefail
@@ -14,6 +17,14 @@ actionlint_sha256=$(sed -n 's/^ *ACTIONLINT_SHA256: *//p' "$workflow")
 zizmor_version=$(sed -n 's/.*zizmor==\([0-9.]*\).*/\1/p' "$workflow")
 if [ -z "$actionlint_version" ] || [ -z "$actionlint_sha256" ] || [ -z "$zizmor_version" ]; then
     echo "Could not read the versions of actionlint and zizmor from $workflow" >&2
+    exit 1
+fi
+
+# a task of VS Code does not activate the .venv, so its PATH does not have it
+shellcheck="$root/.venv/bin/shellcheck"
+[ -x "$shellcheck" ] || shellcheck=$(command -v shellcheck || true)
+if [ -z "$shellcheck" ]; then
+    echo "shellcheck is not installed: actionlint would skip the scripts of the steps, which CI checks. ./bin/setup_venv.sh installs it in the .venv, or sudo apt install shellcheck" >&2
     exit 1
 fi
 
@@ -51,8 +62,8 @@ fi
 
 cd "$root"
 status=0
-echo "actionlint $actionlint_version"
-"$actionlint" -color || status=1
+echo "actionlint $actionlint_version, $("$shellcheck" --version | sed -n 's/^version: /shellcheck /p')"
+PATH="$(dirname "$shellcheck"):$PATH" "$actionlint" -color || status=1
 echo "zizmor $zizmor_version"
 # no bars of progress: in a terminal they break into the lines of the findings, which the problem matcher of VS Code reads
 "$zizmor/bin/zizmor" --no-progress .github || status=1

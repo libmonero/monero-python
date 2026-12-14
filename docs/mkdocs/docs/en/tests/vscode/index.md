@@ -121,7 +121,7 @@ From **Terminal → Run Task**:
 | `tests: unit (thread sanitizer)` | `pytest -m unit` on the module of `build/tsan/`, which fails if ThreadSanitizer reported a race |
 | `tests: integration (thread sanitizer)` | builds that module, starts the network, then runs `pytest -m integration` on it, under the sanitizer |
 | `tests: unit (coverage)` | `bin/pytest_coverage.sh -m unit`: the unit tests on the module of `build/coverage/` (built before by `build: monero-python module (coverage)`), and the HTML reports of the coverage of the tests, of the bindings and of monero-cpp in `coverage/html/`, which the **Coverage** button opens; `coverage/coverage.xml` is the one of the tests, for Coverage Gutters. On Windows the coverage of the tests only, on the module of `build/` |
-| `lint: workflows` | actionlint and zizmor on the workflows, with the versions of CI |
+| `lint: workflows` | actionlint and zizmor on the workflows, with the versions of CI; it uses the shellcheck of the `.venv` (`setup: venv`), or the one of the `PATH` |
 | `lint: links` | lychee on the links to the web of the docs, the stubs and the README, with the version of CI |
 | `lint: examples` | the code of the docs and of the README against the stubs: the errors show in **Problems** |
 | `lint: spelling` | codespell on the files of git, with the version of CI: the typos show in **Problems** |
