@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 jobs:
-  # the tests and the coverage are those of the CI run of main, the deb and rpm packages and the wheels of macos and windows are built here
+  # the tests and the coverage are those of the CI run of main, the deb and rpm packages and the wheels are built here
   check:
     name: Check commit ${{ github.sha }}
     runs-on: ubuntu-24.04
@@ -72,7 +72,18 @@ jobs:
       contents: read
       actions: write # build-packages.yml replaces its ccache entries
 
-  # the wheels of macos and windows, built again for the tag too: main builds them without link-time optimization, a release has it
+  # the wheels of linux, macos and windows, built again for the tag too: main builds them without link-time optimization, a release has it.
+  # build-linux.yml is called for its wheels alone: the module with the coverage is the one of the tests, and the run of CI of main made them
+  linux-wheels:
+    name: Build Linux wheels
+    needs: check
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      coverage: false
+    permissions:
+      contents: read
+      actions: write # build-linux.yml replaces its ccache entries
+
   macos-wheels:
     name: Build macOS wheels
     needs: check
@@ -91,7 +102,7 @@ jobs:
 
   release:
     name: Draft release
-    needs: [check, deb-packages, rpm-packages, macos-wheels, windows-wheels]
+    needs: [check, deb-packages, rpm-packages, linux-wheels, macos-wheels, windows-wheels]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -134,6 +145,13 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: python3-monero-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download Linux wheels
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheel-linux-*
           path: release-assets
           merge-multiple: true
 

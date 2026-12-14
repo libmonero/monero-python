@@ -56,8 +56,12 @@ grep -q 'GNU_RELRO' <<< "$program_headers" || fail "RELRO segment is missing"
 awk '$1 == "GNU_STACK" { found = 1; if ($7 ~ /E/) executable = 1 } END { exit !(found && !executable) }' <<< "$program_headers" || fail "GNU_STACK is executable or missing"
 dynamic_section=$(readelf -dW "$library")
 grep -Eq '\(BIND_NOW\)|\(FLAGS_1\).*NOW' <<< "$dynamic_section" || fail "full RELRO (BIND_NOW) is missing"
-# a path of the build machine in the module, or a path to look for libraries in
-if grep -Eq '\((RPATH|RUNPATH)\)' <<< "$dynamic_section"; then
+# a path of the build machine in the module, or a path to look for libraries in. The one that is allowed is the folder of the libraries of a wheel
+# (bin/build_wheel.sh): auditwheel copies them next to the module and sets this, with $ORIGIN, the folder of the module, and not a path
+# of a machine
+paths=$(awk -F'[][]' '/\((RPATH|RUNPATH)\)/ { print $2 }' <<< "$dynamic_section")
+# shellcheck disable=SC2016 # $ORIGIN is the text that the dynamic section has, not a variable
+if [ -n "$paths" ] && [ "$paths" != '$ORIGIN/monero.libs' ]; then
   fail "the module has an RPATH or RUNPATH: $(grep -E '\((RPATH|RUNPATH)\)' <<< "$dynamic_section")"
 fi
 

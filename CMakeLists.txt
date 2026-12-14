@@ -37,8 +37,8 @@ endif()
 
 # Keep the normal Release build optimized, but let local development skip the
 # expensive link-time optimization with -DENABLE_LTO=OFF. CI does it for everything but a release: the wheels and the deb and rpm packages
-# of main and of the pull requests are built without it (ENABLE_LTO in the environment of debian/rules and of the spec, and in the wheel
-# steps of build-macos.yml and build-windows.yml), the ones of a release with it.
+# of main and of the pull requests are built without it (ENABLE_LTO in the environment of debian/rules, of the spec and of
+# bin/build_wheel.sh, and in the wheel steps of build-macos.yml and build-windows.yml), the ones of a release with it.
 if(NOT ENABLE_LTO)
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
 endif()

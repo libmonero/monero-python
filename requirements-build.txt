@@ -9,6 +9,10 @@ pybind11-stubgen==2.5.5; sys_platform != "win32"
 scikit-build-core==1.1.2
 setuptools==84.2.1
 wheel==0.48.0
-# repair the wheels
+# repair the wheels (bin/build_wheel.sh): on Linux auditwheel, with the patchelf of its pip package, which it runs from the PATH, and uv, which
+# downloads the Pythons that the wheels of Linux of a release are for
 delvewheel==1.13.3; sys_platform == "win32"
 delocate==0.13.0; sys_platform == "darwin"
+auditwheel==6.8.2; sys_platform == "linux"
+patchelf==0.19.3.0; sys_platform == "linux"
+uv==0.13.15; sys_platform == "linux"

@@ -14,6 +14,7 @@ typings
 # the static expat and unbound that CI keeps in its cache, see bin/install_static_deps.sh
 static-deps
 dist
+wheelhouse
 __pycache__
 .venv
 _CPack_Packages

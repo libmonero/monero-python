@@ -4,8 +4,20 @@ name: Build Linux
 # container on an arm runner, as build-packages.yml does), and uploads the module. monero-cpp and the module are built with the coverage on, and
 # the upload has the files that the coverage needs. The tests of test-unit.yml and test-integration.yml run on it, and test-coverage.yml
 # merges the coverage of all of them. The packages of Linux are the deb ones, which build-packages.yml makes.
+#
+# And the wheels of Linux, the job "wheel": the module without the coverage, one wheel for each version of Python on x86_64 and arm64, which
+# test-unit.yml installs in a clean container and the release attaches. release.yml calls it for the wheels alone (coverage: false).
 on:
   workflow_call:
+    inputs:
+      coverage:
+        description: Build the module with the coverage, for the tests (jobs linux-* of x86_64, arm64 and armhf)
+        type: boolean
+        default: true
+      wheels:
+        description: Build the wheels
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -14,6 +26,7 @@ permissions:
 jobs:
   ubuntu:
     name: linux-${{ matrix.arch }}
+    if: ${{ inputs.coverage }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
 
@@ -146,6 +159,7 @@ jobs:
   # ones, which are all that the docker images of the integration tests allow (they have no armhf)
   armhf:
     name: linux-armhf
+    if: ${{ inputs.coverage }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     env:
@@ -239,4 +253,125 @@ jobs:
           path: linux-build.tar.gz
           # already compressed
           compression-level: 0
+          retention-days: 7
+
+  # The wheels of Linux: one for each version of Python, 3.10 to 3.14, on x86_64 and arm64 (the wheel of the latter is aarch64). They are built
+  # in a container of Ubuntu 22.04, as the deb packages of jammy (build-packages.yml) and with the same steps: the build dependencies of
+  # debian/control, the static expat and unbound, monero-project, monero-cpp. Not on the runner as the jobs above: its Ubuntu 24.04 has a newer
+  # glibc, and a wheel runs on the glibc that it was built on, or a newer one. The last step is the one of the wheel: bin/build_wheel.sh builds
+  # the module for a version of Python that uv downloads, and auditwheel copies the libraries that it needs into the wheel and tags it
+  # manylinux_2_35 (the glibc of Ubuntu 22.04), which any distribution that is as new as that installs, with none of them.
+  #
+  # The legs run on their own and each one builds monero-project and monero-cpp again: they restore the ccache of the deb package of jammy of
+  # their architecture, which has every object that they need (the step of monero-project took 10 seconds in a run of main with it). They never
+  # save a ccache of their own, which leaves the quota of the caches as it is (docs/ci-ccache.md): the objects of the module would be the only
+  # ones to save, and they are not worth an entry for each Python and architecture, since they are not the same for each Python, and the ones of a
+  # release (-O3 and link-time optimization) are not the ones of main. The module is built with -O3 as the wheels of macOS and Windows are.
+  wheel:
+    name: wheel ${{ matrix.python }} (${{ matrix.arch }})
+    if: ${{ inputs.wheels }}
+    runs-on: ${{ matrix.arch == 'x86_64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 240
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # cp<version>, the tag of the wheel, which is in the name of its artifact. Every version and architecture is built each time
+        python: [cp310, cp311, cp312, cp313, cp314]
+        arch: [x86_64, arm64]
+
+    env:
+      PYTHON_VERSION: ${{ fromJSON('{"cp310":"3.10","cp311":"3.11","cp312":"3.12","cp313":"3.13","cp314":"3.14"}')[matrix.python] }}
+      # the architecture as the deb packages call it, for the names of the caches that this build reads, and the platform of the container
+      DEB_ARCH: ${{ matrix.arch == 'x86_64' && 'amd64' || 'arm64' }}
+      PLATFORM: ${{ matrix.arch == 'x86_64' && 'linux/amd64' || 'linux/arm64' }}
+      DOCKER_IMAGE: ubuntu:22.04
+      # the same as build-packages.yml has, so that the objects of its cache are the ones that this build finds
+      CCACHE_MAXSIZE: 500M
+      CCACHE_COMPILERCHECK: '%compiler% -dumpfullversion'
+      CONTAINER: wheel-build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          docker system prune -af || true
+
+      # the cache of the deb package of jammy, restored and never saved (see above)
+      - name: Restore ccache (deb package of jammy)
+        uses: ./.github/actions/restore-ccache
+        with:
+          key: ccache-deb-jammy-${{ env.DEB_ARCH }}
+
+      # One container for the steps that follow, as in build-packages.yml: the workspace is mounted in it at /github/workspace, where the ccache
+      # of the packages was, since the path is in what ccache hashes. The module is built without link-time optimization (ENABLE_LTO) in
+      # everything but a release, and always with -O3: the wheels are what a release publishes, and a snapshot of them is tested as that
+      - name: Start build container
+        env:
+          ENABLE_LTO: ${{ github.ref_type == 'tag' && 'ON' || 'OFF' }}
+        run: |
+          docker run --detach --name "$CONTAINER" --platform "$PLATFORM" \
+            --volume "$PWD:/github/workspace" --workdir /github/workspace \
+            --env CCACHE_DIR=/github/workspace/.ccache --env CCACHE_MAXSIZE --env CCACHE_COMPILERCHECK \
+            --env STATIC_DEPS_DIR=/github/workspace/static-deps --env ENABLE_LTO \
+            "$DOCKER_IMAGE" tail -f /dev/null
+
+      # The Build-Depends of debian/control, which are the libraries that the deb package of jammy links, and python3-venv: the script of the
+      # wheel installs uv in an environment of the system Python
+      - name: Install build dependencies
+        run: |
+          docker exec "$CONTAINER" sh debian/build.sh --only-deps
+          docker exec --env DEBIAN_FRONTEND=noninteractive "$CONTAINER" apt-get -o Acquire::Retries=6 install -y --no-install-recommends python3-venv
+
+      # The same entry as the deb leg of jammy of this architecture, which has the same script and the same flags: the first of the two to run
+      # saves it, and an entry is never replaced, so there is nothing to keep apart
+      - name: Cache expat and unbound (static)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: static-deps
+          key: static-deps-jammy-${{ env.DEB_ARCH }}-${{ hashFiles('bin/install_static_deps.sh', 'bin/hardening_flags.sh') }}
+
+      - name: Install expat and unbound (static)
+        run: docker exec "$CONTAINER" bin/install_static_deps.sh
+
+      - name: Reset ccache statistics
+        run: docker exec "$CONTAINER" ccache --zero-stats
+
+      - name: Build monero-project
+        run: docker exec --env JOBS="$(nproc)" "$CONTAINER" bin/build_monero_cpp.sh monero-project
+
+      - name: Build monero-cpp
+        run: docker exec --env JOBS="$(nproc)" "$CONTAINER" bin/build_monero_cpp.sh monero-cpp
+
+      # The Python of the wheel, the module and the repair: bin/build_wheel.sh writes the wheel to wheelhouse/
+      - name: Build monero-python wheel
+        run: docker exec --env JOBS="$(nproc)" "$CONTAINER" bin/build_wheel.sh "$PYTHON_VERSION"
+
+      - name: Show ccache statistics
+        if: ${{ !cancelled() }}
+        run: docker exec "$CONTAINER" ccache --show-stats | bin/job_summary.sh "ccache"
+
+      # what auditwheel put in the wheel next to the module
+      - name: Show wheel contents
+        run: python3 -m zipfile -l wheelhouse/*.whl | bin/job_summary.sh "wheel"
+
+      # the segments and the exports of the module in the wheel, and the stack protector and the branch protection in its code: what the check
+      # of the packages does, on the module that auditwheel changed. The one change that it allows is the RPATH of the folder of the libraries
+      - name: Check wheel hardening
+        run: |
+          python3 -m zipfile -e wheelhouse/*.whl wheel-check
+          bin/check_elf_hardening.sh wheel-check/monero*.so
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-linux-${{ matrix.arch }}-${{ matrix.python }}
+          # the unit tests download it, and the release when this is the run of a tag
+          path: wheelhouse/*.whl
           retention-days: 7
