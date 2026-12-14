@@ -22,6 +22,7 @@ nav:
     - Linux and macOS: 'getting_started/build_linux_macos.md'
     - Debian Package: 'getting_started/build_debian.md'
     - RPM Package: 'getting_started/build_rpm.md'
+    - Linux Wheel: 'getting_started/build_wheel_linux.md'
     - Windows: 'getting_started/build_windows.md'
 - Documentation:
   - Architecture: 'api/architecture.md'

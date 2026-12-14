@@ -23,7 +23,7 @@ classifiers = [
     "Programming Language :: C++",
     "Programming Language :: Python :: 3",
     # the versions that the module is built for: the deb packages of jammy (3.10), bookworm (3.11), noble (3.12), trixie
-    # (3.13) and resolute (3.14), the wheels of Windows (3.13) and macOS (3.14)
+    # (3.13) and resolute (3.14), the wheels of Linux (3.10 to 3.14), Windows (3.13) and macOS (3.14)
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

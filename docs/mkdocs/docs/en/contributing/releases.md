@@ -3,9 +3,9 @@ title: Releases
 ---
 # Releases
 
-A release is built from a commit of `main` that CI built and tested: its coverage is the one of that run of CI, and the wheels of macOS
-and Windows and the deb and rpm packages, for every release of Debian, Ubuntu, Fedora and Enterprise Linux, are built again for the tag,
-with link-time optimization, which CI leaves out of `main` and of the pull requests to make their builds shorter.
+A release is built from a commit of `main` that CI built and tested: its coverage is the one of that run of CI, and the wheels of Linux,
+macOS and Windows and the deb and rpm packages, for every release of Debian, Ubuntu, Fedora and Enterprise Linux, are built again for the
+tag, with link-time optimization, which CI leaves out of `main` and of the pull requests to make their builds shorter.
 
 ## Making a release
 
@@ -20,7 +20,7 @@ with link-time optimization, which CI leaves out of `main` and of the pull reque
 4. **The workflow.** `release.yml` runs on the tag:
     - checks that the tag is the version of `pyproject.toml`, and finds the successful run of CI on `main` of its commit; it stops
       when there is none;
-    - builds the deb and rpm packages of every release and architecture, and the wheels of macOS and Windows, with link-time
+    - builds the deb and rpm packages of every release and architecture, and the wheels of Linux, macOS and Windows, with link-time
       optimization;
     - packs the source with its submodules, `monero-python-X.Y.Z.tar.gz` (the archives of GitHub have none of them);
     - takes the coverage report from the run of CI;

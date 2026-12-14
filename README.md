@@ -124,11 +124,11 @@ Every [release](https://github.com/libmonero/monero-python/releases) has prebuil
     ```bash
     sudo dnf install ./python3-monero-0.9.14-1.fc45.x86_64.rpm
     ```
-* macOS and Windows: one wheel per Python version, `monero-<version>-<python>-<platform>.whl`:
+* Linux, macOS and Windows: one wheel per Python version, `monero-<version>-<python>-<platform>.whl`:
     ```bash
     pip3 install monero-0.9.14-cp313-cp313-win_amd64.whl
     ```
-  On Windows there is a wheel for 64 bit Python (`win_amd64`) and one for 32 bit Python (`win32`).
+  On Linux (`manylinux_2_35_x86_64` and `manylinux_2_35_aarch64`) it has the libraries that the module needs, and runs on any distribution with glibc 2.35 or newer, for Python 3.10 to 3.14. On Windows there is a wheel for 64 bit Python (`win_amd64`) and one for 32 bit Python (`win32`).
 
 On anything else, build it from source.
 
@@ -216,6 +216,38 @@ The package is built from [rpm/](https://github.com/libmonero/monero-python/tree
 4. The package is placed in `monero-python/rpm/artifacts`
 
 <!-- --8<-- [end:build-rpm] -->
+
+### Linux wheel
+
+<!-- --8<-- [start:build-wheel-linux] -->
+
+The wheel of a release is built in a container of Ubuntu 22.04, the way CI does it ([bin/build_wheel.sh](https://github.com/libmonero/monero-python/blob/main/bin/build_wheel.sh)): the libraries that the module links are copied into the wheel, so it runs on any distribution with glibc 2.35 or newer. It is for `x86_64` and `aarch64`, and for one version of Python (3.10 to 3.14), which `uv` downloads: the system Python is not used.
+
+1. Install [Docker](https://docs.docker.com/engine/install/)
+2. Clone the repository
+    ```sh
+    git clone --recursive https://github.com/libmonero/monero-python.git
+    ```
+3. Build, in one container: the dependencies of the deb package of Ubuntu 22.04, monero-project and monero-cpp, and the wheel for the version of Python that you want
+    ```sh
+    docker run --rm -it -v <MONERO_PYTHON_DIR_FULL_PATH>:/monero-python -w /monero-python ubuntu:22.04 sh -c '
+      sh debian/build.sh --only-deps &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-venv &&
+      bin/install_static_deps.sh &&
+      bin/build_monero_cpp.sh &&
+      bin/build_wheel.sh 3.12'
+    ```
+
+    * `MONERO_PYTHON_DIR_FULL_PATH` - full path to `monero-python` directory
+    * for more versions of Python, add a `bin/build_wheel.sh <version>` at the end of the command for each: monero-project and monero-cpp are built once
+    * `ENABLE_LTO=OFF` in the environment of the last command builds the module without link-time optimization, which is shorter: CI does it for everything but a release
+    * `-e JOBS=2` in `docker run` sets the parallel jobs: without it monero-project and monero-cpp use 3 and the wheel all the cpus, and each compiler needs 1 to 3 GB of memory
+
+4. The wheel is placed in `monero-python/wheelhouse`: `pip install` it in an environment of the Python that it was built for
+
+For the machine that you build on, with no container, `./bin/build_wheel.sh` builds the wheel for the Python of the environment (the `.venv` that `bin/setup_venv.sh` makes has the tools) after monero-project and monero-cpp, and repairs it with the tool of the system: auditwheel on Linux, delocate on macOS, delvewheel on Windows (in an MSYS2 shell). Its tag is the one of the glibc of the machine, so it runs on the same ones or newer. It is the **Wheel** entry of the button **Build** of VS Code.
+
+<!-- --8<-- [end:build-wheel-linux] -->
 
 ### Windows
 

@@ -19,12 +19,13 @@ The prebuilt packages of a release, for the system or a Python environment.
 | Fedora 45 | `python3-monero-<version>-1.fc45.<arch>.rpm` | the Python 3 of the system, 3.15 |
 | Fedora 44 | `python3-monero-<version>-1.fc44.<arch>.rpm` | the Python 3 of the system, 3.14 |
 | RHEL, AlmaLinux, Rocky Linux 10 | `python3-monero-<version>-1.el10.<arch>.rpm` | the Python 3 of the system, 3.12 |
+| Linux, any distribution with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36, RHEL 10 and the ones after them) | `monero-<version>-cp<python>-cp<python>-manylinux_2_35_<arch>.whl` | the one of the name: `cp312` is Python 3.12, from 3.10 to 3.14 |
 | macOS on Apple silicon | `monero-<version>-cp<python>-cp<python>-macosx_<macos>_arm64.whl` | the one of the name: `cp314` is Python 3.14 |
 | Windows, 64 bit | `monero-<version>-cp<python>-cp<python>-win_amd64.whl` | the one of the name: `cp313` is Python 3.13 |
 | Windows, 32 bit | `monero-<version>-cp<python>-cp<python>-win32.whl` | the same, for a 32 bit Python (`python -c "import struct; print(struct.calcsize('P') * 8)"` prints 32) |
 
-`<arch>` of a deb package is the one that `dpkg --print-architecture` prints: `amd64`, `arm64` or `armhf`. Of an rpm package it is the one
-that `uname -m` prints: `x86_64` or `aarch64`.
+`<arch>` of a deb package is the one that `dpkg --print-architecture` prints: `amd64`, `arm64` or `armhf`. Of an rpm package and of a wheel
+for Linux it is the one that `uname -m` prints: `x86_64` or `aarch64`.
 
 A wheel is built for one version of Python, and `pip` refuses it on any other: *is not a supported wheel on this platform*. Install it with
 the Python of its name, in a virtual environment of that Python:
@@ -40,6 +41,11 @@ The libraries that the module needs are in the wheel, and the deb package depend
 it: install it with `apt install ./<file>`, not with `dpkg -i`. The same for an rpm package, which `dnf install ./<file>` installs with its
 libraries, not `rpm -i`; on RHEL, AlmaLinux and Rocky Linux enable [EPEL](https://docs.fedoraproject.org/en-US/epel/) first with
 `dnf install epel-release`, which has some of them.
+
+The wheel for Linux is built on Ubuntu 22.04 and has the libraries that the module links (Boost, protobuf, libsodium, OpenSSL and
+others) in the folder `monero.libs` next to the module, the ones of that release at the time of the build: a fix of one of them reaches
+the wheel with the next release, unlike the packages, which use the ones of the system. `pip` refuses it on a system whose glibc is older
+than 2.35 (Debian 11, Ubuntu 20.04, RHEL 9) and on one that has no glibc, such as Alpine.
 
 The Fedora 45 package depends on `openssl3-libs`, the OpenSSL 3 that Fedora keeps next to its OpenSSL 4: monero does not build with
 OpenSSL 4. It also has no support for Trezor hardware wallets, as monero checks that the protobuf of the system compiles as C++11, and the

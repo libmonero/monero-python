@@ -40,6 +40,7 @@ These end the process instead of raising an exception, and they are defects of m
 | --- | --- |
 | Debian (`bookworm`, `trixie`) and Ubuntu (`jammy`, `noble`, `resolute`) on `amd64`, `arm64`, `armhf` | `python3-monero_<version>-1<distro>1_<arch>.deb`, installed with `sudo apt install ./<file>` |
 | Fedora (`fc45`, `fc44`) and Enterprise Linux 10 (`el10`: RHEL, AlmaLinux, Rocky Linux) on `x86_64`, `aarch64` | `python3-monero-<version>-1.<dist>.<arch>.rpm`, installed with `sudo dnf install ./<file>`, after `dnf install epel-release` on Enterprise Linux |
+| Linux (`x86_64`, `aarch64`) with glibc 2.35 or newer, for any distribution | `monero-<version>-<python>-manylinux_2_35_<arch>.whl`, for Python 3.10 to 3.14, installed with `pip install <file>`; it has the libraries that the module needs |
 | macOS (Apple silicon) | `monero-<version>-<python>-macosx_26_0_*.whl` on macOS 26 and later, `macosx_15_0_*` on macOS 15 |
 | Windows (x86_64) | `monero-<version>-<python>-win_amd64.whl` |
 | Windows (32 bit, x86) | `monero-<version>-<python>-win32.whl`, for a 32 bit Python |
