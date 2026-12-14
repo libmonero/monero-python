@@ -48,21 +48,13 @@ jobs:
         # and it changes with the images of the runners
         python_version=$(cat .github/python-version-macos)
         echo "PYTHON_VERSION=$python_version" >> "$GITHUB_ENV"
-        brew install --force-bottle "python@$python_version" hidapi openssl@3 zmq libpgm expat protobuf ccache
-        # boost@1.85 is disabled in homebrew-core, and a recent brew refuses to install it: the script installs it from a tap of its own
-        bin/install_boost_macos.sh
-        # the image of the runner can have another boost linked, which gets in the way of boost@1.85. It is touched only when
-        # it is there, brew prints an error for a formula that is not installed (the annotations of the run show it as one)
-        if brew list --versions boost > /dev/null 2>&1; then
-          brew unlink boost
-        fi
-        brew link boost@1.85 --force
+        brew install --force-bottle "python@$python_version" boost hidapi openssl@3 zmq libpgm expat protobuf ccache
         # brew links openssl@4 into /opt/homebrew, and the -I/opt/homebrew/include of boost and zeromq comes
         # before the one of openssl@3, so its headers win over the ones of OPENSSL_ROOT_DIR
         if brew list --versions openssl@4 > /dev/null 2>&1; then
           brew unlink openssl@4
         fi
-        # brew's openssl is OpenSSL 4 on the newer runner images, which boost 1.85 does not build with.
+        # brew's openssl is OpenSSL 4 on the newer runner images, which monero-project does not build with (net_ssl.cpp of epee).
         # monero-project and monero-cpp take brew's openssl unless they are given another one, so
         # they get it on the command line, and the module finds it in the environment
         echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
@@ -70,7 +62,7 @@ jobs:
     - name: Show brew formulae versions
       run: |
         {
-          brew list --versions "python@$PYTHON_VERSION" boost@1.85 hidapi openssl@3 zmq libpgm expat protobuf ccache
+          brew list --versions "python@$PYTHON_VERSION" boost hidapi openssl@3 zmq libpgm expat protobuf ccache
           cmake --version | head -n 1
           clang --version | head -n 1
         } | bin/job_summary.sh "brew formulae"

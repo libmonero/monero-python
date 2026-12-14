@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds expat and unbound as static libraries and installs them in /usr/local. monero links to both, and what the systems have is not
 # what it needs: the packages of Linux only have the shared ones, and the unbound of brew is built with OpenSSL 4 while the module links
-# OpenSSL 3 (boost 1.85 does not build with 4, as the build of monero-cpp has it). The versions and the checksums are here and nowhere else.
+# OpenSSL 3 (monero-project does not build with 4, as the build of monero-cpp has it). The versions and the checksums are here and nowhere else.
 #
 #   install_static_deps.sh [STAGE_DIR]
 #

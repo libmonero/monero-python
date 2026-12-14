@@ -23,15 +23,6 @@ tests look for at least two txs with a payment id. The light wallet does not kee
 To do: keep the payment id of the txs that the wallet creates (from the integrated address, or `config.payment_id`) in the cache, by the hash of the tx, and use
 it for the outgoing txs instead of the one of lws.
 
-## macOS: try the boost of Homebrew instead of boost 1.85
-
-`bin/install_boost_macos.sh` installs `boost@1.85`, which Homebrew disabled on 2026-04-05, from a tap of its own. The formula depends on `icu4c@78`, which is
-deprecated and will be disabled on 2027-10-30: the install of boost can break then. monero-project builds with boost 1.87 on Windows and with 1.90 on Ubuntu
-26.04, a newer boost has not been tried on macOS.
-
-To do: on a branch of its own, build the four macOS runners with the `boost` formula. Boost 1.85 is also why the build uses `openssl@3` and builds a static
-unbound against it, so see whether those are still needed. If it works, remove the script.
-
 ## Windows: move from MINGW64 to UCRT64 or CLANG64
 
 The CI warns that the MSYS2 environment of the Windows build is deprecated: `[msystem-mingw64] MINGW64 is deprecated. Migrate to UCRT64 or CLANG64`.
